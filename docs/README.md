@@ -1,0 +1,20 @@
+# Documentação de engenharia
+
+| ID | Documento | Arquivo | Estado |
+|---|---|---|---|
+| RA-DOC-001 | Termo de Abertura | [00-PROJECT-CHARTER.md](00-PROJECT-CHARTER.md) | Aprovado 1.0.0 |
+| RA-DOC-002 | Visão do Produto | [01-PRODUCT-VISION.md](01-PRODUCT-VISION.md) | Aprovado 1.0.0 |
+| RA-DOC-003 | Engenharia de Requisitos | 02-PRODUCT-REQUIREMENTS.md | Pendente |
+| RA-DOC-004 | Escopo do MVP | 03-MVP-SCOPE.md | Pendente |
+| RA-DOC-005 | Casos de Uso | 04-USE-CASES.md | Pendente |
+| RA-DOC-006 | Arquitetura de Software | 05-SOFTWARE-ARCHITECTURE.md | Pendente |
+| RA-DOC-007 | Especificação de Conteúdos | 06-CONTENT-SPECIFICATION.md | Pendente |
+| RA-DOC-008 | Modelagem de Dados | 07-DATA-MODEL.md | Pendente |
+| RA-DOC-009 | Design UI/UX | 08-UI-UX-DESIGN.md | Pendente |
+| RA-DOC-010 | Estratégia de Testes | 09-TEST-STRATEGY.md | Pendente |
+| RA-DOC-011 | Segurança | 10-SECURITY.md | Pendente |
+| RA-DOC-012 | Roadmap | 11-ROADMAP.md | Pendente |
+| RA-DOC-013 | Registro de Riscos | 12-RISK-REGISTER.md | Pendente |
+| RA-DOC-014 | Estratégia de Releases | 13-RELEASE-STRATEGY.md | Pendente |
+
+Consulte [PROJECT-STATUS.md](PROJECT-STATUS.md) para retomar o trabalho. Arquivos pendentes ainda não foram criados.
