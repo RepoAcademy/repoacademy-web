@@ -55,4 +55,6 @@
 
 - Modelo físico IndexedDB/Dexie (M0.8.7) aprovado em 06/12/2026: DDM190–DDM222 registrados no RA-DOC-008 v0.7.0. Próximo bloco: backups, migrações e consistência. Nenhuma implementação ou teste realizado.
 
+- Backups, migrações e consistência (M0.8.8) aprovados em 06/12/2026: DDM223–DDM265 registrados no RA-DOC-008 v0.8.0. Próximo bloco: consolidação e dicionário. Nenhuma implementação ou teste realizado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

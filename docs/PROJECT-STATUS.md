@@ -25,7 +25,7 @@ Atualização: 06/12/2026
 - M0.7.5: Markdown, imagens, links e recursos aprovados integralmente em 06/12/2026 (DES072–DES109); YouTube inicial no MVP; Drive e OneDrive exploratórios, adoção condicionada. ADR-0041 aceito. RA-DOC-003–006 v1.1.0 aprovados nesta revisão.
 - M0.7.6: JSON Schemas, validação e compatibilidade aprovados em 06/12/2026 (DES110–DES135).
 - M0.7.7: Catálogo, autoria, licenciamento e consolidação aprovados em 06/12/2026 (DES136–DES160); 160 DES aceitas.
-- M0.8: Modelagem de Dados (RA-DOC-008 v0.7.0) em elaboração.
+- M0.8: Modelagem de Dados (RA-DOC-008 v0.8.0) em elaboração.
 - M0.8.1: Modelo conceitual aprovado em 06/12/2026 (DDM001–DDM027).
 - M0.8.2: Identidades, chaves e relacionamentos aprovados em 06/12/2026 (DDM028–DDM062).
 - M0.8.3: Biblioteca e cache aprovados em 06/12/2026 (DDM063–DDM098).
@@ -33,7 +33,8 @@ Atualização: 06/12/2026
 - M0.8.5: Flashcards, FSRS e revisões aprovados em 06/12/2026 (DDM132–DDM161).
 - M0.8.6: Gamificação e XP aprovados em 06/12/2026 (DDM162–DDM189).
 - M0.8.7: Modelo físico IndexedDB/Dexie aprovado em 06/12/2026 (DDM190–DDM222).
-- M0.8.8: Backups, migrações e consistência — próxima etapa.
+- M0.8.8: Backups, migrações e consistência aprovados em 06/12/2026 (DDM223–DDM265).
+- M0.8.9: Consolidação e dicionário de dados — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -99,6 +100,8 @@ Atualização: 06/12/2026
 
 - Modelo físico: banco único repoacademy v1, 15 stores candidatas, chaves híbridas, índices únicos/compostos, activeActivityKey condicional, fronteiras transacionais, repositórios específicos, consultas reativas, tema em LocalStorage versionado, preferências portáveis em IndexedDB quando aplicáveis. DDM190–DDM222 aceitas; 76 invariantes e 120 cenários planejados. Schema candidato não executado.
 
+- RABF: envelope JSON lógico versionado, seis níveis VBK, validação sem rede, leitura consistente, restauração integral atômica, geração e dataRevision, exclusão integral separada do cache, migrações compatíveis sem reset, aviso de privacidade e limites experimentais de portabilidade. DDM223–DDM265 aceitas; 92 invariantes e 148 cenários planejados. Contratos executáveis e PoC pendentes.
+
 ## Decisões ainda a detalhar
 
 - Aplicação formal das licenças aprovadas (MIT e CC BY 4.0 por escopo), verificação de direitos de terceiros, permissões e criação futura dos repositórios planejados no ADR-0004.
@@ -114,7 +117,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os sete documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007 v1.0.0) e os ADRs pertinentes. Leia também RA-DOC-008 v0.7.0. Retome M0.8.8 — Backups, migrações e consistência; depois consolidação/dicionário. Preserve as decisões da RACS. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-008, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
+Leia os sete documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007 v1.0.0) e os ADRs pertinentes. Leia também RA-DOC-008 v0.8.0. Retome M0.8.9 — Consolidação e dicionário de dados, revisão de coerência e aprovação integral; depois M0.9 — UI/UX. Preserve as decisões da RACS. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-008, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
 
 ## Estado do GitHub
 

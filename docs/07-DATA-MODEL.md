@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-008 |
-| Versão documental | 0.7.0 |
+| Versão documental | 0.8.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.8.1–M0.8.7 aprovados |
+| Estado | Em elaboração; M0.8.1–M0.8.8 aprovados |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007 v1.0.0; ADR-0007, 0010, 0012–0025 |
 
 ## 1. Objetivo
@@ -885,6 +885,179 @@ Incluir toda store efetivamente lida/escrita para verificar precondições, ajus
 
 Rastreabilidade: RNF004–005, RNF008–009, RNF029–036; RF065–075; RN039–046; UC003–014; ADR-0012–0019, ADR-0025; HVA05/06. Nenhum banco, índice, código ou teste executado. Validar índices, transações, concorrência e desempenho em PoC e navegadores reais.
 
+## 2.14. M0.8.8 — Backups, migrações e consistência (aprovado em 06/12/2026)
+
+### RABF — contrato lógico de portabilidade
+
+RepoAcademy Backup Format (RABF), JSON UTF-8 sem compressão ou criptografia inicialmente, extensão .json, application/json, nome sugerido repoacademy-backup-<instante-UTC-com-separadores-seguros>.json. Independente de RACS, versão física e versão da aplicação. Envelope candidato inicial, com todas as coleções obrigatórias inclusive vazias:
+
+```json
+{
+  "format": "repoacademy-backup",
+  "formatVersion": "1.0.0",
+  "exportedAt": 1796600400000,
+  "applicationVersion": "1.0.0",
+  "data": {
+    "contentReferences": [],
+    "libraryEntries": [],
+    "lessonProgress": [],
+    "studyPositions": [],
+    "quizSessions": [],
+    "questionAttempts": [],
+    "flashcardStates": [],
+    "reviewLogs": [],
+    "schedulerConfigurations": [],
+    "xpEvents": [],
+    "portablePreferences": {}
+  }
+}
+```
+
+Instante ilustrativo; timestamps inteiros seguros em ms Unix, apresentação localizada. Dados individuais conforme contratos anteriores; incluir referências, biblioteca, progresso, posição, sessões/rascunhos, tentativas, estados/histórico/configurações FSRS, XP e preferências portáveis quando existirem. Excluir cache, staging, índices e campos físicos reconstruíveis (ex. activeActivityKey), geração local, preferências específicas do dispositivo, estado temporário e agregações. Export/import mappers convertem entre contrato lógico e schema físico; reconstruir chaves/campos derivados. Controles exclusivamente concorrentes podem ser reinicializados com nova geração se não afetarem continuidade histórica; versões de transição ReviewLog preservadas quando necessárias à continuidade FSRS. Detalhar essa distinção na consolidação. Sem upload automático, assinatura ou mecanismo de autenticação do arquivo; avisar JSON não criptografado e sensível, validação não comprova autenticidade.
+
+### Exportação
+
+Ler todas as stores duráveis necessárias em uma transação de leitura consistente, serializar e disponibilizar fora da transação; não modificar aprendizagem. Validar backup produzido com regras de restauração e limites compatíveis; estado vazio válido. Sucesso = arquivo gerado/disponibilizado, não comprovação de armazenamento seguro pelo estudante. Metadado lastBackupExportAt apenas indica última disponibilização conhecida. Orientar backup periódico; avaliar lembrete discreto local a cada 30 dias, sem push, tarefas externas ou upload.
+
+### Validação
+
+Tratar backup como não confiável; seis níveis obrigatórios, sem rede ou schemas fornecidos pelo arquivo. JSON Schema Draft 2020-12 e Ajv Standalone, schemas próprios com infraestrutura compartilhável. Limites antes/durante leitura e processamento, UTF-8 estrito, rejeitar chaves duplicadas e campos desconhecidos, sem coerção silenciosa.
+
+| ID | Nível |
+|---|---|
+| VBK001 | Segurança e limites: tamanho, complexidade, codificação |
+| VBK002 | Sintática: JSON válido, sem chaves duplicadas |
+| VBK003 | Compatibilidade: formato e versão explicitamente suportados |
+| VBK004 | Estrutural: tipos, campos, cardinalidades |
+| VBK005 | Referencial: relações internas |
+| VBK006 | Semântica: invariantes de aprendizagem, FSRS e XP |
+
+Diagnósticos candidatos: RABF-SYN-001 JSON inválido; SYN-002 chave duplicada; VER-001 formato desconhecido; VER-002 versão não suportada; STR-001 campo obrigatório ausente; STR-002 tipo incompatível; REF-001 referência interna ausente; SEM-001 identidade duplicada; SEM-002 sessão inconsistente; SEM-003 estado FSRS inconsistente; SEM-004 XP inválido; LIM-001 tamanho; LIM-002 complexidade; IO-001 falha de leitura/escrita (todos prefixados RABF-). Resultados valid, invalid, unsupported, incomplete; somente valid prossegue. Diagnósticos estruturados sem expor dados desnecessários.
+
+Verificar identidade e chaves reconstruíveis, unicidade e conflito versão/SHA, referências duráveis e participação, estados/datas de progresso, lista fixa de questões, tipos/respostas e gabarito, resultado consistente, sessão concluída integralmente confirmada, rascunhos apenas pendentes, uma sessão aberta por atividade/snapshot. Tentativa referencia sessão; progresso/posição/sessão/estado referencia snapshot; cartão e histórico referenciam configuração compatível; transições, datas, ciclos e continuidade do estado FSRS coerentes. XP com origem interna (conclusão/ReviewLog), chave/valor/política/ciclo/fluxo válidos, sem recálculo automático. Disponibilidade externa é distinta de integridade interna: não exigir GitHub nem cache para preservar histórico, não certificar correspondência com definição remota ausente. Não recalcular agenda ou ledger silenciosamente.
+
+Limites experimentais: arquivo 50 MiB UTF-8, profundidade JSON 32, até 200 diagnósticos; sem compactação. Medir volume de históricos longos e custo de memória/processamento. Mesmos limites na exportação e restauração; se ultrapassados não disponibilizar arquivo como backup restaurável válido, informar limitação. Monitorar tamanho lógico estimado, limiares candidatos acima de 70% (orientação), 85% (aviso), 100% (limitação). Não apagar histórico nem impedir aprendizagem automaticamente por crescimento; se uso normal comprometer portabilidade, validar ajuste de limite ou propor formato incremental antes da liberação. Pendência de viabilidade, não garantia de portabilidade ilimitada.
+
+### Restauração e concorrência
+
+Validar integralmente, preparar registros físicos e resumo comparativo, oferecer exportação atual, informar substituição integral e perda de atividades posteriores ao backup, confirmar explicitamente. Sem mesclagem/seletividade. Em uma transação de todas as stores duráveis e controles aplicáveis, verificar confirmação e precondições, limpar escopo anterior, inserir registros validados, estabelecer nova geração, confirmar somente após commit. Falha aborta conjunto; sem clear confirmado separado. Não aguardar rede dentro da transação.
+
+dataRevision: contador global de alterações duráveis, incrementado atomicamente em operações que as alteram (não leituras/cache), distinto de dataGenerationId (UUID do conjunto) e recordVersion (registro). Prévia associada à geração/revisão observadas; verificar ambas na transação, se mudança exigir resumo e nova confirmação. Nova geração após restauração ou exclusão abrangente; operações antigas rejeitadas. Custo/contenda em systemMetadata a medir. Geração/revisão locais não são dados do backup. Reutilizar cache compatível por snapshot, revalidar/descartar incompatível, manter catálogo válido, invalidar staging anterior, obter recursos seletivamente; não modificar histórico se origem indisponível. Reconstruir eventual cópia visual de preferência portável após commit, falha auxiliar não significa restauração desfeita.
+
+### Exclusão e preferências
+
+UC013: exclusão integral confirmada da aprendizagem inicialmente (referências duráveis, biblioteca, progresso, posições, sessões/tentativas, estados/configurações/histórico FSRS, XP e preferências portáveis), oferecer exportação, remover atomicamente e criar nova geração; cancelamento/falha preserva estado anterior. Sem exclusão seletiva de curso nesta versão. Preservar tema/preferências específicas do dispositivo; catálogo e cache recuperáveis não precisam ser apagados por exclusão individual, limpeza separada com explicação dos dados remanescentes. Não equivale a remover conteúdo da biblioteca.
+
+### Migrações e recuperação
+
+Schema físico incremental Dexie, independente de versões lógicas; migrações documentadas, determinísticas quando possível, testadas com dados anteriores, transacionais quando aplicável, sem rede, sem reset automático. Tratar versionchange/blocked, suspender operações incompatíveis, fechar conexão antiga e solicitar atualização, informar bloqueio. Falha não autoriza apagar dados; modo de recuperação com orientação acionável, tentar novamente quando seguro, exportação emergencial somente se leitura/interpretação possível. Código antigo com schema novo não suporta downgrade automático; rollback de código não implica rollback de dados (RA-DOC-014). Priorizar correções prospectivas e compatibilidade.
+
+RABF: lista explícita de versões suportadas, inicialmente 1.0.0 planejada; não aceitar versões futuras por inferência SemVer. Conversor específico validado antes/depois, fora da transação de substituição, sem alterar arquivo original. Migração física não recalcula FSRS; preservar agenda e histórico, conversão equivalente de representação somente validada; modelo/configuração desconhecidos exigem suporte ou migração explícita, rejeitar restauração incompatível sem alteração. Falhas de quota, leitura, memória ou escrita comunicadas; não prometer recuperação de perda física ou armazenamento eliminado sem backup. 
+
+### Invariantes adicionais
+
+| ID | Invariante |
+|---|---|
+| INV077 | Formato e versão identificáveis |
+| INV078 | Exportação por leitura consistente |
+| INV079 | Sem cache recuperável no backup |
+| INV080 | Sem geração do dispositivo no backup |
+| INV081 | Validação integral anterior à escrita |
+| INV082 | Backup inválido não altera dados existentes |
+| INV083 | Restauração exige confirmação explícita |
+| INV084 | Substituição individual atômica |
+| INV085 | Nova geração após restauração |
+| INV086 | Mudança após prévia exige nova confirmação |
+| INV087 | Origem indisponível não invalida automaticamente histórico |
+| INV088 | Falha de migração não autoriza exclusão automática |
+| INV089 | Código incompatível não modifica schema desconhecido |
+| INV090 | Migração física não recalcula agenda silenciosamente |
+| INV091 | Exclusão definitiva exige confirmação explícita |
+| INV092 | Exportação e restauração respeitam limites compatíveis |
+
+### Cenários planejados
+
+| ID | Cenário/resultado esperado |
+|---|---|
+| TDM121 | Exportar vazio — válido |
+| TDM122 | Exportar dados individuais — relações preservadas |
+| TDM123 | Exportar com outra aba escrevendo — consistente |
+| TDM124 | Restaurar outro navegador — recuperar aprendizagem |
+| TDM125 | JSON malformado — rejeitar |
+| TDM126 | Chaves duplicadas — rejeitar |
+| TDM127 | Formato desconhecido — rejeitar |
+| TDM128 | Versão não suportada — incompatibilidade |
+| TDM129 | Referência interna inexistente — rejeitar |
+| TDM130 | Origem indisponível — preservar válidos |
+| TDM131 | Estado FSRS inconsistente — rejeitar |
+| TDM132 | XP duplicado — rejeitar |
+| TDM133 | Cancelar restauração — preservar |
+| TDM134 | Falhar após clear transacional — abortar e preservar |
+| TDM135 | Quota excedida na restauração — sem sucesso falso |
+| TDM136 | Dados alterados após prévia — reconfirmar |
+| TDM137 | Operação de geração anterior — rejeitar |
+| TDM138 | Backup sem cache — recuperar dados individuais |
+| TDM139 | Backup antigo — substituir após confirmação |
+| TDM140 | Migração física v1/v2 — preservar |
+| TDM141 | Falhar migração — preservar |
+| TDM142 | Migração com outra aba — tratar bloqueio |
+| TDM143 | Código antigo com schema novo — impedir escrita |
+| TDM144 | Exclusão confirmada — remover escopo |
+| TDM145 | Cancelar exclusão — preservar |
+| TDM146 | Backup próximo do limite — orientação |
+| TDM147 | Exportar/restaurar/exportar — equivalência lógica |
+| TDM148 | Falha ao disponibilizar arquivo — informar |
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DDM223 | Adotar RepoAcademy Backup Format — RABF |
+| DDM224 | Backup lógico JSON UTF-8 |
+| DDM225 | Versionamento independente do schema físico |
+| DDM226 | Envelope proposto |
+| DDM227 | Coleções obrigatórias mesmo vazias |
+| DDM228 | Timestamps em milissegundos |
+| DDM229 | Excluir cache e estruturas físicas reconstruíveis |
+| DDM230 | Reconstruir campos físicos na restauração |
+| DDM231 | Exportação por leitura transacional consistente |
+| DDM232 | Validar também backups produzidos |
+| DDM233 | Seis níveis de validação VBK |
+| DDM234 | JSON Schema e Ajv Standalone |
+| DDM235 | Validar referências internas |
+| DDM236 | Validar invariantes semânticas |
+| DDM237 | Validação sem conexão externa |
+| DDM238 | Diagnósticos estruturados RABF |
+| DDM239 | Limite experimental de 50 MiB |
+| DDM240 | Rejeitar chaves duplicadas e campos desconhecidos |
+| DDM241 | Monitorar aproximação dos limites de portabilidade |
+| DDM242 | Não descartar histórico automaticamente |
+| DDM243 | Informar ausência de criptografia |
+| DDM244 | Sem envio automático a serviços externos |
+| DDM245 | Prévia da restauração |
+| DDM246 | Oferecer exportação anterior à substituição |
+| DDM247 | Restauração integral sem mesclagem |
+| DDM248 | Substituição em transação única |
+| DDM249 | Nova geração após restauração |
+| DDM250 | dataRevision para detectar mudanças após prévia |
+| DDM251 | Reutilizar somente cache compatível |
+| DDM252 | Separar exclusão individual e limpeza de cache |
+| DDM253 | Exclusão integral da aprendizagem inicialmente |
+| DDM254 | Preservar preferências do dispositivo |
+| DDM255 | Migrações físicas incrementais |
+| DDM256 | Não apagar banco automaticamente em falhas |
+| DDM257 | Tratar schema em múltiplas abas |
+| DDM258 | Versões de backup explicitamente suportadas |
+| DDM259 | Validar antes e depois de conversões |
+| DDM260 | Separar migração física e modelo FSRS |
+| DDM261 | Preservar agenda e histórico compatíveis |
+| DDM262 | Impedir escrita por código incompatível |
+| DDM263 | Orientações de recuperação |
+| DDM264 | Avaliar lembretes locais de backup de 30 dias |
+| DDM265 | Validar equivalência lógica exportação/restauração |
+
+Rastreabilidade: RF065–075, RN039–046, RNF004–005/027–036, UC011–014, DUC007, CA024–028/034, AMVP014–015, ADR-0017–0019/0036/0037, HVA05/06, DP006/009/011. Contrato lógico aprovado, schemas executáveis, limites operacionais, versão FSRS, migrações, restauração, testes e benchmark pendentes.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -896,8 +1069,8 @@ Rastreabilidade: RNF004–005, RNF008–009, RNF029–036; RF065–075; RN039–
 | M0.8.5 Flashcards, FSRS e revisões | Aprovado; DDM132–DDM161 |
 | M0.8.6 Gamificação e XP | Aprovado; DDM162–DDM189 |
 | M0.8.7 Modelo físico IndexedDB/Dexie | Aprovado; DDM190–DDM222 |
-| M0.8.8 Backups, migrações e consistência | Próximo |
-| M0.8.9 Consolidação e dicionário | Pendente |
+| M0.8.8 Backups, migrações e consistência | Aprovado; DDM223–DDM265 |
+| M0.8.9 Consolidação e dicionário | Próximo |
 
 ## 4. Histórico
 
@@ -910,3 +1083,4 @@ Rastreabilidade: RNF004–005, RNF008–009, RNF029–036; RF065–075; RN039–
 | 0.5.0 | 06/12/2026 | Flashcards, FSRS e revisões aprovados (DDM132–DDM161); 52 invariantes e 78 cenários planejados. |
 | 0.6.0 | 06/12/2026 | Gamificação e XP aprovados (DDM162–DDM189); 64 invariantes e 98 cenários planejados. |
 | 0.7.0 | 06/12/2026 | Modelo físico IndexedDB/Dexie aprovado (DDM190–DDM222); 76 invariantes e 120 cenários planejados. |
+| 0.8.0 | 06/12/2026 | Backups, migrações e consistência aprovados (DDM223–DDM265); 92 invariantes e 148 cenários planejados. |
