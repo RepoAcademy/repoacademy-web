@@ -17,10 +17,11 @@ Atualização: 06/12/2026
 - M0.6.5: Stack tecnológica aprovada em 06/12/2026 (ADR-0026–ADR-0033; DST001–DST017).
 - M0.6.6: Segurança, qualidade e infraestrutura aprovadas em 06/12/2026 (ADR-0034–ADR-0040; DSQ001–DSQ020).
 - M0.6.7: Consolidação aprovada em 06/12/2026; 40 ADRs aceitos, vistas conceituais C4, 14 entregas MVP e 46 RNF mapeados documentalmente, nove hipóteses de viabilidade pendentes.
-- M0.7: Especificação Pública de Conteúdos (RA-DOC-007 v0.2.0) em elaboração.
+- M0.7: Especificação Pública de Conteúdos (RA-DOC-007 v0.3.0) em elaboração.
 - M0.7.1: Fundamentos, hierarquia e estrutura aprovados em 06/12/2026 (DES001–DES014).
 - M0.7.2: Manifestos, identidades e versionamento aprovados em 06/12/2026 (DES015–DES033).
-- M0.7.3: Contratos de cursos, módulos, aulas e trilhas — próxima etapa.
+- M0.7.3: Contratos de cursos, módulos, aulas e trilhas aprovados em 06/12/2026 (DES034–DES052).
+- M0.7.4: Questões, atividades e flashcards — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -62,6 +63,8 @@ Atualização: 06/12/2026
 
 - RACS: manifesto com campos obrigatórios/opcionais, IDs kebab-case 1–64, dificuldade em três níveis, BCP 47, SPDX, identidade contextualizada por provider e ID do repositório obtido externamente, forks independentes, escopos de IDs, versões de schema e conteúdo e SHA, revision semântica em aula/questão/cartão, referências JSON relativas à raiz e correspondência de IDs; sem migração automática de progresso. DES015–DES033 aceitos; identidade física e compatibilidade operacional pendentes.
 
+- RACS: contratos de trilha, curso, módulo e aula, tipos compartilhados, ordem por arrays, pré-requisitos textuais, metadados gerais no manifesto, estimatedMinutes opcional, required obrigatório e validação seletiva condicionada às verificações obrigatórias. DES034–DES052 aceitos. Correção editorial da duplicação na regex dos IDs sem alteração de regra.
+
 ## Decisões ainda a detalhar
 
 - Licença de software e conteúdos; permissões e criação futura dos repositórios planejados no ADR-0004.
@@ -77,7 +80,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os seis documentos aprovados, RA-DOC-007 v0.2.0 e os ADRs pertinentes. Retome M0.7.3 — Contratos de cursos, módulos, aulas e trilhas: proponha campos, tipos, cardinalidades, ordem, referências, obrigatoriedade e exemplo integrado; depois questões e flashcards, recursos, schemas, validação, catálogo e modelo de autoria. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-007, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
+Leia os seis documentos aprovados, RA-DOC-007 v0.3.0 e os ADRs pertinentes. Retome M0.7.4 — Questões, atividades e flashcards: proponha contratos de atividades, tipos de questões, gabaritos, dicas, explicações, cartões, revisão semântica e validação; depois recursos, schemas, validação, catálogo e modelo de autoria. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-007, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
 
 ## Estado do GitHub
 

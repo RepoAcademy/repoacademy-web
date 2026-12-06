@@ -29,4 +29,6 @@
 
 - Manifestos, identidades e versionamento da RACS (M0.7.2) aprovados em 06/12/2026: DES015–DES033 registrados no RA-DOC-007 v0.2.0. Próxima etapa: contratos de cursos, módulos, aulas e trilhas. Implementação e validação pendentes.
 
+- Contratos educacionais RACS (M0.7.3) aprovados em 06/12/2026: DES034–DES052 registrados no RA-DOC-007 v0.3.0; corrigido erro editorial na regex de IDs. Próxima etapa: questões, atividades e flashcards. Implementação e validação pendentes.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
