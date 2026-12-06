@@ -9,13 +9,14 @@ Atualização: 06/12/2026
 - M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026).
 - M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026).
 - Progresso documental: 5/14 documentos aprovados.
-- M0.6: Arquitetura de Software em elaboração (RA-DOC-006 v0.6.0).
+- M0.6: Arquitetura de Software em elaboração (RA-DOC-006 v0.7.0; consolidação em revisão).
 - M0.6.1: Fundamentos aprovados em 06/12/2026 (ADR-0001–ADR-0004).
 - M0.6.2: Motor de conteúdos aprovado em 06/12/2026 (ADR-0005–ADR-0011; DCE001–DCE012).
 - M0.6.3: Persistência, consistência e estado aprovados em 06/12/2026 (ADR-0012–ADR-0019; DPE001–DPE015).
 - M0.6.4: Algoritmos e regras de aprendizagem aprovados em 06/12/2026 (ADR-0020–ADR-0025; DAL001–DAL018).
 - M0.6.5: Stack tecnológica aprovada em 06/12/2026 (ADR-0026–ADR-0033; DST001–DST017).
-- M0.6.6: Segurança, qualidade e infraestrutura — próxima etapa.
+- M0.6.6: Segurança, qualidade e infraestrutura aprovadas em 06/12/2026 (ADR-0034–ADR-0040; DSQ001–DSQ020).
+- M0.6.7: Consolidação do SAD em revisão; aprovação integral do RA-DOC-006 pendente.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -51,6 +52,8 @@ Atualização: 06/12/2026
 
 - Stack complementar: Vite, Node 24 LTS, npm/lockfile/npm ci, TypeScript strict, React Router declarativo, CSS Modules/tokens, Radix seletivo, Ajv Standalone, react-markdown/remark-gfm/rehype-sanitize, Fetch API, sem biblioteca de gráficos inicialmente, Vitest/Testing Library/fake-indexeddb/Playwright/axe-core, ESLint/Prettier/GitHub Actions/Dependabot. ADR-0026–0033 aceitos; DP007 definido em nível arquitetural. Versões, compatibilidade, licença e segurança das dependências pendentes de validação.
 
+- Segurança e infraestrutura: defesa em profundidade, imagens autorizadas sem SVG externo, CSP restritiva e cabeçalhos, limites experimentais, minimização de dados sem telemetria, backups não criptografados com aviso, cadeia de dependências e CI seguros, proteção de main, ambientes Vercel e promoção explícita, origem estável, WCAG 2.2 AA como referência e Quality Gates. ADR-0034–0040 aceitos. DP011 parcialmente definido; validação e detalhes pendentes.
+
 ## Decisões ainda a detalhar
 
 - Licença de software e conteúdos; permissões e criação futura dos repositórios planejados no ADR-0004.
@@ -66,7 +69,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os cinco documentos aprovados, o RA-DOC-006 em elaboração e os ADR-0001–0033 aceitos. Retome M0.6.6 — Segurança, qualidade e infraestrutura: modele ameaças, fronteiras de confiança, CSP, limites, privacidade, dependências, CI/deploy e ambientes Vercel, domínio e critérios de qualidade. Proponha decisões para aprovação sem ampliar escopo. Depois prossiga pelos blocos restantes de arquitetura. Preserve escopo e restrições; não inicie implementação. Atualize SAD, ADRs, índice e estado após cada aprovação.
+Leia os cinco documentos aprovados, o RA-DOC-006 v0.7.0 em revisão e os ADR-0001–0040 aceitos. Retome M0.6.7 — revisão e aprovação integral da consolidação, incluindo vistas C4 conceituais, fluxos, rastreabilidade e pendências. Após aprovação explícita, versionar SAD v1.0.0 e iniciar M0.7 — RA-DOC-007 Especificação de Conteúdos. Preserve escopo e restrições; não inicie implementação. Atualize SAD, ADRs, índice e estado após cada aprovação.
 
 ## Estado do GitHub
 

@@ -21,4 +21,6 @@
 
 - Stack tecnológica (M0.6.5) aprovada em 06/12/2026; ADR-0026–0033 aceitos e SAD v0.6.0 atualizado. Próximo bloco: segurança, qualidade e infraestrutura. Implementação e validação pendentes.
 
+- Segurança, qualidade e infraestrutura (M0.6.6) aprovadas em 06/12/2026; ADR-0034–0040 aceitos. SAD v0.7.0 inclui consolidação em revisão; aprovação integral pendente. Nenhuma configuração ou implementação executada.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

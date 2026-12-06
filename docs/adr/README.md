@@ -37,5 +37,12 @@ Decisões aceitas são vinculantes para o escopo correspondente; propostas ainda
 | ADR-0031 | [Comunicação HTTP nativa](ADR-0031-http-client.md) | Aceito | 06/12/2026 |
 | ADR-0032 | [Ferramentas de testes automatizados](ADR-0032-test-toolchain.md) | Aceito | 06/12/2026 |
 | ADR-0033 | [Qualidade de código e integração contínua](ADR-0033-continuous-quality.md) | Aceito | 06/12/2026 |
+| ADR-0034 | [Fronteiras de confiança e defesa em profundidade](ADR-0034-trust-boundaries.md) | Aceito | 06/12/2026 |
+| ADR-0035 | [CSP e cabeçalhos de segurança](ADR-0035-browser-security-headers.md) | Aceito | 06/12/2026 |
+| ADR-0036 | [Segurança e limites de importação](ADR-0036-import-safety-limits.md) | Aceito | 06/12/2026 |
+| ADR-0037 | [Privacidade e tratamento dos dados locais](ADR-0037-local-privacy.md) | Aceito | 06/12/2026 |
+| ADR-0038 | [Segurança da cadeia de dependências, repositórios e CI](ADR-0038-supply-chain-security.md) | Aceito | 06/12/2026 |
+| ADR-0039 | [Infraestrutura, ambientes e publicação](ADR-0039-deployment-environments.md) | Aceito | 06/12/2026 |
+| ADR-0040 | [Quality Gates e validação arquitetural](ADR-0040-quality-gates.md) | Aceito | 06/12/2026 |
 
 Documento de consolidação: [RA-DOC-006](../05-SOFTWARE-ARCHITECTURE.md).

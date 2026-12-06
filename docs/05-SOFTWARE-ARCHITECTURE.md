@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-006 |
-| Versão | 0.6.0 |
+| Versão | 0.7.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.6.1–M0.6.5 aprovados |
+| Estado | Em revisão; M0.6.1–M0.6.6 aprovados; consolidação pendente de aprovação integral |
 | Referências | RA-DOC-001 a RA-DOC-005, v1.0.0 |
 
 ## 1. Objetivo e restrições
@@ -255,6 +255,174 @@ Scripts propostos: dev, build, typecheck, lint, format:check, test, test:coverag
 
 Ajv gera validadores conhecidos no build sem exigir unsafe-eval em produção. Markdown sem HTML arbitrário nem MDX executável. Simulação IndexedDB e Playwright WebKit não substituem validação em navegadores reais. Versões, licenças e vulnerabilidades devem ser verificadas antes da adoção prática. Nenhuma biblioteca instalada ou workflow configurado.
 
+## 3.8. M0.6.6 — Segurança, qualidade e infraestrutura (aprovado)
+
+DSQ001–DSQ020 aprovadas pelo idealizador em 06/12/2026.
+
+| ADR | Decisão | DSQ |
+|---|---|---|
+| [ADR-0034](adr/ADR-0034-trust-boundaries.md) | Fronteiras de confiança e defesa em profundidade | DSQ001–DSQ004 |
+| [ADR-0035](adr/ADR-0035-browser-security-headers.md) | CSP e cabeçalhos de segurança | DSQ005–DSQ006 |
+| [ADR-0036](adr/ADR-0036-import-safety-limits.md) | Segurança e limites de importação | DSQ007–DSQ008 |
+| [ADR-0037](adr/ADR-0037-local-privacy.md) | Privacidade e tratamento dos dados locais | DSQ009–DSQ011 |
+| [ADR-0038](adr/ADR-0038-supply-chain-security.md) | Segurança da cadeia de dependências, repositórios e CI | DSQ012–DSQ014 |
+| [ADR-0039](adr/ADR-0039-deployment-environments.md) | Infraestrutura, ambientes e publicação | DSQ015–DSQ017 |
+| [ADR-0040](adr/ADR-0040-quality-gates.md) | Quality Gates e validação arquitetural | DSQ018–DSQ020 |
+
+- Defesa em profundidade; conteúdos e backups não confiáveis; imagens autorizadas da revisão fixada (PNG/JPEG/WebP), sem SVG de terceiros, HTML arbitrário ou código executável.
+- CSP restritiva e cabeçalhos; referência no ADR-0035, a testar com a stack.
+- Destinos de importação controlados e limites experimentais no ADR-0036, não resultados de benchmark.
+- Sem analytics/telemetria remota nem criptografia própria inicial; informar sensibilidade de backups e metadados técnicos recebidos pelos provedores.
+- Dependências revisadas, lockfile e CI de privilégio mínimo, Actions por SHA, main protegida e curadoria sem execução de código dos autores.
+- Development/Preview/Production, origem oficial estável e publicação explícita; sem backend.
+- WCAG 2.2 AA como referência; Quality Gates e metas do SRS preservados. Não há evidências de cumprimento ainda.
+
+## 3.9. M0.6.7 — Consolidação (proposta para aprovação integral)
+
+Esta seção organiza decisões já aceitas, sem aprovar tecnologias adicionais. As vistas são conceituais, em Mermaid, inspiradas nos níveis C4; não são diagramas de implementação nem evidência de implantação.
+
+### Vista 1 — Contexto do sistema
+
+```mermaid
+flowchart LR
+  S[Estudante / visitante] -->|estuda e gerencia dados| R[RepoAcademy]
+  P[Produtor] -->|publica conteúdo| G[GitHub público]
+  M[Mantenedor] -->|curadoria e publicação| G
+  G -->|conteúdo e catálogo| R
+  V[Vercel] -->|distribui aplicação estática| R
+  R -->|exportação solicitada| F[Arquivo de backup local]
+  F -->|restauração confirmada| R
+```
+
+GitHub/Vercel recebem requisições técnicas, não registros individuais de aprendizagem. O autor e mantenedor não acessam os dados do estudante por privilégio na aplicação.
+
+### Vista 2 — Containers e execução
+
+```mermaid
+flowchart LR
+  S[Estudante] --> UI
+  V[Vercel: artefato estático HTTPS] -->|HTML CSS JS| UI
+  subgraph B[Navegador — aplicação RepoAcademy]
+    UI[SPA React / TypeScript]
+    DB[(IndexedDB)]
+    LS[(LocalStorage)]
+    UI -->|Dexie| DB
+    UI -->|preferências simples| LS
+  end
+  UI -->|REST e Raw por HTTPS| G[GitHub público]
+  UI -->|download e leitura local| F[Backup JSON]
+```
+
+A SPA é a única unidade de execução da aplicação; IndexedDB e LocalStorage são mecanismos do navegador, não serviços remotos ou containers implantáveis independentemente. CLI/validador de autoria e CI são ferramentas externas à aplicação em execução.
+
+### Vista 3 — Componentes lógicos da SPA
+
+```mermaid
+flowchart TD
+  UI[Apresentação React / rotas] --> APP[Composição e casos de uso]
+  APP --> C[Catalog / Content / Library]
+  APP --> L[Learning / Assessment / Review]
+  APP --> P[Progress / Gamification]
+  APP --> B[Backup / Settings]
+  C --> SP[Porta de conteúdo]
+  SP --> GH[Adaptador GitHub REST e Raw]
+  C --> V[Validador compartilhado e renderizador controlado]
+  L --> SC[Porta do agendador]
+  SC --> FS[Adaptador FSRS]
+  C --> R[Contratos de persistência e transação]
+  L --> R
+  P --> R
+  B --> R
+  R --> D[Adaptador Dexie]
+  D --> I[(IndexedDB)]
+```
+
+Setas indicam colaboração lógica em runtime; dependências de código respeitam ADR-0003 e contratos internos. Domínio não importa React, Dexie, GitHub ou detalhes do FSRS. Não criar camadas ou interfaces sem responsabilidade real.
+
+### Fluxos críticos
+
+| Fluxo | Sequência lógica | Invariante |
+|---|---|---|
+| UC003 importação | Resolver origem/SHA → manifesto → validar estrutura/recursos obrigatórios → confirmar → registrar biblioteca | Falha não substitui estado válido; carregamento seletivo só após verificações exigidas |
+| UC006 conclusão | Ler estado dentro da transação → concluir → XP elegível → commit → feedback | Conclusão e recompensa atômicas/idempotentes |
+| UC007 questão | Selecionar → confirmar → corrigir conforme versão → persistir tentativa/sessão → feedback | Tentativas anteriores preservadas; não confirmadas fora das métricas |
+| UC008–UC009 cartão | Revelar → avaliar → agendar → verificar revisão esperada → persistir estado/histórico/XP elegível | Visualização não altera agenda; não duplicar eventos |
+| UC011–UC012 backup | Exportar snapshot lógico; importar → validar → oferecer exportação → confirmar → transação de substituição → reconstruir cópias auxiliares | Arquivo inválido não altera dados; cache não integra backup |
+| UC013 exclusão | Explicar escopo → oferecer backup → confirmar → excluir e trocar geração → atualizar abas | Operações de geração antiga não recriam dados |
+
+### Rastreabilidade arquitetural com as entregas do MVP
+
+Identificadores de ADR abreviados abaixo com prefixo ADR-0 implícito (001 = ADR-0001). Mapeamento representativo de responsabilidades, não prova de cobertura funcional.
+
+| MVP | Entrega | Componente | ADRs |
+|---|---|---|---|
+| MVP01 | Acesso público | app, presentation | 001, 027, 039 |
+| MVP02 | Catálogo educacional | catalog, content | 005, 008–010 |
+| MVP03 | Importação e biblioteca | content, library | 005–010, 013–015, 036 |
+| MVP04 | Motor de conteúdos | content | 005–011, 029–031, 034–036 |
+| MVP05 | Aprendizagem guiada | learning, progress | 002–003, 014–016, 024 |
+| MVP06 | Exercícios interativos | assessment | 014, 023 |
+| MVP07 | Flashcards | review | 020–022 |
+| MVP08 | Repetição espaçada | review | 020–022, 014 |
+| MVP09 | Progresso e desempenho | progress | 016, 023–024 |
+| MVP10 | Gamificação básica | gamification | 014, 025 |
+| MVP11 | Persistência local | infrastructure, modules | 012–019 |
+| MVP12 | Exportação e importação de progresso | backup | 013–019, 036–037 |
+| MVP13 | Configurações | settings | 013, 016, 028 |
+| MVP14 | Ecossistema de conteúdos | spec, catalog, template, cursos | 004, 006–009, 029, 038 |
+
+### Rastreabilidade com requisitos não funcionais
+
+| RNF | ADRs (abreviados) | Responsabilidade |
+|---|---|---|
+| RNF001–003 | 001, 026, 039 | SPA estática, React/TS/Vercel |
+| RNF004–005 | 012–013, 018 | IndexedDB e LocalStorage; refinamento de preferências portáveis |
+| RNF006–009 | 003–009, 015, 017–018, 029 | Contratos independentes/versionados, fronteiras e extensibilidade |
+| RNF010–016 | 016, 027–028, 032, 040 | Interface, teclado, contraste, feedback e indicadores |
+| RNF017–021 | 010, 026–028, 031, 040 | Desempenho, cache, feedback, carregamento controlado |
+| RNF022–026 | 009, 011, 029–031, 034–038 | Validação, execução restrita, credenciais e HTTPS |
+| RNF027–030 | 014, 018–019, 034–037 | Privacidade, confirmação, integridade e limites |
+| RNF031–036 | 012–019, 037, 039 | Preservação, falhas, migrações e backups |
+| RNF037–039 | 027–028, 032, 040 | Navegadores, nenhuma extensão, pt-BR conforme SRS |
+| RNF040–042 | 003, 015, 021, 032–033, 040 | Regras testáveis, testes críticos e cobertura |
+| RNF043–046 | 004, 006–009, 033, 038, 040 | Documentação, ADRs, automação e contrato público |
+
+As 14 entregas e os 46 RNF estão representados na matriz documental, agrupados quando pertinente. Os 40 RNF Must Have continuam obrigatórios; seis Should Have são metas técnicas. A matriz não comprova atendimento, não substitui rastreabilidade RF/RN/CA/AMVP do RA-DOC-005 nem testes futuros.
+
+### Revisão de coerência e questões em aberto
+
+| Tema | Resultado da revisão | Encaminhamento |
+|---|---|---|
+| Seleção de bibliotecas | ADR-0009/0011 citam candidatos históricos; ADR-0029/0030 formalizam Ajv e Markdown | Ler decisões em conjunto; preservar histórico |
+| RNF005 | ADR-0013/0018 aprovam refinamento para preferências portáveis no IndexedDB e simples no LocalStorage | Classificar preferências e formalizar rastreabilidade no RA-DOC-008; não alterar SRS silenciosamente |
+| Carregamento sob demanda | UC003 requer verificação de recursos obrigatórios antes de confirmar importação | Definir requisitos mínimos verificáveis em RA-DOC-007 e testar na PoC |
+| Identidade/versionamento | SHA fixo garante referência a snapshot, mas não equivalência semântica nem disponibilidade eterna | RA-DOC-007/008: chaves, revisão de conteúdo e compatibilidade |
+| Backup e limites | Limite experimental de 50 MiB pode ser insuficiente para histórico acumulado | RA-DOC-008/011: validar capacidade de exportar/restaurar dados válidos sem truncamento |
+| CSP e Radix | Política inicial pode conflitar com estilos inline de componentes | PoC/RA-DOC-011: testar e propor ajustes justificados |
+| Publicação e rollback | Promoção controlada depende do plano e rollback de código não reverte IndexedDB | RA-DOC-014: compatibilidade, migrações e procedimento de release |
+| Licenças | Licenças próprias e compatibilidade de dependências/conteúdos ainda não definidas | Governança DP012 antes de publicação |
+| Validação de qualidade | Metas e matriz de navegadores aprovadas, sem medições | RA-DOC-010: ambientes, evidências e testes reais |
+
+### Hipóteses prioritárias de viabilidade
+
+| ID proposto | Hipótese a testar |
+|---|---|
+| HVA01 | REST/Raw, CORS e limites funcionam no navegador sem credenciais |
+| HVA02 | Conteúdo independente é interpretável em dois repositórios compatíveis, sem alteração da aplicação |
+| HVA03 | Validadores Standalone e Markdown restrito funcionam sob CSP |
+| HVA04 | Cache e importação seletiva satisfazem UC003 e limites de memória/quota |
+| HVA05 | Transações Dexie, idempotência, duas abas e migrações preservam dados |
+| HVA06 | Backup válido restaura em outro perfil; inválido não altera dados |
+| HVA07 | FSRS e avaliações compatíveis geram agendamentos reproduzíveis sob configuração controlada |
+| HVA08 | Build SPA, URLs diretas, cabeçalhos e publicação controlada funcionam na Vercel |
+| HVA09 | Fluxos essenciais atendem acessibilidade e desempenho nos ambientes definidos |
+
+Relacionar estes grupos aos POC-CE01–10, TAL001–14 e futuros testes, sem assumir que todos serão executados no mesmo incremento. A prova de conceito não foi iniciada.
+
+### Disposição das decisões pendentes do SRS
+
+DP001 resolvida no MVP; DP005, DP007, DP008 (MVP), DP010 definidas arquiteturalmente; DP016 definida no MVP e ADR-0023. DP002–004, DP006, DP009 e DP011 possuem direcionamento aprovado, mas detalhamento pendente de especificação, modelagem e segurança; DP012 governança; DP013 estratégia de testes; DP014–015 adiadas conforme escopo. Versões exatas de dependências, parâmetros operacionais, identidade, limites, domínio e evidências continuam pendentes.
+
 ## 4. Blocos restantes
 
 | Bloco | Estado |
@@ -264,8 +432,8 @@ Ajv gera validadores conhecidos no build sem exigir unsafe-eval em produção. M
 | M0.6.3 Persistência, consistência e estado | Aprovado; ADR-0012–0019 |
 | M0.6.4 Algoritmos e regras de aprendizagem | Aprovado; ADR-0020–0025 |
 | M0.6.5 Stack tecnológica e bibliotecas | Aprovado; ADR-0026–0033 |
-| M0.6.6 Segurança, qualidade e infraestrutura | Próximo |
-| M0.6.7 Consolidação e ADRs | Pendente |
+| M0.6.6 Segurança, qualidade e infraestrutura | Aprovado; ADR-0034–0040 |
+| M0.6.7 Consolidação e ADRs | Em revisão; aprovação integral pendente |
 
 O contrato definitivo dos manifestos, refinamentos de distribuição, cache e segurança, versão e configuração operacional do algoritmo de revisão, modelo físico de persistência e migrações, versões exatas das bibliotecas, licenças e políticas de segurança permanecem pendentes. Não foram realizados testes de viabilidade, implementação ou criação dos demais repositórios.
 
@@ -279,3 +447,4 @@ O contrato definitivo dos manifestos, refinamentos de distribuição, cache e se
 | 0.4.0 | 06/12/2026 | Persistência, consistência e estado aprovados (ADR-0012–0019); avanço para algoritmos de aprendizagem. |
 | 0.5.0 | 06/12/2026 | Algoritmos e regras de aprendizagem aprovados (ADR-0020–0025); avanço para stack tecnológica. |
 | 0.6.0 | 06/12/2026 | Stack tecnológica aprovada (ADR-0026–0033); avanço para segurança, qualidade e infraestrutura. |
+| 0.7.0 | 06/12/2026 | Segurança, qualidade e infraestrutura aprovadas (ADR-0034–0040); proposta de consolidação, vistas, fluxos, rastreabilidade e hipóteses. |
