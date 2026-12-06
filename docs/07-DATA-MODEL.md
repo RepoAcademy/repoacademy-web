@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-008 |
-| Versão documental | 0.6.0 |
+| Versão documental | 0.7.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.8.1–M0.8.6 aprovados |
+| Estado | Em elaboração; M0.8.1–M0.8.7 aprovados |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007 v1.0.0; ADR-0007, 0010, 0012–0025 |
 
 ## 1. Objetivo
@@ -745,6 +745,146 @@ Ledger integra backup. Validar chaves reconstruíveis, unicidade, tipo, valor e 
 
 Rastreabilidade: RF059, RF064–071; RN032–035, RN037, RN039–046; CA022, AMVP013; UC006/009/010/011/012/013; MVP10–12; ADR-0014/0019/0025. Detalhes de implementação, índices e validação prática pendentes.
 
+## 2.13. M0.8.7 — Modelo físico IndexedDB/Dexie (aprovado em 06/12/2026)
+
+### Banco e schema candidato
+
+Banco único repoacademy, schema físico inicial 1, independente de versões de aplicação, RACS, conteúdo, revisão, backup, FSRS e política XP. Dexie apenas na infraestrutura (ADR-0012–0017), sem Dexie Cloud. Quinze stores candidatas; importSessions somente se staging persistente necessário. Dez primeiras duráveis, três caches recuperáveis e duas de controle operacional. Preferências portáveis em IndexedDB se houver necessidade real, sem store vazia especulativa. Tipos dos registros conforme seções 2.9–2.12; campos FSRS exatos e versão Dexie pendentes de PoC. Declaração ilustrativa, não executada:
+
+```typescript
+db.version(1).stores({
+  "contentReferences": "snapshotKey, &[contentKey+contentVersion], contentKey",
+  "libraryEntries": "snapshotKey, status",
+  "lessonProgress": "[snapshotKey+courseId+lessonId], [snapshotKey+courseId], lastAccessedAt",
+  "studyPositions": "[snapshotKey+courseId], updatedAt",
+  "quizSessions": "sessionId, &activeActivityKey, [snapshotKey+courseId], [snapshotKey+courseId+lessonId+activityId], status, updatedAt",
+  "questionAttempts": "attemptId, &[sessionId+questionId], confirmedAt",
+  "flashcardStates": "[snapshotKey+courseId+flashcardId], [snapshotKey+dueAt], dueAt, schedulerConfigId",
+  "reviewLogs": "reviewId, [flashcardStateKey+reviewedAt], reviewedAt, schedulerConfigId",
+  "schedulerConfigurations": "schedulerConfigId",
+  "xpEvents": "rewardKey, eventType, occurredAt, flashcardKey",
+  "catalogCache": "catalogKey",
+  "manifestCache": "snapshotKey, lastAccessedAt",
+  "resourceCache": "[snapshotKey+resourcePath], snapshotKey, lastAccessedAt, [resourceType+lastAccessedAt]",
+  "importSessions": "importSessionId, snapshotKey, lastUpdatedAt",
+  "systemMetadata": "key"
+});
+```
+
+Primeiro item de cada declaração é PK, & indica índice único, colchetes chave/índice composto. IndexedDB não impõe foreign keys, schema de propriedades ou CHECK relacional; TypeScript, validação runtime, regras e transações garantem invariantes. Sem índices de payloads grandes ou booleanos diretos; reavaliar índices redundantes cobertos por prefixos em PoC. 
+
+### Identidades físicas e consultas
+
+ContentKey e SnapshotKey escalares por JSON.stringify de tuplas ordenadas de strings autorizadas conforme seção 2.8 (provider, repositoryId, contentId; acrescentar commitSha para snapshot). Identidades educacionais em tuplas determinísticas, discriminar tipo em espaços compartilhados. RewardKey escalar serializada de tupla conforme seção 2.12; sem hash geral. PK composta nativa para progresso, posição, estado de cartão e recurso; representação escalar da mesma tupla FlashcardStateKey para referências/indexação em ReviewLog e XP. UUID v4 para acontecimentos. Reconstruir chaves de componentes validados, sem confiar em índices derivados.
+
+contentReferences: unicidade (contentKey, contentVersion) inclusive removidos; libraryEntries por snapshot, status para lista ativa. lessonProgress consulta aula pela PK, curso/snapshot por composto/prefixo, último acesso; studyPositions por PK e updatedAt, filtrar ativos antes de recomendar. quizSessions: activeActivityKey = serialização da tupla (snapshotKey, courseId, lessonId, activityId) somente para in-progress; índice único sobre propriedade opcional, remover na transição terminal atomicamente; ausência de chave indexável em sessões terminais. Reconstruir no backup; validar obrigatoriedade condicional na aplicação. questionAttempts PK UUID, unicidade sessão/questão, confirmado por data, isCorrect boolean sem índice. flashcardStates por PK, dueAt global e [snapshotKey+dueAt], schedulerConfigId; filtrar ativos/disponibilidade/compatibilidade; novos por ausência de estado. reviewLogs por UUID, cartão e data, configuração; histórico não editável por aprendizagem normal. schedulerConfigurations PK imutável, sem índice adicional. xpEvents rewardKey PK, eventType, occurredAt, flashcardKey derivada somente para revisão; índice não único permite múltiplos ciclos legítimos. Consultar fluxo recompensável dentro da transação de XP, não apenas interface. 
+
+catalogCache catalogKey; manifestCache snapshotKey/lastAccessedAt; resourceCache PK composta, snapshot, último acesso e categoria/data para descarte; payload candidato união discriminada JSON estruturado, Markdown string ou imagem Blob, validar e reobter bytes se necessários, sem arquivo audiovisual. importSessions controle de staging; systemMetadata chave/valor (dataGenerationId, createdAt, lastBackupExportAt/lastBackupRestoreAt candidatos). Versão física do mecanismo Dexie, sem contador independente; geração e metadados operacionais não são identidade restaurada. 
+
+### Preferências
+
+LocalStorage chave repoacademy:device-preferences:v1, JSON com theme light/dark/system; system padrão na ausência/invalidez; estado visual simples de menu se persistido também dispositivo. Falha permite uso temporário e aviso de não persistência. Não exportar/restaurar preferências do dispositivo. Estado transitório React. Posição educacional IndexedDB, integra backup; retenção 90% em SchedulerConfiguration, não preferência avançada editável. Se futura preferência portável exigir restauração atômica, fonte de verdade IndexedDB conforme ADR-0013/0018. 
+
+### Fronteiras transacionais candidatas
+
+| Operação | Stores principais |
+|---|---|
+| Importar | contentReferences, libraryEntries, systemMetadata, controles de cache/staging aplicáveis |
+| Remover | libraryEntries, systemMetadata |
+| Acesso aula | libraryEntries, lessonProgress, studyPositions, systemMetadata |
+| Concluir aula | libraryEntries, lessonProgress, xpEvents, systemMetadata |
+| Iniciar questionário | libraryEntries, quizSessions, systemMetadata |
+| Confirmar questão | libraryEntries, quizSessions, questionAttempts, systemMetadata |
+| Avaliar cartão | libraryEntries, flashcardStates, reviewLogs, schedulerConfigurations, xpEvents, systemMetadata |
+| Exportar | todas as duráveis abrangidas, leitura consistente |
+| Restaurar/excluir | todas as duráveis abrangidas e controles necessários |
+
+Incluir toda store efetivamente lida/escrita para verificar precondições, ajustar conjunto mínimo durante implementação. Preparar recursos externos antes da transação; sem aguardar rede ou promessas arbitrárias dentro dela. Erro obrigatório deve propagar para abortar, tratar fora; confirmar só após commit. Geração, versões e inclusão verificadas dentro da transação. Repositórios específicos candidatos: ContentReferenceRepository, LibraryRepository, LearningRepository, AssessmentRepository, ReviewRepository, XPRepository, ContentCacheRepository, SystemRepository; compartilhar fronteira transacional entre eles, sem CRUD universal ou acoplamento do domínio ao Dexie. Organização de arquivos candidata infrastructure/persistence/{database.ts,schema/version-1.ts,records,repositories,transactions,migrations}, proporcional às responsabilidades reais. Consultas reativas Dexie encapsuladas na apresentação (liveQuery/useLiveQuery conforme suporte), React para estado temporário, sem cópias canônicas em store global. Recalcular filas com passagem do tempo mesmo sem escrita; reatividade não garante integridade concorrente. Não persistir projeções redundantes sem evidências.
+
+### Invariantes adicionais
+
+| ID | Invariante |
+|---|---|
+| INV065 | Chaves físicas preservam identidades lógicas |
+| INV066 | Uma versão educacional por SHA admitido para identidade |
+| INV067 | Uma sessão em andamento por atividade contextualizada |
+| INV068 | Sessão terminal sem activeActivityKey |
+| INV069 | Campos derivados correspondem a registros canônicos |
+| INV070 | Sem índices de payloads grandes |
+| INV071 | Cache separado de dados duráveis |
+| INV072 | Operações relacionadas na mesma transação |
+| INV073 | Domínio sem dependência Dexie |
+| INV074 | Reatividade não substitui concorrência |
+| INV075 | Preferências do dispositivo fora da restauração individual |
+| INV076 | Indicadores temporais consideram relógio |
+
+### Cenários planejados
+
+| ID | Cenário/resultado esperado |
+|---|---|
+| TDM099 | Inicializar banco vazio — schema compatível |
+| TDM100 | SnapshotKey duplicada — impedir |
+| TDM101 | Versão conflitante — rejeitar |
+| TDM102 | Duas sessões abertas — impedir segunda |
+| TDM103 | Encerrar e iniciar outra — permitir |
+| TDM104 | Tentativa duplicada — rejeitar |
+| TDM105 | Consulta por chave composta — correto |
+| TDM106 | Cartões vencidos — limite temporal |
+| TDM107 | Cartões por snapshot — isolamento |
+| TDM108 | Imagem Blob — recuperar |
+| TDM109 | Falha na conclusão — abortar progresso/XP |
+| TDM110 | Falha na avaliação — abortar estado/log/XP |
+| TDM111 | Outra aba altera — atualizar consulta |
+| TDM112 | Relógio atinge vencimento — fila atualizada sem escrita |
+| TDM113 | LocalStorage inválido — padrão |
+| TDM114 | LocalStorage indisponível — informar |
+| TDM115 | Limpar cache — preservar duráveis |
+| TDM116 | Geração anterior — rejeitar |
+| TDM117 | Dashboard histórico extenso — medir |
+| TDM118 | Corrida de fluxos XP — fluxo único |
+| TDM119 | Serializar/reconstruir chave — identidade preservada |
+| TDM120 | Backup — excluir índices/controles reconstruíveis |
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DDM190 | Banco IndexedDB único repoacademy |
+| DDM191 | 15 object stores candidatas |
+| DDM192 | Separação por stores de duráveis, cache e controle |
+| DDM193 | Serialização determinística de identidades escalares |
+| DDM194 | Chaves compostas nativas quando apropriado |
+| DDM195 | UUID v4 para acontecimentos independentes |
+| DDM196 | Índice único composto por conteúdo/versão |
+| DDM197 | Índices de biblioteca/progresso propostos |
+| DDM198 | activeActivityKey para unicidade condicional |
+| DDM199 | Remover activeActivityKey ao encerrar sessão |
+| DDM200 | Unicidade tentativa por sessão/questão |
+| DDM201 | Sem índices booleanos diretos |
+| DDM202 | Índices temporais de agendamento |
+| DDM203 | Índices contextuais de histórico |
+| DDM204 | Configurações imutáveis compartilhadas |
+| DDM205 | RewardKey como PK XPEvent |
+| DDM206 | Índice de identidade lógica de cartão em XP |
+| DDM207 | Fluxo recompensável verificado na transação |
+| DDM208 | Sem índices de payloads grandes |
+| DDM209 | SystemMetadata para controles |
+| DDM210 | Tema e preferências simples no LocalStorage |
+| DDM211 | Namespace versionado de preferências |
+| DDM212 | Tema do sistema como padrão |
+| DDM213 | Fronteiras transacionais propostas |
+| DDM214 | Preparar recursos externos antes de transações |
+| DDM215 | Repositórios específicos |
+| DDM216 | Dexie restrito à infraestrutura |
+| DDM217 | Consultas reativas |
+| DDM218 | Recalcular indicadores dependentes do relógio |
+| DDM219 | Evitar índices redundantes/especulativos |
+| DDM220 | Excluir representações físicas reconstruíveis do backup |
+| DDM221 | Schema físico inicial 1 |
+| DDM222 | Validar modelo e consultas na PoC |
+
+Rastreabilidade: RNF004–005, RNF008–009, RNF029–036; RF065–075; RN039–046; UC003–014; ADR-0012–0019, ADR-0025; HVA05/06. Nenhum banco, índice, código ou teste executado. Validar índices, transações, concorrência e desempenho em PoC e navegadores reais.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -755,8 +895,8 @@ Rastreabilidade: RF059, RF064–071; RN032–035, RN037, RN039–046; CA022, AMV
 | M0.8.4 Progresso, sessões e tentativas | Aprovado; DDM099–DDM131 |
 | M0.8.5 Flashcards, FSRS e revisões | Aprovado; DDM132–DDM161 |
 | M0.8.6 Gamificação e XP | Aprovado; DDM162–DDM189 |
-| M0.8.7 Modelo físico IndexedDB/Dexie | Próximo |
-| M0.8.8 Backups, migrações e consistência | Pendente |
+| M0.8.7 Modelo físico IndexedDB/Dexie | Aprovado; DDM190–DDM222 |
+| M0.8.8 Backups, migrações e consistência | Próximo |
 | M0.8.9 Consolidação e dicionário | Pendente |
 
 ## 4. Histórico
@@ -769,3 +909,4 @@ Rastreabilidade: RF059, RF064–071; RN032–035, RN037, RN039–046; CA022, AMV
 | 0.4.0 | 06/12/2026 | Progresso, sessões e tentativas aprovados (DDM099–DDM131); 37 invariantes e 57 cenários planejados. |
 | 0.5.0 | 06/12/2026 | Flashcards, FSRS e revisões aprovados (DDM132–DDM161); 52 invariantes e 78 cenários planejados. |
 | 0.6.0 | 06/12/2026 | Gamificação e XP aprovados (DDM162–DDM189); 64 invariantes e 98 cenários planejados. |
+| 0.7.0 | 06/12/2026 | Modelo físico IndexedDB/Dexie aprovado (DDM190–DDM222); 76 invariantes e 120 cenários planejados. |

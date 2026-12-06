@@ -53,4 +53,6 @@
 
 - Gamificação e XP (M0.8.6) aprovados em 06/12/2026: DDM162–DDM189 registrados no RA-DOC-008 v0.6.0. Próximo bloco: modelo físico IndexedDB/Dexie. Nenhuma implementação ou teste realizado.
 
+- Modelo físico IndexedDB/Dexie (M0.8.7) aprovado em 06/12/2026: DDM190–DDM222 registrados no RA-DOC-008 v0.7.0. Próximo bloco: backups, migrações e consistência. Nenhuma implementação ou teste realizado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
