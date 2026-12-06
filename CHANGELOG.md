@@ -51,4 +51,6 @@
 
 - Flashcards, FSRS e revisões (M0.8.5) aprovados em 06/12/2026: DDM132–DDM161 registrados no RA-DOC-008 v0.5.0. Próximo bloco: gamificação e XP. Nenhuma implementação ou teste realizado.
 
+- Gamificação e XP (M0.8.6) aprovados em 06/12/2026: DDM162–DDM189 registrados no RA-DOC-008 v0.6.0. Próximo bloco: modelo físico IndexedDB/Dexie. Nenhuma implementação ou teste realizado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

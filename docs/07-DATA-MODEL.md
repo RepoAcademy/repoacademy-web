@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-008 |
-| Versão documental | 0.5.0 |
+| Versão documental | 0.6.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.8.1–M0.8.5 aprovados |
+| Estado | Em elaboração; M0.8.1–M0.8.6 aprovados |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007 v1.0.0; ADR-0007, 0010, 0012–0025 |
 
 ## 1. Objetivo
@@ -633,6 +633,118 @@ Backup inclui estado, revisão, configuração, histórico, datas, ciclos, refer
 
 Rastreabilidade: RF034–039, RF041–046, RF059, RF064–070; RN024–035, RN037; UC008/009/010/011/012; MVP07–08/10–12; ADR-0014/0019/0020–0022/0025; DES063–068. Nenhuma dependência instalada, versão exata selecionada, cálculo FSRS ou teste executado.
 
+## 2.12. M0.8.6 — Gamificação e eventos XP (aprovado em 06/12/2026)
+
+### Contrato lógico e elegibilidade
+
+XP incentiva consistência, não certifica conhecimento, nota ou domínio. Ledger individual, sem Event Sourcing geral, contador canônico redundante, níveis, ranking, conquistas, metas, streaks, multiplicadores ou recompensas personalizadas no MVP.
+
+| Campo XPEvent | Tipo/finalidade |
+|---|---|
+| rewardKey | Chave determinística primária, única |
+| eventType | lesson-first-completed ou scheduled-review-completed |
+| amount | Inteiro positivo efetivamente concedido |
+| occurredAt | Instante UTC em ms |
+| policyVersion | Versão da política aplicada |
+| source | RewardSource discriminada, exatamente uma origem |
+
+Origem lesson-completion: snapshotKey, courseId, lessonId, lessonRevision; referencia LessonProgress concluído. Origem flashcard-review: flashcardKey lógico, flashcardStateKey contextualizado, reviewId, reviewCycleId consumido; referencia ReviewLog confirmado e contexto correspondente. Não duplicar rating nem conteúdo educacional. Representação física e índices no M0.8.7. Não gerar UUID extra para XPEvent.
+
+Primeira conclusão lógica concede 10 XP; RewardKey = tupla (lesson-first-completed, provider, repositoryId, contentId, courseId, lessonId). Independente de snapshot e revision; reorganização e nova versão não geram nova recompensa equivalente. Novos IDs ou origens independentes possuem identidade distinta. Progresso segue isolado por snapshot. Aulas opcionais elegíveis.
+
+Revisão regular elegível concede 5 XP; RewardKey = tupla (scheduled-review-completed, FlashcardStateKey, ReviewCycleId consumido). Avaliar estado anterior: cartão previamente estudado, inclusão ativa, definição válida, agendamento regular anterior vencido (dueAt <= instante da operação), avaliação confirmada e persistida, ciclo não recompensado e fluxo permitido. Again também elegível; aprendizagem inicial, primeiro estudo, reaprendizagem curta, exercício, vídeo, revelação, importação e repetição não geram XP. Valores iniciais sujeitos à validação.
+
+### Fluxo recompensável entre snapshots
+
+Um único fluxo por FlashcardKey lógico, fixado pelo snapshot/FlashcardStateKey da primeira recompensa regular persistida. Derivar associação do ledger, sem entidade independente inicialmente. Verificar associação dentro da mesma transação de estado, log e XP, inclusive corridas entre snapshots. Se não houver recompensa anterior, primeira elegível estabelece fluxo; se houver, somente mesmo fluxo pode receber novas recompensas regulares por ciclos distintos. Outros snapshots continuam aprendizagem e agendamento normalmente, sem XP equivalente. Remoção preserva associação, readição compatível recupera participação; sem transferência automática mesmo se snapshot anterior ficar definitivamente indisponível. Isso evita multiplicação artificial mas pode reduzir incentivo em versão nova; avaliar na validação. Transferência futura exige decisão explícita. Preservar identidade lógica mesmo com mudança de revision.
+
+### Persistência, consultas e política
+
+Gamification determina elegibilidade/valor, Learning e Review coordenam casos de uso e persistência; não executar FSRS dentro da política XP. Verificar geração, versões, participação, identidade, origem, RewardKey e fluxo dentro de transação compartilhada. Conclusão ou avaliação elegível e recompensa atômicas; ausência legítima de XP não impede aprendizagem. Reenvio não cria recompensa; duas conclusões válidas em snapshots diferentes podem persistir mas só primeira recompensa lógica. Falha de gravação obrigatória aborta conjunto e não declara sucesso.
+
+Versão da política inicial candidata 1.0.0, valores preservados por evento; não incluir policyVersion em RewardKey. Mudança futura aprovada afeta concessões prospectivas, sem recálculo retroativo. XP total = soma dos valores do ledger, incluindo removidos; subtotais por tipo e evolução temporal derivados, sem séries persistidas independentes. Projeções apenas se necessidade medida. Não expirar, descontar ou alterar valores por remoção, readição, nova versão, indisponibilidade, catálogo ou cache. Restauração substitui ledger validado; exclusão explícita remove registros abrangidos conforme caso de uso.
+
+### Backup e confiança
+
+Ledger integra backup. Validar chaves reconstruíveis, unicidade, tipo, valor e versão de política suportada, origem interna e revisão, estado anterior regular vencido, ciclo consumido, coerência temporal e único fluxo por cartão lógico; verificar relações com progresso e ReviewLog. Preservar valores efetivamente concedidos, não regenerar automaticamente ledger inconsistente. Sem backend confiável, validação protege consistência, não certifica autenticidade da atividade; sem antifraude complexo ou competição pública. Ranking futuro exigirá revisão da fronteira de confiança.
+
+### Invariantes adicionais
+
+| ID | Invariante |
+|---|---|
+| INV053 | XPEvent possui origem válida e elegível |
+| INV054 | RewardKey única |
+| INV055 | Uma recompensa inicial por aula lógica |
+| INV056 | Uma recompensa por ciclo regular consumido |
+| INV057 | Primeiro estudo e etapas curtas sem XP |
+| INV058 | Errei não elimina elegibilidade regular |
+| INV059 | Um fluxo recompensável por cartão lógico |
+| INV060 | Recompensa e atividade elegível atômicas |
+| INV061 | Eventos não recalculados por mudança de política |
+| INV062 | Remoção não reduz XP acumulado |
+| INV063 | Total corresponde à soma dos eventos |
+| INV064 | Backup sem recompensas órfãs |
+
+### Cenários planejados
+
+| ID | Cenário/resultado esperado |
+|---|---|
+| TDM079 | Primeira conclusão — +10 XP |
+| TDM080 | Repetir conclusão — sem XP |
+| TDM081 | Mesma aula em outro snapshot — sem XP |
+| TDM082 | Nova aula independente — +10 XP |
+| TDM083 | Primeiro estudo — 0 XP |
+| TDM084 | Etapa inicial — 0 XP |
+| TDM085 | Revisão regular vencida — +5 XP quando elegível |
+| TDM086 | Errei regular — mantém elegibilidade |
+| TDM087 | Reaprendizagem — 0 XP |
+| TDM088 | Reenvio — sem duplicação |
+| TDM089 | Cartão equivalente em outro snapshot — revisão sem XP adicional |
+| TDM090 | Remover snapshot recompensável — preservar associação e XP |
+| TDM091 | Readicionar — recuperar participação |
+| TDM092 | Duas abas disputam primeira recompensa — uma recompensa equivalente |
+| TDM093 | Falha no XP elegível — abortar conjunto |
+| TDM094 | Nova política — preservar valores históricos |
+| TDM095 | Limpar cache — preservar ledger |
+| TDM096 | Backup com recompensa duplicada — rejeitar |
+| TDM097 | Backup com recompensa órfã — rejeitar |
+| TDM098 | Experiência acumulada — soma dos eventos |
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DDM162 | Atributos de XPEvent |
+| DDM163 | RewardKey como identidade primária lógica |
+| DDM164 | Tipos de recompensa por conclusão e revisão |
+| DDM165 | Ledger individual como fonte de verdade |
+| DDM166 | 10 XP por primeira conclusão lógica |
+| DDM167 | 5 XP por revisão regular elegível |
+| DDM168 | Elegibilidade pelo estado anterior |
+| DDM169 | Recompensa associada ao ciclo consumido |
+| DDM170 | Um fluxo recompensável por identidade lógica de cartão |
+| DDM171 | Primeira recompensa estabelece fluxo |
+| DDM172 | Preservar associação sem transferência automática |
+| DDM173 | Aprendizagem normal em snapshots não recompensáveis |
+| DDM174 | Derivar associação dos eventos sem entidade independente |
+| DDM175 | Centralizar política no módulo Gamification |
+| DDM176 | Atividade e recompensa elegível atômicas |
+| DDM177 | Origem discriminada dos eventos |
+| DDM178 | Registrar versão da política |
+| DDM179 | Versão da política fora da identidade equivalente |
+| DDM180 | Preservar valores históricos sem recálculo |
+| DDM181 | Experiência acumulada derivada do ledger |
+| DDM182 | Indicadores de evolução derivados |
+| DDM183 | Preservar XP após remoção |
+| DDM184 | Sem expiração ou desconto automático |
+| DDM185 | Ledger no backup lógico |
+| DDM186 | Validar origem, elegibilidade e unicidade na restauração |
+| DDM187 | Não regenerar ledger inconsistente automaticamente |
+| DDM188 | Sem antifraude complexo |
+| DDM189 | Níveis, ranking, conquistas, metas e streaks fora do MVP |
+
+Rastreabilidade: RF059, RF064–071; RN032–035, RN037, RN039–046; CA022, AMVP013; UC006/009/010/011/012/013; MVP10–12; ADR-0014/0019/0025. Detalhes de implementação, índices e validação prática pendentes.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -642,8 +754,8 @@ Rastreabilidade: RF034–039, RF041–046, RF059, RF064–070; RN024–035, RN03
 | M0.8.3 Biblioteca e cache | Aprovado; DDM063–DDM098 |
 | M0.8.4 Progresso, sessões e tentativas | Aprovado; DDM099–DDM131 |
 | M0.8.5 Flashcards, FSRS e revisões | Aprovado; DDM132–DDM161 |
-| M0.8.6 Gamificação e XP | Próximo |
-| M0.8.7 Modelo físico IndexedDB/Dexie | Pendente |
+| M0.8.6 Gamificação e XP | Aprovado; DDM162–DDM189 |
+| M0.8.7 Modelo físico IndexedDB/Dexie | Próximo |
 | M0.8.8 Backups, migrações e consistência | Pendente |
 | M0.8.9 Consolidação e dicionário | Pendente |
 
@@ -656,3 +768,4 @@ Rastreabilidade: RF034–039, RF041–046, RF059, RF064–070; RN024–035, RN03
 | 0.3.0 | 06/12/2026 | Biblioteca e cache aprovados (DDM063–DDM098); 23 invariantes e 34 cenários planejados. |
 | 0.4.0 | 06/12/2026 | Progresso, sessões e tentativas aprovados (DDM099–DDM131); 37 invariantes e 57 cenários planejados. |
 | 0.5.0 | 06/12/2026 | Flashcards, FSRS e revisões aprovados (DDM132–DDM161); 52 invariantes e 78 cenários planejados. |
+| 0.6.0 | 06/12/2026 | Gamificação e XP aprovados (DDM162–DDM189); 64 invariantes e 98 cenários planejados. |

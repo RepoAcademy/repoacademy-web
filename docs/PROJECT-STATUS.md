@@ -25,13 +25,14 @@ Atualização: 06/12/2026
 - M0.7.5: Markdown, imagens, links e recursos aprovados integralmente em 06/12/2026 (DES072–DES109); YouTube inicial no MVP; Drive e OneDrive exploratórios, adoção condicionada. ADR-0041 aceito. RA-DOC-003–006 v1.1.0 aprovados nesta revisão.
 - M0.7.6: JSON Schemas, validação e compatibilidade aprovados em 06/12/2026 (DES110–DES135).
 - M0.7.7: Catálogo, autoria, licenciamento e consolidação aprovados em 06/12/2026 (DES136–DES160); 160 DES aceitas.
-- M0.8: Modelagem de Dados (RA-DOC-008 v0.5.0) em elaboração.
+- M0.8: Modelagem de Dados (RA-DOC-008 v0.6.0) em elaboração.
 - M0.8.1: Modelo conceitual aprovado em 06/12/2026 (DDM001–DDM027).
 - M0.8.2: Identidades, chaves e relacionamentos aprovados em 06/12/2026 (DDM028–DDM062).
 - M0.8.3: Biblioteca e cache aprovados em 06/12/2026 (DDM063–DDM098).
 - M0.8.4: Progresso, sessões e tentativas aprovados em 06/12/2026 (DDM099–DDM131).
 - M0.8.5: Flashcards, FSRS e revisões aprovados em 06/12/2026 (DDM132–DDM161).
-- M0.8.6: Gamificação e XP — próxima etapa.
+- M0.8.6: Gamificação e XP aprovados em 06/12/2026 (DDM162–DDM189).
+- M0.8.7: Modelo físico IndexedDB/Dexie — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -93,6 +94,8 @@ Atualização: 06/12/2026
 
 - FSRS: estado operacional e configuração versionados, histórico compacto de transições, ratings textuais, natureza do agendamento, ciclo regular por ReviewId originador, filas derivadas, sem sessão persistida, avaliação atômica e concorrente, backup preserva agenda e parâmetros. DDM132–DDM161 aceitas; 52 invariantes e 78 cenários planejados; parâmetros e versão exata dependem da PoC.
 
+- XP: ledger, RewardKey determinística, primeira conclusão por aula lógica, revisão regular vencida pelo ciclo consumido, um fluxo recompensável por cartão lógico fixado na primeira recompensa sem transferência automática, origem discriminada, política versionada, agregações derivadas, preservação após remoção e backup validado. DDM162–DDM189 aceitas; 64 invariantes e 98 cenários planejados.
+
 ## Decisões ainda a detalhar
 
 - Aplicação formal das licenças aprovadas (MIT e CC BY 4.0 por escopo), verificação de direitos de terceiros, permissões e criação futura dos repositórios planejados no ADR-0004.
@@ -108,7 +111,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os sete documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007 v1.0.0) e os ADRs pertinentes. Leia também RA-DOC-008 v0.5.0. Retome M0.8.6 — Gamificação e XP; depois modelo físico IndexedDB/Dexie, backup/migrações/consistência e consolidação/dicionário. Preserve as decisões da RACS. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-008, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
+Leia os sete documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007 v1.0.0) e os ADRs pertinentes. Leia também RA-DOC-008 v0.6.0. Retome M0.8.7 — Modelo físico IndexedDB/Dexie; depois backup/migrações/consistência e consolidação/dicionário. Preserve as decisões da RACS. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-008, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
 
 ## Estado do GitHub
 
