@@ -29,5 +29,13 @@ Decisões aceitas são vinculantes para o escopo correspondente; propostas ainda
 | ADR-0023 | [Correção e histórico de exercícios](ADR-0023-assessment-engine.md) | Aceito | 06/12/2026 |
 | ADR-0024 | [Cálculo de progresso e desempenho](ADR-0024-learning-metrics.md) | Aceito | 06/12/2026 |
 | ADR-0025 | [Elegibilidade de XP e eventos de aprendizagem](ADR-0025-xp-eligibility.md) | Aceito | 06/12/2026 |
+| ADR-0026 | [Vite e ambiente de desenvolvimento](ADR-0026-build-toolchain.md) | Aceito | 06/12/2026 |
+| ADR-0027 | [Navegação com React Router](ADR-0027-client-routing.md) | Aceito | 06/12/2026 |
+| ADR-0028 | [Estilização e componentes acessíveis](ADR-0028-ui-styling.md) | Aceito | 06/12/2026 |
+| ADR-0029 | [Validação com Ajv Standalone](ADR-0029-schema-validation-tooling.md) | Aceito | 06/12/2026 |
+| ADR-0030 | [Bibliotecas de renderização Markdown](ADR-0030-markdown-tooling.md) | Aceito | 06/12/2026 |
+| ADR-0031 | [Comunicação HTTP nativa](ADR-0031-http-client.md) | Aceito | 06/12/2026 |
+| ADR-0032 | [Ferramentas de testes automatizados](ADR-0032-test-toolchain.md) | Aceito | 06/12/2026 |
+| ADR-0033 | [Qualidade de código e integração contínua](ADR-0033-continuous-quality.md) | Aceito | 06/12/2026 |
 
 Documento de consolidação: [RA-DOC-006](../05-SOFTWARE-ARCHITECTURE.md).

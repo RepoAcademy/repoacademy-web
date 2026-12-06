@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-006 |
-| Versão | 0.5.0 |
+| Versão | 0.6.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.6.1–M0.6.4 aprovados |
+| Estado | Em elaboração; M0.6.1–M0.6.5 aprovados |
 | Referências | RA-DOC-001 a RA-DOC-005, v1.0.0 |
 
 ## 1. Objetivo e restrições
@@ -218,6 +218,43 @@ DAL001–DAL018 aprovadas pelo idealizador em 06/12/2026.
 
 Versão exata do modelo, parâmetros operacionais e formato persistido sujeitos à validação e detalhamento. Nenhum teste ou implementação executado.
 
+## 3.7. M0.6.5 — Stack tecnológica (aprovado)
+
+DST001–DST017 aprovadas pelo idealizador em 06/12/2026.
+
+| ADR | Decisão | DST |
+|---|---|---|
+| [ADR-0026](adr/ADR-0026-build-toolchain.md) | Vite e ambiente de desenvolvimento | DST001–DST003, DST017 |
+| [ADR-0027](adr/ADR-0027-client-routing.md) | Navegação com React Router | DST004 |
+| [ADR-0028](adr/ADR-0028-ui-styling.md) | Estilização e componentes acessíveis | DST005–DST006, DST010 |
+| [ADR-0029](adr/ADR-0029-schema-validation-tooling.md) | Validação com Ajv Standalone | DST007 |
+| [ADR-0030](adr/ADR-0030-markdown-tooling.md) | Bibliotecas de renderização Markdown | DST008 |
+| [ADR-0031](adr/ADR-0031-http-client.md) | Comunicação HTTP nativa | DST009 |
+| [ADR-0032](adr/ADR-0032-test-toolchain.md) | Ferramentas de testes automatizados | DST011–DST014 |
+| [ADR-0033](adr/ADR-0033-continuous-quality.md) | Qualidade de código e integração contínua | DST015–DST017 |
+
+| Responsabilidade | Tecnologia selecionada |
+|---|---|
+| Interface/build | React, TypeScript strict, Vite |
+| Desenvolvimento | Node.js 24 LTS, npm, lockfile e npm ci |
+| Navegação | React Router declarativo / BrowserRouter |
+| Estilos | CSS Modules, CSS Custom Properties, HTML semântico, Radix UI seletivo |
+| Estado e dados | React nativo, Dexie, IndexedDB, LocalStorage |
+| Repetição espaçada | FSRS / ts-fsrs |
+| HTTP | Fetch API |
+| Validação | JSON Schema 2020-12, Ajv Standalone, regras semânticas |
+| Markdown | react-markdown, remark-gfm, rehype-sanitize |
+| Visualização | HTML/CSS/SVG; sem biblioteca de gráficos inicialmente |
+| Testes | Vitest, React Testing Library, user-event, fake-indexeddb, Playwright, axe-core |
+| Qualidade | ESLint, Prettier, TypeScript, Vitest Coverage |
+| Automação | GitHub Actions, Dependabot |
+| Distribuição | Vercel estática; GitHub REST + Raw para conteúdos |
+| Documentação | Markdown, Mermaid, PlantUML |
+
+Scripts propostos: dev, build, typecheck, lint, format:check, test, test:coverage, test:e2e e check. Não adotar inicialmente Next.js, Redux, Zustand, Axios, TanStack Query/SWR, Tailwind, biblioteca de gráficos, Storybook, Service Worker, Docker, Firebase/Supabase ou backend próprio. Evoluções exigem justificativa e aprovação quando pertinente.
+
+Ajv gera validadores conhecidos no build sem exigir unsafe-eval em produção. Markdown sem HTML arbitrário nem MDX executável. Simulação IndexedDB e Playwright WebKit não substituem validação em navegadores reais. Versões, licenças e vulnerabilidades devem ser verificadas antes da adoção prática. Nenhuma biblioteca instalada ou workflow configurado.
+
 ## 4. Blocos restantes
 
 | Bloco | Estado |
@@ -226,11 +263,11 @@ Versão exata do modelo, parâmetros operacionais e formato persistido sujeitos 
 | M0.6.2 Motor de conteúdos e GitHub | Aprovado; ADR-0005–0011 |
 | M0.6.3 Persistência, consistência e estado | Aprovado; ADR-0012–0019 |
 | M0.6.4 Algoritmos e regras de aprendizagem | Aprovado; ADR-0020–0025 |
-| M0.6.5 Stack tecnológica e bibliotecas | Próximo |
-| M0.6.6 Segurança, qualidade e infraestrutura | Pendente |
+| M0.6.5 Stack tecnológica e bibliotecas | Aprovado; ADR-0026–0033 |
+| M0.6.6 Segurança, qualidade e infraestrutura | Próximo |
 | M0.6.7 Consolidação e ADRs | Pendente |
 
-O contrato definitivo dos manifestos, refinamentos de distribuição, cache e segurança, versão e configuração operacional do algoritmo de revisão, modelo físico de persistência e migrações, demais bibliotecas, licenças e políticas de segurança permanecem pendentes. Não foram realizados testes de viabilidade, implementação ou criação dos demais repositórios.
+O contrato definitivo dos manifestos, refinamentos de distribuição, cache e segurança, versão e configuração operacional do algoritmo de revisão, modelo físico de persistência e migrações, versões exatas das bibliotecas, licenças e políticas de segurança permanecem pendentes. Não foram realizados testes de viabilidade, implementação ou criação dos demais repositórios.
 
 ## 5. Histórico
 
@@ -241,3 +278,4 @@ O contrato definitivo dos manifestos, refinamentos de distribuição, cache e se
 | 0.3.0 | 06/12/2026 | Aprovação das demais decisões do motor de conteúdos (ADR-0006–0011), registro dos experimentos previstos e avanço para persistência. |
 | 0.4.0 | 06/12/2026 | Persistência, consistência e estado aprovados (ADR-0012–0019); avanço para algoritmos de aprendizagem. |
 | 0.5.0 | 06/12/2026 | Algoritmos e regras de aprendizagem aprovados (ADR-0020–0025); avanço para stack tecnológica. |
+| 0.6.0 | 06/12/2026 | Stack tecnológica aprovada (ADR-0026–0033); avanço para segurança, qualidade e infraestrutura. |

@@ -9,12 +9,13 @@ Atualização: 06/12/2026
 - M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026).
 - M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026).
 - Progresso documental: 5/14 documentos aprovados.
-- M0.6: Arquitetura de Software em elaboração (RA-DOC-006 v0.5.0).
+- M0.6: Arquitetura de Software em elaboração (RA-DOC-006 v0.6.0).
 - M0.6.1: Fundamentos aprovados em 06/12/2026 (ADR-0001–ADR-0004).
 - M0.6.2: Motor de conteúdos aprovado em 06/12/2026 (ADR-0005–ADR-0011; DCE001–DCE012).
 - M0.6.3: Persistência, consistência e estado aprovados em 06/12/2026 (ADR-0012–ADR-0019; DPE001–DPE015).
 - M0.6.4: Algoritmos e regras de aprendizagem aprovados em 06/12/2026 (ADR-0020–ADR-0025; DAL001–DAL018).
-- M0.6.5: Stack tecnológica e bibliotecas — próxima etapa.
+- M0.6.5: Stack tecnológica aprovada em 06/12/2026 (ADR-0026–ADR-0033; DST001–DST017).
+- M0.6.6: Segurança, qualidade e infraestrutura — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -48,10 +49,12 @@ Atualização: 06/12/2026
 
 - Aprendizagem: FSRS/ts-fsrs, meta inicial de retenção 90%, parâmetros padrão sem otimizador, agendador isolado e versionado; filas separadas e ordenação determinística; suspensão de revisões de cursos removidos; exercícios de resposta única e verdadeiro/falso; histórico por versão; progresso proporcional a aulas obrigatórias e desempenho por tentativas válidas; XP por conclusão inicial e revisão regular elegível, inclusive Errei, sem recompensas em aprendizagem/reaprendizagem curta. ADR-0020–0025 aceitos; DP005 e DP008 definidos para o MVP, versão e detalhes de estado/ciclo pendentes.
 
+- Stack complementar: Vite, Node 24 LTS, npm/lockfile/npm ci, TypeScript strict, React Router declarativo, CSS Modules/tokens, Radix seletivo, Ajv Standalone, react-markdown/remark-gfm/rehype-sanitize, Fetch API, sem biblioteca de gráficos inicialmente, Vitest/Testing Library/fake-indexeddb/Playwright/axe-core, ESLint/Prettier/GitHub Actions/Dependabot. ADR-0026–0033 aceitos; DP007 definido em nível arquitetural. Versões, compatibilidade, licença e segurança das dependências pendentes de validação.
+
 ## Decisões ainda a detalhar
 
 - Licença de software e conteúdos; permissões e criação futura dos repositórios planejados no ADR-0004.
-- Dexie e FSRS/ts-fsrs selecionados; versão exata do modelo e das bibliotecas pendente de validação. Vite e demais bibliotecas candidatas: justificar na arquitetura/ADRs.
+- Stack selecionada; versões exatas do modelo FSRS e das bibliotecas, compatibilidade e licenças pendentes de validação.
 - Contratos definitivos de conteúdo e catálogo, regras de identidade/compatibilidade semântica, atualização, limites, segurança e validação; estratégia aprovada em nível arquitetural, detalhes nos RA-DOC-007, RA-DOC-008 e RA-DOC-011.
 - Cronograma detalhado, disponibilidade, ambiente de referência para métricas e orçamento validado.
 - DP001 (seleção do MVP) resolvida pelo RA-DOC-004. Correção após confirmação de cada questão aprovada no MVP; detalhes de sessão e persistência no RA-DOC-005 e etapas posteriores.
@@ -63,7 +66,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os cinco documentos aprovados, o RA-DOC-006 em elaboração e os ADR-0001–0025 aceitos. Retome M0.6.5 — Stack tecnológica e bibliotecas: avalie build, navegação, estilos, componentes acessíveis, validação, Markdown, testes, qualidade e automação. Distinga tecnologias aprovadas das novas propostas e compare alternativas; não ampliar escopo. Depois prossiga pelos blocos restantes de arquitetura. Preserve escopo e restrições; não inicie implementação. Atualize SAD, ADRs, índice e estado após cada aprovação.
+Leia os cinco documentos aprovados, o RA-DOC-006 em elaboração e os ADR-0001–0033 aceitos. Retome M0.6.6 — Segurança, qualidade e infraestrutura: modele ameaças, fronteiras de confiança, CSP, limites, privacidade, dependências, CI/deploy e ambientes Vercel, domínio e critérios de qualidade. Proponha decisões para aprovação sem ampliar escopo. Depois prossiga pelos blocos restantes de arquitetura. Preserve escopo e restrições; não inicie implementação. Atualize SAD, ADRs, índice e estado após cada aprovação.
 
 ## Estado do GitHub
 
