@@ -31,4 +31,6 @@
 
 - Contratos educacionais RACS (M0.7.3) aprovados em 06/12/2026: DES034–DES052 registrados no RA-DOC-007 v0.3.0; corrigido erro editorial na regex de IDs. Próxima etapa: questões, atividades e flashcards. Implementação e validação pendentes.
 
+- Questões, atividades e flashcards (M0.7.4) aprovados em 06/12/2026: DES053–DES071 registrados no RA-DOC-007 v0.4.0. Próxima etapa: Markdown, imagens, links e recursos. Implementação e validação pendentes.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

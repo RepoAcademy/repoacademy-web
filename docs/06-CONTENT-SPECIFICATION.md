@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-007 |
-| Versão documental | 0.3.0 |
+| Versão documental | 0.4.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.7.1–M0.7.3 aprovados |
+| Estado | Em elaboração; M0.7.1–M0.7.4 aprovados |
 | Referências | RA-DOC-001–006 v1.0.0; ADR-0004–0011, ADR-0023–0025, ADR-0029–0030, ADR-0034–0036 |
 
 ## 1. Objetivo
@@ -351,6 +351,137 @@ A ferramenta de autoria deve verificar todos os recursos, inclusive Markdown e i
 
 Rastreabilidade: RF004, RF008–RF013, RF016–RF022, RF048–RF050, RF077–RF081; RN001–RN006, RN010–RN016; RNF006–RNF007, RNF024, RNF030; MVP03–MVP05, MVP09, MVP14; UC003, UC005–UC006, UC015–UC016; ADR-0006–0010, ADR-0024, ADR-0036. Sem alteração de arquitetura ou implementação.
 
+## 2.9. M0.7.4 — Questões, atividades e flashcards (aprovado em 06/12/2026)
+
+### Contratos
+
+| Entidade | Campos obrigatórios | Campos opcionais |
+|---|---|---|
+| Activity | id, title, questions (Question[]) | description, objectives, difficulty, estimatedMinutes |
+| Question (comum) | id, revision, type, statement | hint, explanation, difficulty, tags |
+| Multiple-choice | Campos comuns + options (Option[]), correctOptionId (Identifier) | Campos comuns opcionais |
+| True-false | Campos comuns + correctAnswer (boolean) | Campos comuns opcionais |
+| Option | id, text | — |
+| Flashcard | id, revision, front, back | difficulty, tags |
+| FlashcardCollection | flashcards (Flashcard[]) | — |
+
+Um arquivo JSON por atividade, com questões embutidas; coleção de flashcards por aula como objeto contendo array flashcards, sem ID adicional. Tipos compartilhados conforme 2.7–2.8. type aceita exclusivamente multiple-choice e true-false. Alternativas de múltipla escolha têm IDs estáveis no escopo da questão; correctOptionId referencia exatamente uma opção existente, independente da posição. Verdadeiro/falso usa booleano JSON, sem alternativas declaradas. Campos de tipos distintos não são intercambiáveis. Flashcards exclusivamente frente/verso; outros tipos fora do contrato inicial.
+
+statement, text (alternativa), hint, explanation, front e back são strings Markdown conforme perfil de recursos a definir em M0.7.5. Títulos, descrições, objetivos e identificadores são texto simples. Não executar código. Dificuldade editorial informativa e independente da estimativa do FSRS.
+
+### Exemplos ilustrativos
+
+```json
+{
+  "id": "internet-quiz",
+  "title": "Exercícios de Redes",
+  "questions": [
+    {
+      "id": "tcp-transport-protocol",
+      "revision": 1,
+      "type": "multiple-choice",
+      "statement": "Qual protocolo de transporte oferece entrega confiável e orientada à conexão?",
+      "options": [{"id":"udp","text":"UDP"},{"id":"tcp","text":"TCP"}],
+      "correctOptionId": "tcp",
+      "hint": "Considere confirmações e retransmissões.",
+      "explanation": "TCP oferece mecanismos de entrega confiável."
+    },
+    {
+      "id": "udp-reliability",
+      "revision": 1,
+      "type": "true-false",
+      "statement": "UDP garante entrega de todos os datagramas.",
+      "correctAnswer": false,
+      "explanation": "UDP não oferece essa garantia por si só."
+    }
+  ]
+}
+```
+
+```json
+{
+  "flashcards": [
+    {"id":"tcp-definition","revision":1,"front":"O que significa TCP?","back":"Transmission Control Protocol."},
+    {"id":"udp-definition","revision":1,"front":"O que significa UDP?","back":"User Datagram Protocol."}
+  ]
+}
+```
+
+### Comportamento e histórico
+
+Dica opcional sob demanda antes da confirmação, sem penalizar ou modificar correção. Orientar autoria a não revelar gabarito na dica; qualidade pedagógica requer revisão humana. Explicação opcional após confirmação. Avaliar conforme gabarito da versão estudada, persistir tentativa antes de confirmar registro e exibir resultado, preservar tentativas anteriores e distinguir nova tentativa de reenvio. Não introduzir modos de correção ou pontuação definidos pelo autor. A modelagem poderá avaliar registro de consulta de dica, sem compromisso de novo indicador. Gabaritos públicos não são secretos: ocultação é comportamento da interface, não controle antifraude de prova fiscalizada.
+
+Flashcard apresenta frente, revela verso após ação e permite avaliação; apenas avaliação confirmada modifica agendamento. Estado, dificuldade FSRS, estabilidade, datas, histórico e XP pertencem aos dados individuais. Autor não define esses campos ou comportamento executável. Ordem de arrays define sequência inicial das questões e novos cartões; fila de revisão segue ADR-0022.
+
+Revisão semântica: ortografia, formatação, ordem das opções e dificuldade editorial não exigem incremento se significado preservado. Corrigir gabarito incorreto ou modificar conhecimento avaliado exige incremento; entidade completamente distinta preferencialmente recebe novo ID. Preservar resultados associados ao snapshot e revision, sem recalcular histórico nem migrar progresso automaticamente entre versões.
+
+### Limites iniciais experimentais
+
+| Elemento | Limite |
+|---|---:|
+| Atividades por aula | 20 |
+| Questões por atividade | 200 |
+| Alternativas por questão | 2–10 |
+| Flashcards por aula | 500 |
+| Enunciado | 16.000 caracteres |
+| Alternativa | 4.000 caracteres |
+| Dica | 4.000 caracteres |
+| Explicação | 16.000 caracteres |
+| Frente | 8.000 caracteres |
+| Verso | 16.000 caracteres |
+
+Todos os limites aplicáveis são simultâneos, inclusive ADR-0036 (JSON 2 MiB, 10.000 questões e 10.000 flashcards por repositório, 50 MiB total). Valores não medidos; validar na PoC e consolidar no contrato de limites.
+
+### Regras de validação
+
+| ID | Regra |
+|---|---|
+| REQ001 | Pelo menos duas alternativas |
+| REQ002 | Até dez alternativas inicialmente |
+| REQ003 | IDs únicos de alternativas na questão |
+| REQ004 | Gabarito referencia exatamente uma opção existente |
+| REQ005 | Enunciado e alternativas válidos e não vazios |
+| REQ006 | IDs de alternativas independentes da posição |
+| REA001 | Atividade contém ao menos uma questão |
+| REA002 | IDs de atividade únicos na aula |
+| REA003 | IDs de questão únicos no curso |
+| REA004 | Tipo suportado pela versão |
+| REA005 | Campos correspondentes ao tipo |
+| REA006 | Gabarito válido e inequívoco |
+| REA007 | Ordem inicial das questões pelo array |
+| REF001 | Coleção declarada contém ao menos um cartão |
+| REF002 | IDs de cartões únicos no curso |
+| REF003 | Frente e verso válidos e não vazios |
+| REF004 | revision inteiro positivo |
+| REF005 | Sem estado individual no cartão |
+| REF006 | Ordem inicial de cartões novos pelo array |
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DES053 | Campos de atividade |
+| DES054 | Um JSON por atividade |
+| DES055 | Questões com estrutura comum e discriminador type |
+| DES056 | Apenas múltipla escolha e verdadeiro/falso |
+| DES057 | IDs estáveis das alternativas |
+| DES058 | correctOptionId para múltipla escolha |
+| DES059 | correctAnswer booleano |
+| DES060 | Dicas e explicações opcionais |
+| DES061 | Dicas sem penalização direta |
+| DES062 | Correção imediata após confirmação |
+| DES063 | Campos de flashcard |
+| DES064 | Coleção como objeto com array flashcards |
+| DES065 | Cartões básicos frente/verso |
+| DES066 | Dificuldade editorial independente do FSRS |
+| DES067 | Markdown nos campos educacionais especificados |
+| DES068 | Preservar histórico por revisão semântica |
+| DES069 | Limites específicos experimentais |
+| DES070 | Regras de consistência e validação |
+| DES071 | Conteúdo não controla XP, agendamento ou execução |
+
+Rastreabilidade: RF023–RF031, RF034–RF039, RF041–RF046, RF052; RN017–RN021, RN023–RN030, RN032–RN035; RNF006–RNF007, RNF022–RNF024, RNF030; MVP06–MVP08; UC007–UC009; ADR-0020–0023, ADR-0025, ADR-0030, ADR-0036. Exemplos ilustrativos, sem schema executável ou implementação.
+
 ## 3. Blocos restantes
 
 | Bloco | Estado |
@@ -358,12 +489,12 @@ Rastreabilidade: RF004, RF008–RF013, RF016–RF022, RF048–RF050, RF077–RF0
 | M0.7.1 Fundamentos, hierarquia e estrutura | Aprovado; DES001–DES014 |
 | M0.7.2 Manifestos, identidades e versionamento | Aprovado; DES015–DES033 |
 | M0.7.3 Contratos de cursos, módulos, aulas e trilhas | Aprovado; DES034–DES052 |
-| M0.7.4 Questões, atividades e flashcards | Próximo |
-| M0.7.5 Markdown, imagens, links e recursos | Pendente |
+| M0.7.4 Questões, atividades e flashcards | Aprovado; DES053–DES071 |
+| M0.7.5 Markdown, imagens, links e recursos | Próximo |
 | M0.7.6 JSON Schemas, validação e compatibilidade | Pendente |
 | M0.7.7 Catálogo oficial, modelo de autoria e consolidação | Pendente |
 
-Campos e tipos do manifesto, escopos de identidade e regras de versionamento aprovados; contratos de trilhas, cursos, módulos e aulas também aprovados; restrições internas e contratos de atividades, questões e cartões, chaves físicas, gramática de caminhos, compatibilidade operacional, licença, limites e validação ainda requerem detalhamento. Nenhum teste de viabilidade executado.
+Campos e tipos do manifesto, escopos de identidade e regras de versionamento aprovados; contratos de trilhas, cursos, módulos e aulas também aprovados; contratos de atividades, questões e cartões também aprovados; restrições internas, chaves físicas, gramática de caminhos, compatibilidade operacional, licença, limites e validação ainda requerem detalhamento. Nenhum teste de viabilidade executado.
 
 ## 4. Histórico
 
@@ -372,3 +503,4 @@ Campos e tipos do manifesto, escopos de identidade e regras de versionamento apr
 | 0.1.0 | 06/12/2026 | Fundamentos da RACS aprovados (DES001–DES014); início do RA-DOC-007. |
 | 0.2.0 | 06/12/2026 | Manifestos, identidades e versionamento aprovados (DES015–DES033). Próximo bloco: contratos educacionais. |
 | 0.3.0 | 06/12/2026 | Contratos educacionais aprovados (DES034–DES052); corrigida duplicação editorial que interrompia a expressão regular dos IDs, sem alteração da regra. |
+| 0.4.0 | 06/12/2026 | Questões, atividades e flashcards aprovados (DES053–DES071); avanço para Markdown e recursos. |
