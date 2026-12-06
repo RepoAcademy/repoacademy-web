@@ -7,7 +7,7 @@
 | RA-DOC-003 | Engenharia de Requisitos | [02-PRODUCT-REQUIREMENTS.md](02-PRODUCT-REQUIREMENTS.md) | Aprovado 1.0.0 |
 | RA-DOC-004 | Escopo do MVP | [03-MVP-SCOPE.md](03-MVP-SCOPE.md) | Aprovado 1.0.0 |
 | RA-DOC-005 | Casos de Uso | [04-USE-CASES.md](04-USE-CASES.md) | Aprovado 1.0.0 |
-| RA-DOC-006 | Arquitetura de Software | [05-SOFTWARE-ARCHITECTURE.md](05-SOFTWARE-ARCHITECTURE.md) | Em elaboração 0.3.0; fundamentos e motor de conteúdos aprovados |
+| RA-DOC-006 | Arquitetura de Software | [05-SOFTWARE-ARCHITECTURE.md](05-SOFTWARE-ARCHITECTURE.md) | Em elaboração 0.4.0; fundamentos, motor de conteúdos e persistência aprovados |
 | RA-DOC-007 | Especificação de Conteúdos | 06-CONTENT-SPECIFICATION.md | Pendente |
 | RA-DOC-008 | Modelagem de Dados | 07-DATA-MODEL.md | Pendente |
 | RA-DOC-009 | Design UI/UX | 08-UI-UX-DESIGN.md | Pendente |

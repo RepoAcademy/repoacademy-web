@@ -15,5 +15,13 @@ Decisões aceitas são vinculantes para o escopo correspondente; propostas ainda
 | ADR-0009 | [JSON Schema e validação compartilhada](ADR-0009-shared-content-validation.md) | Aceito | 06/12/2026 |
 | ADR-0010 | [Cache de conteúdos e carregamento controlado](ADR-0010-content-cache.md) | Aceito | 06/12/2026 |
 | ADR-0011 | [Renderização declarativa e segura](ADR-0011-safe-content-rendering.md) | Aceito | 06/12/2026 |
+| ADR-0012 | [Dexie.js sobre IndexedDB](ADR-0012-indexeddb-access.md) | Aceito | 06/12/2026 |
+| ADR-0013 | [Organização lógica do armazenamento](ADR-0013-storage-organization.md) | Aceito | 06/12/2026 |
+| ADR-0014 | [Consistência transacional, idempotência e eventos de XP](ADR-0014-transactional-integrity.md) | Aceito | 06/12/2026 |
+| ADR-0015 | [Contratos de persistência específicos](ADR-0015-persistence-ports.md) | Aceito | 06/12/2026 |
+| ADR-0016 | [Gerenciamento de estado e fonte de verdade](ADR-0016-react-state.md) | Aceito | 06/12/2026 |
+| ADR-0017 | [Versionamento e migrações locais](ADR-0017-local-schema-migrations.md) | Aceito | 06/12/2026 |
+| ADR-0018 | [Backup lógico e restauração](ADR-0018-logical-backup.md) | Aceito | 06/12/2026 |
+| ADR-0019 | [Concorrência entre abas e proteção do armazenamento](ADR-0019-storage-concurrency.md) | Aceito | 06/12/2026 |
 
 Documento de consolidação: [RA-DOC-006](../05-SOFTWARE-ARCHITECTURE.md).

@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-006 |
-| Versão | 0.3.0 |
+| Versão | 0.4.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.6.1 e M0.6.2 aprovados |
+| Estado | Em elaboração; M0.6.1–M0.6.3 aprovados |
 | Referências | RA-DOC-001 a RA-DOC-005, v1.0.0 |
 
 ## 1. Objetivo e restrições
@@ -140,14 +140,51 @@ flowchart TD
 
 Complementar com a comparação delimitada de ZIP e Releases prevista no ADR-0005. Nenhum experimento realizado. Ajv e react-markdown permanecem candidatos; escolha de bibliotecas pendente.
 
+## 3.5. M0.6.3 — Persistência, consistência e estado (aprovado)
+
+DPE001–DPE015 aprovadas pelo idealizador em 06/12/2026.
+
+| ADR | Decisão | DPE |
+|---|---|---|
+| [ADR-0012](adr/ADR-0012-indexeddb-access.md) | Dexie.js sobre IndexedDB | DPE001 |
+| [ADR-0013](adr/ADR-0013-storage-organization.md) | Organização lógica do armazenamento | DPE002–DPE003, DPE012 |
+| [ADR-0014](adr/ADR-0014-transactional-integrity.md) | Consistência transacional, idempotência e eventos de XP | DPE004–DPE006 |
+| [ADR-0015](adr/ADR-0015-persistence-ports.md) | Contratos de persistência específicos | DPE007, DPE015 |
+| [ADR-0016](adr/ADR-0016-react-state.md) | Gerenciamento de estado e fonte de verdade | DPE008–DPE009 |
+| [ADR-0017](adr/ADR-0017-local-schema-migrations.md) | Versionamento e migrações locais | DPE010 |
+| [ADR-0018](adr/ADR-0018-logical-backup.md) | Backup lógico e restauração | DPE011–DPE012 |
+| [ADR-0019](adr/ADR-0019-storage-concurrency.md) | Concorrência entre abas e proteção do armazenamento | DPE013–DPE014 |
+
+- Dexie.js sobre IndexedDB, sem serviço em nuvem. Banco único com coleções de dados individuais, cache recuperável e controle. LocalStorage para preferências simples do dispositivo; preferências portáveis em IndexedDB para restauração atômica, cópia visual auxiliar reconstruível se necessária. Refinamento aprovado de RNF005, classificação definitiva no RA-DOC-008.
+- IndexedDB como fonte de verdade. React nativo e consultas reativas; Zustand somente se necessidade demonstrada.
+- Transações compartilhadas para alterações relacionadas, restrições de unicidade e identidades estáveis; histórico individual de XP, sem Event Sourcing geral.
+- Repository específico e fronteira transacional, sem adaptadores remotos antecipados.
+- Migrações versionadas incrementais, sem reset automático em falha.
+- Backup JSON lógico versionado, sem cache recuperável; validar e confirmar antes de substituir integralmente; oferecer exportação prévia. Preservar referências e histórico mesmo se conteúdo remoto indisponível.
+- Proteção entre abas por revisão esperada e geração de dados; notificações não substituem integridade. Web Locks candidata. Monitorar quota, descartar cache antes de dados individuais e informar riscos de perda; definir origem estável.
+
+```mermaid
+flowchart TD
+  UI[React] --> UC[Casos de uso]
+  UC --> P[Contratos Repository e transação]
+  P --> D[Dexie]
+  D --> I[(IndexedDB)]
+  I --> Q[Consultas reativas]
+  Q --> UI
+  I --> B[Backup lógico]
+  UI --> L[LocalStorage: preferências simples]
+```
+
+Coleções e contratos de dados apresentados na discussão são conceituais; RA-DOC-008 detalhará chaves, índices, formatos, migrações e limites. DP006 e DP009 definidos em nível arquitetural, não encerrados em detalhe. Validar transações abortadas, idempotência, concorrência, migração, quota e backup em navegadores reais. Nenhum teste executado.
+
 ## 4. Blocos restantes
 
 | Bloco | Estado |
 |---|---|
 | M0.6.1 Fundamentos | Aprovado; ADR-0001–0004 |
 | M0.6.2 Motor de conteúdos e GitHub | Aprovado; ADR-0005–0011 |
-| M0.6.3 Persistência, consistência e estado | Próximo |
-| M0.6.4 Algoritmos e regras de aprendizagem | Pendente |
+| M0.6.3 Persistência, consistência e estado | Aprovado; ADR-0012–0019 |
+| M0.6.4 Algoritmos e regras de aprendizagem | Próximo |
 | M0.6.5 Stack tecnológica e bibliotecas | Pendente |
 | M0.6.6 Segurança, qualidade e infraestrutura | Pendente |
 | M0.6.7 Consolidação e ADRs | Pendente |
@@ -161,3 +198,4 @@ O contrato definitivo dos manifestos, refinamentos de distribuição, cache e se
 | 0.1.0 | 06/12/2026 | Registro dos fundamentos aprovados e início da consolidação do SAD. |
 | 0.2.0 | 06/12/2026 | Registro da estratégia inicial REST + Raw e fronteira de adaptadores (ADR-0005); demais decisões do motor pendentes. |
 | 0.3.0 | 06/12/2026 | Aprovação das demais decisões do motor de conteúdos (ADR-0006–0011), registro dos experimentos previstos e avanço para persistência. |
+| 0.4.0 | 06/12/2026 | Persistência, consistência e estado aprovados (ADR-0012–0019); avanço para algoritmos de aprendizagem. |
