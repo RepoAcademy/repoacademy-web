@@ -17,13 +17,14 @@ Atualização: 06/12/2026
 - M0.6.5: Stack tecnológica aprovada em 06/12/2026 (ADR-0026–ADR-0033; DST001–DST017).
 - M0.6.6: Segurança, qualidade e infraestrutura aprovadas em 06/12/2026 (ADR-0034–ADR-0040; DSQ001–DSQ020).
 - M0.6.7: Consolidação aprovada em 06/12/2026; 40 ADRs aceitos, vistas conceituais C4, 14 entregas MVP e 46 RNF mapeados documentalmente, nove hipóteses de viabilidade pendentes.
-- M0.7: Especificação Pública de Conteúdos (RA-DOC-007 v0.6.0) em elaboração.
+- M0.7: Especificação Pública de Conteúdos (RA-DOC-007 v0.7.0) em elaboração.
 - M0.7.1: Fundamentos, hierarquia e estrutura aprovados em 06/12/2026 (DES001–DES014).
 - M0.7.2: Manifestos, identidades e versionamento aprovados em 06/12/2026 (DES015–DES033).
 - M0.7.3: Contratos de cursos, módulos, aulas e trilhas aprovados em 06/12/2026 (DES034–DES052).
 - M0.7.4: Questões, atividades e flashcards aprovados em 06/12/2026 (DES053–DES071).
 - M0.7.5: Markdown, imagens, links e recursos aprovados integralmente em 06/12/2026 (DES072–DES109); YouTube inicial no MVP; Drive e OneDrive exploratórios, adoção condicionada. ADR-0041 aceito. RA-DOC-003–006 v1.1.0 aprovados nesta revisão.
-- M0.7.6: JSON Schemas, validação e compatibilidade — próxima etapa.
+- M0.7.6: JSON Schemas, validação e compatibilidade aprovados em 06/12/2026 (DES110–DES135).
+- M0.7.7: Catálogo oficial, modelo de autoria e consolidação — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -71,6 +72,8 @@ Atualização: 06/12/2026
 
 - RACS: perfil Markdown restrito, caminhos relativos à raiz, inventário de imagens, atribuições, limites, validação antecipada de Markdown, imagens seletivas e acessibilidade; DES092 refinada e aprovada: YouTube incorporado inicialmente, links como fallback. ADR-0041, DES096–DES109 aceitos. Não habilitar Drive/OneDrive sem validação e aprovação.
 
+- RACS: Draft 2020-12 por versão completa, Ajv Standalone estrito sem mutação, sete níveis de validação, campos/chaves duplicadas ou desconhecidas rejeitados conforme contrato, diagnósticos e quatro resultados, limites experimentais, CLI planejada, 20 cenários CONF e YouTube normalizado; DES110–DES135 aceitos. Artefatos executáveis e evidências pendentes.
+
 ## Decisões ainda a detalhar
 
 - Licença de software e conteúdos; permissões e criação futura dos repositórios planejados no ADR-0004.
@@ -86,7 +89,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os seis documentos aprovados (RA-DOC-003–006 v1.1.0), RA-DOC-007 v0.6.0 e os ADRs pertinentes, inclusive ADR-0041. Retome M0.7.6 — JSON Schemas, validação e compatibilidade: formalizar tipos, contratos, limites, diagnósticos, validação estrutural/semântica/referencial/segurança, exemplos e testes de conformidade, incluindo VideoResource com YouTube inicial. Depois M0.7.7. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-007, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
+Leia os seis documentos aprovados (RA-DOC-003–006 v1.1.0), RA-DOC-007 v0.7.0 e os ADRs pertinentes. Retome M0.7.7 — Catálogo oficial, modelo de autoria e consolidação: contrato, identidade e snapshot, curadoria, licenciamento, template, governança, consistência e aprovação integral do RA-DOC-007; depois M0.8. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-007, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
 
 ## Estado do GitHub
 

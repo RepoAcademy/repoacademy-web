@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-007 |
-| Versão documental | 0.6.0 |
+| Versão documental | 0.7.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.7.1–M0.7.5 aprovados |
+| Estado | Em elaboração; M0.7.1–M0.7.6 aprovados |
 | Referências | RA-DOC-001/002 v1.0.0; RA-DOC-003–006 v1.1.0; ADR-0004–0011, ADR-0023–0025, ADR-0029–0030, ADR-0034–0036, ADR-0041 |
 
 ## 1. Objetivo
@@ -614,6 +614,128 @@ Transcrição declarada é recurso local, validado na importação. Aulas só co
 
 POC-VID01/02 YouTube público/não listado; 03 Drive; 04 OneDrive pessoal; 05 OneDrive institucional; 06 mobile; 07 privado/indisponível; 08 CSP e isolamento; 09 ausência de conexão prévia; 10 ausência de login obrigatório. 03–05 são exploratórios, sem compromisso de adoção no MVP. Rastreabilidade: RF013, CA007, MVP04, UC003/005, AMVP016, ADR-0041. Nenhum teste realizado.
 
+## 2.12. M0.7.6 — JSON Schemas, validação e compatibilidade (aprovado em 06/12/2026)
+
+### Contrato estrutural e seleção de versão
+
+JSON Schema Draft 2020-12, diretórios schemas/v1.0.0/ e versões completas coexistentes. Arquivos common, manifest, trail, course, module, lesson, activity, question, flashcard, flashcard-collection, asset-inventory, video-resource (sufixo .schema.json); catálogo no bloco seguinte. Identificadores $id exclusivos e estáveis, referências resolvidas no build, $defs/$ref compartilhados. Não carregar schemas fornecidos por conteúdo não confiável. Campo $schema opcional nos documentos estruturados para autoria, jamais seleciona schema de runtime; schemaVersion do manifesto seleciona versão explicitamente suportada. Esquemas completos e pacote de conformidade serão produzidos na etapa autorizada; exemplos aqui são fragmentos.
+
+Tipos compartilhados: Identifier, Title, Description, Revision, Difficulty, Objective, Prerequisite, ResourcePath, EntityReference, Language (BCP 47), License (SPDX), SemanticVersion, Markdown, HttpsUrl, Author e estimatedMinutes. Restrições anteriores preservadas. revision inteiro 1–9007199254740991. Strings obrigatórias não vazias nem somente espaços; campos opcionais omitidos em vez de null salvo autorização expressa. JSON UTF-8 válido; rejeitar chaves duplicadas antes de parser que descarte ocorrências; limites de bytes/profundidade durante processamento. Campos desconhecidos rejeitados (additionalProperties false ou unevaluatedProperties conforme composição), sem coerção, remoção ou preenchimento de defaults; Ajv strict true, coerceTypes/removeAdditional/useDefaults false, validadores Standalone de schemas oficiais no build. Formatos BCP47/SPDX/URL e relações exigem verificações explícitas, não confiar apenas em anotação format. Sem código externo executável.
+
+Lesson exige id/revision/title/required e anyOf entre content, activities, flashcards, videos; cada campo declarado válido, arrays de recursos não vazios e existência verificada semanticamente/referencialmente. Question oneOf entre multiple-choice e true-false, com type const em cada ramo e campos incompatíveis rejeitados. Unicidade por propriedade id é regra semântica (uniqueItems compara elementos completos). Manter tipos e contratos anteriores.
+
+### Vídeos
+
+Apenas youtube. URLs HTTPS em youtube.com ou www.youtube.com com /watch?v=ID, youtu.be/ID, www.youtube.com/embed/ID. Validar host exato, caminho e ID; sem credenciais ou portas não padrão; não resolver redirecionamentos arbitrários. Descartar parâmetros de compartilhamento, não propagar parâmetros do autor ao player; startSeconds explícito determina início quando suportado. Playlists/canais não suportados. Construir destino autorizado no adaptador conforme ADR-0041, sem conexão prévia. Limites propostos e aceitos como experimentais: 20 vídeos/aula, URL 2048 caracteres, título 160, descrição 4000, duração 1–86400 s, início 0–86399 s, início menor que duração quando ambos presentes. Validação da referência não comprova reprodução; curadoria verifica separadamente.
+
+### Níveis e limites
+
+| ID | Nível | Finalidade |
+|---|---|---|
+| VAL01 | Sintática | JSON, UTF-8, chaves duplicadas |
+| VAL02 | Compatibilidade | Versão suportada |
+| VAL03 | Estrutural | Campos, tipos, cardinalidades |
+| VAL04 | Semântica | IDs, gabaritos, regras |
+| VAL05 | Referencial | Arquivos, relações, pertencimento |
+| VAL06 | Segurança | Caminhos, URLs, formatos, perfil Markdown e limites |
+| VAL07 | Editorial | Recomendações e curadoria humana |
+
+VAL01–06 verificações obrigatórias conforme aplicabilidade; VAL07 avisos/revisão humana, sem confundir validade técnica e qualidade. Verificar tamanho, codificação e complexidade antes e durante processamento; percorrer somente recursos declarados, controlar visitados, impedir ciclos e duplicações de pertencimento. Referência ausente, ID divergente, imagem não declarada, transcrição ausente e caminhos proibidos são erros; imagem declarada não usada aviso; arquivos auxiliares não referenciados permitidos. Validar Markdown e todos os JSON obrigatórios na importação; imagens necessárias à validade antecipadamente; demais bytes seletivamente conforme seção 2.10. Autoria valida todos os recursos locais. Vídeos e links externos não acessados automaticamente na importação.
+
+Limites prévios simultâneos (ADR-0036 e seções 2.8–2.11): manifesto 256 KiB, JSON 2 MiB, Markdown 512 KiB, imagem 5 MiB, total de recursos locais 50 MiB, 100 módulos, 1000 aulas, 10000 questões, 10000 cartões, 500 imagens por repositório, JSON 32 níveis, 20 atividades/aula, 200 questões/atividade, 500 cartões/aula, 4 downloads simultâneos, demais limites textuais/imagens e caminhos já aprovados. Novos limites experimentais: 50 cursos/repositório, 50 trilhas/repositório, 50 autores, 30 tags/entidade, 1000 vídeos/repositório, 10000 recursos locais referenciados, 200 diagnósticos/execução. Vídeo externo não integra orçamento de bytes, transcrição local integra. Limite de backup pertence ao RA-DOC-008. Contagem operacional, detalhes de gramática e testes de limites devem ser formalizados antes de publicação normativa. Limite de diagnósticos não pode mascarar falha; se interromper verificações obrigatórias, não retornar valid.
+
+### Diagnósticos e relatório
+
+Diagnóstico: severity (error/warning/info), code estável, stage, file e pointer JSON Pointer quando aplicáveis, message compreensível, suggestion opcional. Códigos independentes do idioma e implementação. Catálogo inicial:
+
+| Código | Significado |
+|---|---|
+| RACS-SYN-001 | JSON inválido |
+| RACS-SYN-002 | Chave duplicada |
+| RACS-VER-001 | Versão não suportada |
+| RACS-STR-001 | Campo obrigatório ausente |
+| RACS-STR-002 | Tipo incorreto |
+| RACS-STR-003 | Campo desconhecido |
+| RACS-SEM-001 | ID duplicado |
+| RACS-SEM-002 | ID incompatível |
+| RACS-SEM-004 | Gabarito inválido |
+| RACS-REF-001 | Arquivo inexistente |
+| RACS-SEC-001 | Caminho proibido |
+| RACS-SEC-002 | URL não autorizada |
+| RACS-SEC-003 | HTML não permitido |
+| RACS-SEC-004 | Provedor de vídeo não suportado |
+| RACS-LIM-001 | Tamanho excedido |
+| RACS-LIM-002 | Quantidade excedida |
+| RACS-IO-001 | Falha de conexão |
+| RACS-IO-002 | Limite de requisições |
+| RACS-EDU-001 | Descrição de imagem potencialmente inadequada |
+
+Prefixos SYN, VER, STR, SEM, REF, SEC, LIM, IO e EDU. Relatório: status, schemaVersion quando disponível, summary (errors/warnings), diagnostics. valid: verificações obrigatórias do modo concluídas; invalid: violação obrigatória demonstrada; unsupported: versão/recurso não suportado; incomplete: verificações não concluídas por falha/limite operacional. Limite normativo de conteúdo violado = invalid; falha operacional = incomplete se não demonstrada violação impeditiva. Somente valid autoriza importação; não declarar sucesso parcial. Os modos importação e autoria compartilham regras, com diferença explícita de abrangência; validade técnica não certifica reprodução remota, licença ou qualidade pedagógica.
+
+### Núcleo e ferramentas de autoria
+
+Núcleo de validação independente de React, IndexedDB, Vercel e acesso GitHub, com adaptadores de fonte local/remota, schemas oficiais compilados Standalone e regras semânticas compartilhadas. CLI planejada (nome ilustrativo @repoacademy/validator, não publicado): validate, --json, --strict (avisos impeditivos no modo estrito), --version, --help. Códigos: 0 válido no modo, 1 inválido/falha estrita, 2 argumentos/configuração, 3 não suportado, 4 incompleto. Sem geração automática, migração ou correção de arquivos inicialmente. Equivalência entre aplicação e CLI nas mesmas verificações sobre os mesmos dados. SemVer da especificação preservado; versão nova pode suportar contratos antigos explicitamente, leitor antigo não precisa aceitar campos/versões futuras. Não migrar automaticamente conteúdo/progresso.
+
+### Conformidade
+
+Suíte versionada conformance/valid e conformance/invalid (incluindo resultados unsupported/incomplete e casos de falha simulados); resultados/códigos esperados, exemplos mínimos e completos.
+
+| ID | Cenário | Resultado |
+|---|---|---|
+| CONF001 | Curso mínimo | valid |
+| CONF002 | Múltiplos cursos | valid |
+| CONF003 | Curso compartilhado em trilhas | valid |
+| CONF004 | Aula teórica | valid |
+| CONF005 | Aula de exercícios | valid |
+| CONF006 | Aula de flashcards | valid |
+| CONF007 | Aula com referência YouTube válida (sem atestar disponibilidade) | valid |
+| CONF008 | Aula sem recursos | invalid |
+| CONF009 | IDs duplicados | invalid |
+| CONF010 | Gabarito inexistente | invalid |
+| CONF011 | Caminho fora do repositório | invalid |
+| CONF012 | Imagem não declarada | invalid |
+| CONF013 | Versão desconhecida | unsupported |
+| CONF014 | Campos desconhecidos | invalid |
+| CONF015 | Chaves JSON duplicadas | invalid |
+| CONF016 | Provedor de vídeo não suportado | unsupported |
+| CONF017 | Arquivo acima do limite | invalid |
+| CONF018 | Falha de rede impede conclusão | incomplete |
+| CONF019 | Conteúdo executável não autorizado | invalid |
+| CONF020 | ID divergente da referência | invalid |
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DES110 | Sete níveis de validação |
+| DES111 | Schemas em diretórios de versão completa |
+| DES112 | Definições compartilhadas $defs/$ref |
+| DES113 | Rejeitar campos desconhecidos |
+| DES114 | Validação sem mutação ou coerção |
+| DES115 | Ajv strict e Standalone |
+| DES116 | anyOf para composição de aulas |
+| DES117 | oneOf com discriminador type para questões |
+| DES118 | Validação semântica de IDs, gabaritos e relações |
+| DES119 | Normalização YouTube em adaptador controlado |
+| DES120 | Limites experimentais adicionais |
+| DES121 | Rejeitar chaves JSON duplicadas |
+| DES122 | Verificar recursos antes e durante processamento |
+| DES123 | Diagnósticos estruturados |
+| DES124 | Códigos estáveis de erro |
+| DES125 | Severidades error, warning, info |
+| DES126 | Resultados valid, invalid, unsupported, incomplete |
+| DES127 | Modos importação e autoria |
+| DES128 | Núcleo compartilhado |
+| DES129 | CLI de validação planejada |
+| DES130 | Relatórios JSON e códigos de saída |
+| DES131 | Registro explícito de versões suportadas |
+| DES132 | Não carregar schemas arbitrários |
+| DES133 | Suíte versionada de conformidade |
+| DES134 | Equivalência de regras entre CLI e aplicação |
+| DES135 | $schema opcional para autoria, sem seleção dinâmica |
+
+Rastreabilidade: RF008–RF013, RF077–RF081; RN001–RN006, RN009; RNF006–RNF007, RNF022–RNF025, RNF030, RNF046; UC003, UC015–UC018, MVP04/MVP14; ADR-0009, ADR-0029, ADR-0036, ADR-0041. Nenhum schema executável, CLI, pacote ou teste implementado.
+
 ## 3. Blocos restantes
 
 | Bloco | Estado |
@@ -623,8 +745,8 @@ POC-VID01/02 YouTube público/não listado; 03 Drive; 04 OneDrive pessoal; 05 On
 | M0.7.3 Contratos de cursos, módulos, aulas e trilhas | Aprovado; DES034–DES052 |
 | M0.7.4 Questões, atividades e flashcards | Aprovado; DES053–DES071 |
 | M0.7.5 Markdown, imagens, links e recursos | Aprovado; DES072–DES109, YouTube inicial |
-| M0.7.6 JSON Schemas, validação e compatibilidade | Próximo |
-| M0.7.7 Catálogo oficial, modelo de autoria e consolidação | Pendente |
+| M0.7.6 JSON Schemas, validação e compatibilidade | Aprovado; DES110–DES135 |
+| M0.7.7 Catálogo oficial, modelo de autoria e consolidação | Próximo |
 
 Campos e tipos do manifesto, escopos de identidade e regras de versionamento aprovados; contratos de trilhas, cursos, módulos e aulas também aprovados; contratos de atividades, questões e cartões também aprovados; restrições internas, chaves físicas, gramática de caminhos, compatibilidade operacional, licença, limites e validação ainda requerem detalhamento. Nenhum teste de viabilidade executado.
 
@@ -638,3 +760,4 @@ Campos e tipos do manifesto, escopos de identidade e regras de versionamento apr
 | 0.4.0 | 06/12/2026 | Questões, atividades e flashcards aprovados (DES053–DES071); avanço para Markdown e recursos. |
 | 0.5.0 | 06/12/2026 | Markdown e recursos aprovados com ressalva (DES072–DES095, DES092 parcial); registrada solicitação de reprodução incorporada de vídeos externos. |
 | 0.6.0 | 06/12/2026 | Ressalva resolvida: YouTube no MVP, DES096–DES109 aprovadas; ADR-0041 e documentos correlatos revisados. |
+| 0.7.0 | 06/12/2026 | Estratégia de schemas, validação e compatibilidade aprovada (DES110–DES135); avanço para catálogo, autoria e consolidação. |

@@ -37,4 +37,6 @@
 
 - Vídeo externo aprovado para o MVP em 06/12/2026: YouTube inicial, Drive/OneDrive exploratórios. ADR-0041, RA-DOC-003–006 v1.1.0 e RA-DOC-007 v0.6.0 (DES096–DES109) registrados; ressalva DES092 resolvida. Próxima etapa: schemas e validação. Nenhuma implementação ou teste.
 
+- Estratégia de JSON Schemas, validação e compatibilidade (M0.7.6) aprovada em 06/12/2026: DES110–DES135 registrados no RA-DOC-007 v0.7.0; 20 cenários de conformidade propostos para execução futura. Próxima etapa: catálogo, autoria e consolidação. Nenhum schema ou teste executado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
