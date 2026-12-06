@@ -5,6 +5,7 @@
 - Termo de Abertura (RA-DOC-001) aprovado em 27/11/2026.
 - Visão do Produto (RA-DOC-002) aprovada em 27/11/2026.
 - Estrutura documental inicial versionada no GitHub.
-- Especificação de Requisitos (RA-DOC-003 v1.0.0) aprovada em 05/12/2026; próxima etapa: definição do MVP.
+- Especificação de Requisitos (RA-DOC-003 v1.0.0) aprovada em 05/12/2026.
+- Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente em 05/12/2026: 65 RF selecionados, 16 adiados, 14 entregas e 20 critérios de aceitação; próxima etapa: casos de uso.
 
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
