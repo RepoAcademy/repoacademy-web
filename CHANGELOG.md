@@ -41,4 +41,6 @@
 
 - Especificação de Conteúdos (RA-DOC-007 v1.0.0) aprovada integralmente em 06/12/2026: catálogo, autoria, curadoria, licenciamento e consolidação (DES136–DES160); 160 decisões registradas. Política de licenças aprovada, aplicação formal pendente. Avanço para modelagem de dados. Sem schemas executáveis, novos repositórios, PoC ou implementação.
 
+- Modelo conceitual de dados (M0.8.1) aprovado em 06/12/2026: DDM001–DDM027 registrados no RA-DOC-008 v0.1.0. Próximo bloco: identidades, chaves e relacionamentos. Nenhuma implementação ou teste realizado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
