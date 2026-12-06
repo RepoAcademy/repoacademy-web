@@ -57,4 +57,6 @@
 
 - Backups, migrações e consistência (M0.8.8) aprovados em 06/12/2026: DDM223–DDM265 registrados no RA-DOC-008 v0.8.0. Próximo bloco: consolidação e dicionário. Nenhuma implementação ou teste realizado.
 
+- RA-DOC-008 v1.0.0 aprovado integralmente em 06/12/2026: M0.8.9 (DDM266–DDM281), 281 decisões, 100 invariantes, 158 cenários e 15 PoCs planejadas. Progresso documental 8/14; próxima etapa M0.9 — Design UI/UX. Nenhuma implementação ou teste realizado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

@@ -8,7 +8,7 @@ Atualização: 06/12/2026
 - M0.3: Engenharia de Requisitos (RA-DOC-003 v1.0.0) aprovada pelo idealizador (05/12/2026).
 - M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026).
 - M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026).
-- Progresso documental: 7/14 documentos aprovados.
+- Progresso documental: 8/14 documentos aprovados.
 - M0.6: Arquitetura de Software (RA-DOC-006 v1.0.0) aprovada integralmente pelo idealizador em 06/12/2026.
 - M0.6.1: Fundamentos aprovados em 06/12/2026 (ADR-0001–ADR-0004).
 - M0.6.2: Motor de conteúdos aprovado em 06/12/2026 (ADR-0005–ADR-0011; DCE001–DCE012).
@@ -25,7 +25,7 @@ Atualização: 06/12/2026
 - M0.7.5: Markdown, imagens, links e recursos aprovados integralmente em 06/12/2026 (DES072–DES109); YouTube inicial no MVP; Drive e OneDrive exploratórios, adoção condicionada. ADR-0041 aceito. RA-DOC-003–006 v1.1.0 aprovados nesta revisão.
 - M0.7.6: JSON Schemas, validação e compatibilidade aprovados em 06/12/2026 (DES110–DES135).
 - M0.7.7: Catálogo, autoria, licenciamento e consolidação aprovados em 06/12/2026 (DES136–DES160); 160 DES aceitas.
-- M0.8: Modelagem de Dados (RA-DOC-008 v0.8.0) em elaboração.
+- M0.8: Modelagem de Dados (RA-DOC-008 v1.0.0) aprovada integralmente em 06/12/2026.
 - M0.8.1: Modelo conceitual aprovado em 06/12/2026 (DDM001–DDM027).
 - M0.8.2: Identidades, chaves e relacionamentos aprovados em 06/12/2026 (DDM028–DDM062).
 - M0.8.3: Biblioteca e cache aprovados em 06/12/2026 (DDM063–DDM098).
@@ -34,7 +34,8 @@ Atualização: 06/12/2026
 - M0.8.6: Gamificação e XP aprovados em 06/12/2026 (DDM162–DDM189).
 - M0.8.7: Modelo físico IndexedDB/Dexie aprovado em 06/12/2026 (DDM190–DDM222).
 - M0.8.8: Backups, migrações e consistência aprovados em 06/12/2026 (DDM223–DDM265).
-- M0.8.9: Consolidação e dicionário de dados — próxima etapa.
+- M0.8.9: Consolidação e dicionário aprovados em 06/12/2026 (DDM266–DDM281).
+- M0.9: Design UI/UX (RA-DOC-009) — próxima etapa; iniciar M0.9.1 — Princípios de UX e experiência educacional.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -102,6 +103,8 @@ Atualização: 06/12/2026
 
 - RABF: envelope JSON lógico versionado, seis níveis VBK, validação sem rede, leitura consistente, restauração integral atômica, geração e dataRevision, exclusão integral separada do cache, migrações compatíveis sem reset, aviso de privacidade e limites experimentais de portabilidade. DDM223–DDM265 aceitas; 92 invariantes e 148 cenários planejados. Contratos executáveis e PoC pendentes.
 
+- RA-DOC-008 v1.0.0: 281 DDM, 100 INV, 158 TDM, 15 POC-DM planejadas; refinamentos de versões FSRS, bytes JSON originais e confirmação de exclusão por dataRevision. DP006/009 detalhadas documentalmente; implementação e viabilidade pendentes.
+
 ## Decisões ainda a detalhar
 
 - Aplicação formal das licenças aprovadas (MIT e CC BY 4.0 por escopo), verificação de direitos de terceiros, permissões e criação futura dos repositórios planejados no ADR-0004.
@@ -117,7 +120,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os sete documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007 v1.0.0) e os ADRs pertinentes. Leia também RA-DOC-008 v0.8.0. Retome M0.8.9 — Consolidação e dicionário de dados, revisão de coerência e aprovação integral; depois M0.9 — UI/UX. Preserve as decisões da RACS. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-008, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
+Leia os oito documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007/008 v1.0.0) e ADRs pertinentes. Retome M0.9.1 — Princípios de UX e experiência educacional; depois arquitetura da informação/navegação, identidade visual/design system, dashboard/catálogo/biblioteca, aprendizagem/vídeos, exercícios, flashcards/revisões, configurações/backups/exceções, wireframes/protótipos/consolidação. Submeter decisões à aprovação, atualizar RA-DOC-009, índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
 
 ## Estado do GitHub
 
@@ -126,3 +129,5 @@ Repositório oficial: https://github.com/RepoAcademy/repoacademy-web (público, 
 Revisão aprovada em 06/12/2026: RA-DOC-003–006 v1.1.0, ADR-0041 (41 ADRs aceitos), RA-DOC-007 v0.6.0 (109 DES). Contagens de requisitos e entregas preservadas; incorporação YouTube incluída no RF013/MVP04. Sem testes ou implementação.
 
 RA-DOC-007 v1.0.0 aprovado em 06/12/2026 (160 DES); planejamento documental 7/14. Próxima etapa M0.8. Não há RACS normativa executável publicada nem software implementado.
+
+RA-DOC-008 v1.0.0 aprovado em 06/12/2026 (281 DDM, 100 INV, 158 TDM e 15 POC-DM planejadas); progresso documental 8/14. Próxima etapa M0.9. Nenhuma validação técnica ou implementação executada.

@@ -16,7 +16,7 @@ M0 — Planejamento. Não há aplicação implementada nesta etapa.
 - [Estado e retomada](docs/PROJECT-STATUS.md)
 - [Contribuição](CONTRIBUTING.md)
 
-Arquitetura aprovada: monólito modular client-side, React, TypeScript, Vite, IndexedDB/Dexie, LocalStorage, FSRS, GitHub REST + Raw e hospedagem Vercel. Consulte [RA-DOC-006](docs/05-SOFTWARE-ARCHITECTURE.md) e [ADRs](docs/adr/README.md). [Especificação de Conteúdos RA-DOC-007 v1.0.0](docs/06-CONTENT-SPECIFICATION.md) aprovada; próxima etapa: modelagem de dados. Implementação e validação técnica pendentes.
+Arquitetura aprovada: monólito modular client-side, React, TypeScript, Vite, IndexedDB/Dexie, LocalStorage, FSRS, GitHub REST + Raw e hospedagem Vercel. Consulte [RA-DOC-006](docs/05-SOFTWARE-ARCHITECTURE.md) e [ADRs](docs/adr/README.md). [Especificação de Conteúdos RA-DOC-007 v1.0.0](docs/06-CONTENT-SPECIFICATION.md) aprovada; [Modelagem de Dados RA-DOC-008 v1.0.0](docs/07-DATA-MODEL.md) aprovada; próxima etapa: design UI/UX. Implementação e validação técnica pendentes.
 
 ## Licenciamento
 

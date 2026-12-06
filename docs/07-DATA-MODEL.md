@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-008 |
-| Versão documental | 0.8.0 |
+| Versão documental | 1.0.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.8.1–M0.8.8 aprovados |
+| Estado | Aprovado integralmente em 06/12/2026; validação técnica pendente |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007 v1.0.0; ADR-0007, 0010, 0012–0025 |
 
 ## 1. Objetivo
@@ -1058,6 +1058,190 @@ RABF: lista explícita de versões suportadas, inicialmente 1.0.0 planejada; nã
 
 Rastreabilidade: RF065–075, RN039–046, RNF004–005/027–036, UC011–014, DUC007, CA024–028/034, AMVP014–015, ADR-0017–0019/0036/0037, HVA05/06, DP006/009/011. Contrato lógico aprovado, schemas executáveis, limites operacionais, versão FSRS, migrações, restauração, testes e benchmark pendentes.
 
+## 2.15. M0.8.9 — Consolidação e dicionário de dados (aprovado em 06/12/2026)
+
+Esta seção consolida as seções 2.1–2.14, sem ampliar escopo. Refinamentos aprovados DDM266–281 prevalecem sobre representações candidatas anteriores. Documento aprovado em nível de projeto; schema executável, versão FSRS e evidências técnicas pendentes.
+
+### Dicionário de tipos
+
+| Tipo | Representação/contrato |
+|---|---|
+| Identifier | String conforme RACS, até 64 caracteres |
+| UUID | UUID v4 string |
+| Timestamp | Inteiro seguro, ms Unix UTC |
+| Revision | Inteiro positivo seguro conforme RACS |
+| RecordVersion | Inteiro de concorrência por registro |
+| SemanticVersion | String SemVer |
+| CommitSha | Identificador completo resolvido na origem |
+| RepositoryId | String de identidade técnica GitHub |
+| ResourcePath | Caminho relativo à raiz conforme RACS |
+| ContentKey, SnapshotKey, RewardKey | Tuplas ordenadas serializadas deterministicamente conforme 2.8/2.12/2.13 |
+| FlashcardStateKey | Tupla snapshotKey/courseId/flashcardId; escalar determinística em referências |
+| ByteLength | Inteiro não negativo |
+| XPAmount | Inteiro positivo |
+| Answer | União discriminada multiple-choice/optionId ou true-false/value boolean |
+| QuestionReference | questionId, revision, type |
+| DraftAnswer | questionId, answer |
+| RewardSource | União exclusiva de conclusão ou avaliação, conforme 2.12 |
+| Author | Contrato RACS |
+
+Tipos específicos (ex. branded types TypeScript) para identidades relevantes; não substituem validação runtime. Contratos lógicos independentes de tipos físicos da biblioteca.
+
+### Dicionário consolidado de entidades
+
+| Store/entidade | Campos lógicos e físicos principais | PK | Backup |
+|---|---|---|---|
+| contentReferences / ContentReference | snapshotKey, contentKey, provider, repositoryId, owner, repository, commitSha, contentId, schemaVersion, contentVersion, title, description, language, authors, license, firstImportedAt | snapshotKey | Sim |
+| libraryEntries / LibraryEntry | snapshotKey, status, addedAt, reactivatedAt?, removedAt?, recordVersion | snapshotKey | Sim |
+| lessonProgress / LessonProgress | snapshotKey, courseId, lessonId, lessonRevision, status, startedAt, lastAccessedAt, completedAt condicional, recordVersion | [snapshotKey+courseId+lessonId] | Sim |
+| studyPositions / StudyPosition | snapshotKey, courseId, lessonId, updatedAt, recordVersion | [snapshotKey+courseId] | Sim |
+| quizSessions / QuizSession | sessionId, snapshotKey, courseId, lessonId, activityId, status, questions, currentQuestionId, draftAnswers, revealedHintQuestionIds, startedAt, updatedAt, completedAt/abandonedAt condicionais, recordVersion, activeActivityKey derivada condicional | sessionId | Sim, sem índice derivado |
+| questionAttempts / QuestionAttempt | attemptId, sessionId, questionId, questionRevision, questionType, selectedAnswer, correctAnswer, isCorrect, confirmedAt, hintUsed | attemptId | Sim |
+| flashcardStates / FlashcardState | snapshotKey, courseId, flashcardId, flashcardRevision, schedulerConfigId, state, scheduleKind, dueAt, lastReviewedAt, firstReviewedAt, reviewCount, reviewCycleId condicional, schedulerState versionado, recordVersion | [snapshotKey+courseId+flashcardId] | Sim |
+| reviewLogs / ReviewLog | reviewId, flashcardStateKey, flashcardRevision, schedulerConfigId, rating, reviewedAt, previousState (null na primeira), resultingState, previousRecordVersion (null na primeira), resultingRecordVersion, reviewCycleId consumido quando aplicável | reviewId | Sim |
+| schedulerConfigurations / SchedulerConfiguration | schedulerConfigId, algorithm, modelVersion, libraryVersion, stateFormatVersion, desiredRetention, weights, learningSteps, relearningSteps, maximumIntervalDays, enableFuzz, createdAt, parâmetros efetivos exigidos pelo modelo | schedulerConfigId | Sim |
+| xpEvents / XPEvent | rewardKey, eventType, amount, occurredAt, policyVersion, source, flashcardKey derivada condicional | rewardKey | Sim, sem duplicação física de flashcardKey |
+| catalogCache / CatalogCache | catalogKey, payload, catalogSchemaVersion, sourceCommitSha, fetchedAt, validatedAt, lastCheckedAt, validatorVersion | catalogKey | Não |
+| manifestCache / ContentManifestCache | snapshotKey, manifesto, schemaVersion, validatorVersion, validatedAt, lastAccessedAt, byteLength | snapshotKey | Não |
+| resourceCache / ContentResourceCache | snapshotKey, resourcePath, resourceType, mediaType, payload, byteLength, fetchedAt, validatedAt, validatorVersion, lastAccessedAt | [snapshotKey+resourcePath] | Não |
+| importSessions / ImportSession | importSessionId, snapshotKey, startedAt, lastUpdatedAt, generationId, status; somente se staging persistente necessário | importSessionId | Não |
+| systemMetadata / SystemMetadata | key, value (dataGenerationId, dataRevision, createdAt, lastBackupExportAt?, lastBackupRestoreAt?) | key | Não para controles locais |
+
+Tipos de campos conforme contratos anteriores; ? = opcional; datas Timestamp, IDs contextualizados conforme RACS, versões e contadores inteiros, booleanos explícitos. revealedHintQuestionIds é lista de IDs de dicas consultadas em sessão antes da confirmação, com hintUsed histórico em tentativa; sem penalidade. Campos derivados não são fonte canônica. Configuração FSRS imutável; campos específicos e intervalos a fixar após PoC. Preferências portáveis quando concretamente necessárias; tema no LocalStorage, padrão system. Sem User, ranking, níveis, stores de filas, agregações ou ReviewSession. Dez stores duráveis, três recuperáveis, duas operacionais candidatas; índices conforme 2.13.
+
+### Enumerações
+
+| Tipo | Valores |
+|---|---|
+| ContentProvider | github |
+| LibraryStatus | active, removed |
+| LessonProgressStatus | in-progress, completed |
+| QuizSessionStatus | in-progress, completed, abandoned |
+| QuestionType | multiple-choice, true-false |
+| FlashcardLearningState persistido | learning, review, relearning |
+| Rating | again, hard, good, easy |
+| ScheduleKind | learning-step, relearning-step, regular |
+| XPEventType | lesson-first-completed, scheduled-review-completed |
+| Theme | light, dark, system |
+| ValidationResult | valid, invalid, unsupported, incomplete |
+
+Novo cartão sem estado persistido. Relações duráveis conforme diagramas anteriores: referência e inclusão 1:1 para snapshots admitidos; referência contextualiza progresso/posição/sessões/estados; sessão possui 0..N tentativas; estado tem 1..N logs; configuração referencia estados e logs; XP tem exatamente uma origem alternativa conclusão ou log. Não são foreign keys nativas.
+
+### Refinamentos de consistência
+
+- Restauração gera novo dataGenerationId e reinicializa dataRevision; LibraryEntry, LessonProgress, StudyPosition e QuizSession recordVersion reiniciam em 1. Preservar FlashcardState.recordVersion e ReviewLog.previousRecordVersion/resultingRecordVersion para continuidade histórica. Excluir controles exclusivamente locais da equivalência lógica do round-trip.
+- Sem migração de algoritmo, primeiro log tem estado/versão anterior ausente; ordenar cadeia por versões, datas não decrescentes, cada transição anterior corresponde à resultante precedente, reviewCount coerente, última transição corresponde ao estado atual, ciclo regular referencia avaliação originadora. Migrações futuras definem continuidade explicitamente.
+- Cache preserva bytes originais de JSON (inclusive manifesto e catálogo JSON), sem manter segunda representação completa persistida; objeto interpretado/validado em memória. Markdown string validada, imagem Blob, vídeo referência. Refinamento da representação candidata das seções 2.9/2.13; revalidar sintaxe e chaves duplicadas com bytes, medir desempenho. 
+- Referência interna inválida difere de referência externa não verificável. Backup válido sem rede não certifica existência histórica de unidade ou autenticidade do gabarito; inclusão active não garante disponibilidade/validade atual. Verificar recurso antes de apresentação.
+- dataRevision também protege prévia de exclusão integral: comparar geração/revisão na transação, reconfirmar resumo atualizado se alteradas. Incrementar atomicamente em mudanças duráveis efetivas, não em leitura, cache ou reenvio idempotente sem escrita.
+
+### Matriz transacional e fontes canônicas
+
+| Operação | Dados principais | Controle |
+|---|---|---|
+| Importar/remover | Referência, biblioteca conforme operação | Geração, unicidade, versão |
+| Abrir aula | Progresso, posição | Inclusão e geração |
+| Concluir | Progresso, XP elegível | Geração, unicidade |
+| Iniciar/salvar rascunho | Sessão | Unicidade condicional, versão |
+| Confirmar questão | Sessão, tentativa | Unicidade, concorrência |
+| Encerrar questionário | Sessão, leitura de tentativas | Integridade de resolução |
+| Avaliar cartão | Estado, log, XP elegível, configuração | Versão, geração, ciclo, fluxo |
+| Exportar | Duráveis | Leitura consistente |
+| Restaurar/excluir | Duráveis e controles | Geração, dataRevision, confirmação |
+| Limpar cache | Recuperáveis | Proteção de operações ativas |
+
+Incluir todas as stores lidas/escritas nas transações correspondentes, inclusive LibraryEntry e systemMetadata conforme precondições, dataRevision em alterações duráveis. Fontes canônicas: LibraryEntry (participação), LessonProgress (conclusão), StudyPosition (retomada), QuizSession (sessão), QuestionAttempt (resultado), FlashcardState (agenda), ReviewLog (avaliações), SchedulerConfiguration (parâmetros), XPEvent (experiência), LocalStorage (tema). Derivar percentuais, resultados, filas, totais, séries e indicadores; conteúdo GitHub fixado por SHA, cache reconstruível, estado transitório React. Versões de aplicação, RACS, catálogo, conteúdo, SHA, revision, schema físico, RABF, modelo/formato/configuração FSRS, política XP, recordVersion, dataRevision e dataGenerationId independentes.
+
+### Rastreabilidade consolidada
+
+| Domínio | RF | UC | ADR |
+|---|---|---|---|
+| Identidade/conteúdo | 008–015 | 003–004 | 0007,0010 |
+| Biblioteca | 005–007 | 003–004 | 0013–0014 |
+| Aprendizagem | 016–022 | 005–006 | 0014,0024 |
+| Questionários | 023–031 | 007 | 0023 |
+| Flashcards | 034–039 | 008 | 0020–0022 |
+| Repetição espaçada | 041–046 | 009 | 0020–0022 |
+| Indicadores | 048–052 | 010 | 0024 |
+| XP | 059,064 | 006,009–010 | 0014,0025 |
+| Persistência | 065–066 | Transversal | 0012–0019 |
+| Backup | 067–070 | 011–012 | 0018 |
+| Exclusão | 071 | 013 | 0018–0019 |
+| Preferências | 072–075 | 014 | 0013,0016 |
+
+### Viabilidade (planejada, HVA04–07)
+
+| ID | Experimento | Prioridade |
+|---|---|---|
+| POC-DM01 | Schema Dexie e índices compostos | Alta |
+| POC-DM02 | Unicidade condicional de sessões | Alta |
+| POC-DM03 | Atomicidade de progresso, histórico e XP | Crítica |
+| POC-DM04 | Concorrência duas abas | Crítica |
+| POC-DM05 | Restauração com falha induzida | Crítica |
+| POC-DM06 | Migração física preserva registros | Crítica |
+| POC-DM07 | Serialização/reconstrução FSRS | Crítica |
+| POC-DM08 | Classificação de ciclos regulares | Alta |
+| POC-DM09 | Memória na importação/revalidação | Alta |
+| POC-DM10 | Quota excedida | Alta |
+| POC-DM11 | Desempenho de consultas/dashboard | Alta |
+| POC-DM12 | Backups de históricos extensos | Crítica |
+| POC-DM13 | Preservação em navegadores móveis | Alta |
+| POC-DM14 | Reatividade e relógio | Média |
+| POC-DM15 | Equivalência lógica exportação/restauração | Crítica |
+
+Validar versão exata FSRS, campos operacionais, limites de memória/quota e portabilidade de históricos longos, índices e desempenho, concorrência, migrações e schema RABF executável antes de liberação. DDM orienta decisão, INV integridade, TDM testes, POC-DM riscos; agrupar cenários relacionados em testes e issues proporcionais, sem um artefato obrigatório por ID.
+
+### Invariantes adicionais
+
+| ID | Invariante |
+|---|---|
+| INV093 | Identidades não usadas em contextos incompatíveis |
+| INV094 | Restauração preserva versões históricas FSRS |
+| INV095 | Histórico coerente com estado atual |
+| INV096 | Validação sintática não depende só de objeto interpretado |
+| INV097 | Inclusão ativa não implica disponibilidade/validade |
+| INV098 | Campos físicos derivados reconstruídos do canônico |
+| INV099 | dataRevision atualizada atomicamente em mudanças duráveis |
+| INV100 | Mudança após prévia de exclusão exige reconfirmação |
+
+### Cenários planejados
+
+| ID | Cenário/resultado esperado |
+|---|---|
+| TDM149 | Restaurar histórico de avaliações — preservar continuidade |
+| TDM150 | Transição interrompida — rejeitar |
+| TDM151 | Timestamps iguais — ordenar por versões |
+| TDM152 | Revalidar JSON com duplicação original — detectar |
+| TDM153 | Biblioteca ativa sem cache — preservar inclusão, verificar disponibilidade |
+| TDM154 | Reconstruir campos derivados — preservar identidades |
+| TDM155 | Reenvio sem alteração — não incrementar dataRevision |
+| TDM156 | Alterar dados após prévia de exclusão — reconfirmar |
+| TDM157 | Identidade incompatível — rejeitar |
+| TDM158 | Origem indisponível — preservar histórico válido |
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DDM266 | Dicionário de tipos compartilhados |
+| DDM267 | Tipos específicos para identidades |
+| DDM268 | Contratos das dez entidades duráveis |
+| DDM269 | Contratos das cinco stores recuperáveis/operacionais candidatas |
+| DDM270 | Enumerações persistidas padronizadas |
+| DDM271 | revealedHintQuestionIds para dicas consultadas |
+| DDM272 | Reinicializar controles exclusivamente concorrentes |
+| DDM273 | Preservar versões históricas FSRS |
+| DDM274 | Validar cadeia de transições |
+| DDM275 | Preservar bytes JSON originais no cache |
+| DDM276 | Distinguir integridade interna de verificabilidade externa |
+| DDM277 | Separar inclusão de disponibilidade/validade |
+| DDM278 | dataRevision também na confirmação de exclusão |
+| DDM279 | Matriz transacional e fontes canônicas |
+| DDM280 | 15 experimentos de viabilidade |
+| DDM281 | Aprovação integral RA-DOC-008 v1.0.0 |
+
+Linha de base aprovada: 281 DDM, 100 INV, 158 TDM e 15 POC-DM planejados. DP006 e DP009 detalhadas documentalmente, DP011 limites experimentais dependem de PoC/segurança. Nenhuma implementação, benchmark ou teste executado. Alterações relevantes exigem revisão aprovada e versionada.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -1070,7 +1254,7 @@ Rastreabilidade: RF065–075, RN039–046, RNF004–005/027–036, UC011–014, 
 | M0.8.6 Gamificação e XP | Aprovado; DDM162–DDM189 |
 | M0.8.7 Modelo físico IndexedDB/Dexie | Aprovado; DDM190–DDM222 |
 | M0.8.8 Backups, migrações e consistência | Aprovado; DDM223–DDM265 |
-| M0.8.9 Consolidação e dicionário | Próximo |
+| M0.8.9 Consolidação e dicionário | Aprovado; DDM266–DDM281 |
 
 ## 4. Histórico
 
@@ -1084,3 +1268,4 @@ Rastreabilidade: RF065–075, RN039–046, RNF004–005/027–036, UC011–014, 
 | 0.6.0 | 06/12/2026 | Gamificação e XP aprovados (DDM162–DDM189); 64 invariantes e 98 cenários planejados. |
 | 0.7.0 | 06/12/2026 | Modelo físico IndexedDB/Dexie aprovado (DDM190–DDM222); 76 invariantes e 120 cenários planejados. |
 | 0.8.0 | 06/12/2026 | Backups, migrações e consistência aprovados (DDM223–DDM265); 92 invariantes e 148 cenários planejados. |
+| 1.0.0 | 06/12/2026 | Consolidação e aprovação integral (DDM266–DDM281); 281 decisões, 100 invariantes, 158 cenários e 15 PoCs planejadas. |
