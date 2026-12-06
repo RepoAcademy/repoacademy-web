@@ -3,14 +3,14 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-006 |
-| Versão | 0.7.0 |
+| Versão | 1.0.0 |
 | Data | 06/12/2026 |
-| Estado | Em revisão; M0.6.1–M0.6.6 aprovados; consolidação pendente de aprovação integral |
+| Estado | Aprovado integralmente pelo idealizador em 06/12/2026 |
 | Referências | RA-DOC-001 a RA-DOC-005, v1.0.0 |
 
 ## 1. Objetivo e restrições
 
-Definir a solução técnica para o MVP aprovado sem iniciar a implementação. Preservar a execução client-side, React, TypeScript, Vercel, IndexedDB, LocalStorage, conteúdo independente, ausência de backend próprio ou login obrigatório e portabilidade de dados. O documento completo ainda não está aprovado.
+Definir a solução técnica para o MVP aprovado sem iniciar a implementação. Preservar a execução client-side, React, TypeScript, Vercel, IndexedDB, LocalStorage, conteúdo independente, ausência de backend próprio ou login obrigatório e portabilidade de dados. O documento estabelece a linha de base arquitetural aprovada, sujeita à validação técnica das hipóteses registradas e ao detalhamento posterior.
 
 ## 2. Direcionadores arquiteturais
 
@@ -277,7 +277,7 @@ DSQ001–DSQ020 aprovadas pelo idealizador em 06/12/2026.
 - Development/Preview/Production, origem oficial estável e publicação explícita; sem backend.
 - WCAG 2.2 AA como referência; Quality Gates e metas do SRS preservados. Não há evidências de cumprimento ainda.
 
-## 3.9. M0.6.7 — Consolidação (proposta para aprovação integral)
+## 3.9. M0.6.7 — Consolidação (aprovada)
 
 Esta seção organiza decisões já aceitas, sem aprovar tecnologias adicionais. As vistas são conceituais, em Mermaid, inspiradas nos níveis C4; não são diagramas de implementação nem evidência de implantação.
 
@@ -423,7 +423,7 @@ Relacionar estes grupos aos POC-CE01–10, TAL001–14 e futuros testes, sem ass
 
 DP001 resolvida no MVP; DP005, DP007, DP008 (MVP), DP010 definidas arquiteturalmente; DP016 definida no MVP e ADR-0023. DP002–004, DP006, DP009 e DP011 possuem direcionamento aprovado, mas detalhamento pendente de especificação, modelagem e segurança; DP012 governança; DP013 estratégia de testes; DP014–015 adiadas conforme escopo. Versões exatas de dependências, parâmetros operacionais, identidade, limites, domínio e evidências continuam pendentes.
 
-## 4. Blocos restantes
+## 4. Estado dos blocos
 
 | Bloco | Estado |
 |---|---|
@@ -433,7 +433,7 @@ DP001 resolvida no MVP; DP005, DP007, DP008 (MVP), DP010 definidas arquiteturalm
 | M0.6.4 Algoritmos e regras de aprendizagem | Aprovado; ADR-0020–0025 |
 | M0.6.5 Stack tecnológica e bibliotecas | Aprovado; ADR-0026–0033 |
 | M0.6.6 Segurança, qualidade e infraestrutura | Aprovado; ADR-0034–0040 |
-| M0.6.7 Consolidação e ADRs | Em revisão; aprovação integral pendente |
+| M0.6.7 Consolidação e ADRs | Aprovado integralmente em 06/12/2026 |
 
 O contrato definitivo dos manifestos, refinamentos de distribuição, cache e segurança, versão e configuração operacional do algoritmo de revisão, modelo físico de persistência e migrações, versões exatas das bibliotecas, licenças e políticas de segurança permanecem pendentes. Não foram realizados testes de viabilidade, implementação ou criação dos demais repositórios.
 
@@ -448,3 +448,4 @@ O contrato definitivo dos manifestos, refinamentos de distribuição, cache e se
 | 0.5.0 | 06/12/2026 | Algoritmos e regras de aprendizagem aprovados (ADR-0020–0025); avanço para stack tecnológica. |
 | 0.6.0 | 06/12/2026 | Stack tecnológica aprovada (ADR-0026–0033); avanço para segurança, qualidade e infraestrutura. |
 | 0.7.0 | 06/12/2026 | Segurança, qualidade e infraestrutura aprovadas (ADR-0034–0040); proposta de consolidação, vistas, fluxos, rastreabilidade e hipóteses. |
+| 1.0.0 | 06/12/2026 | Aprovação integral da arquitetura pelo idealizador, preservando os 40 ADRs, as hipóteses técnicas e pendências. Avanço para RA-DOC-007. |

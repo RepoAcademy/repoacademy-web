@@ -8,15 +8,16 @@ Atualização: 06/12/2026
 - M0.3: Engenharia de Requisitos (RA-DOC-003 v1.0.0) aprovada pelo idealizador (05/12/2026).
 - M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026).
 - M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026).
-- Progresso documental: 5/14 documentos aprovados.
-- M0.6: Arquitetura de Software em elaboração (RA-DOC-006 v0.7.0; consolidação em revisão).
+- Progresso documental: 6/14 documentos aprovados.
+- M0.6: Arquitetura de Software (RA-DOC-006 v1.0.0) aprovada integralmente pelo idealizador em 06/12/2026.
 - M0.6.1: Fundamentos aprovados em 06/12/2026 (ADR-0001–ADR-0004).
 - M0.6.2: Motor de conteúdos aprovado em 06/12/2026 (ADR-0005–ADR-0011; DCE001–DCE012).
 - M0.6.3: Persistência, consistência e estado aprovados em 06/12/2026 (ADR-0012–ADR-0019; DPE001–DPE015).
 - M0.6.4: Algoritmos e regras de aprendizagem aprovados em 06/12/2026 (ADR-0020–ADR-0025; DAL001–DAL018).
 - M0.6.5: Stack tecnológica aprovada em 06/12/2026 (ADR-0026–ADR-0033; DST001–DST017).
 - M0.6.6: Segurança, qualidade e infraestrutura aprovadas em 06/12/2026 (ADR-0034–ADR-0040; DSQ001–DSQ020).
-- M0.6.7: Consolidação do SAD em revisão; aprovação integral do RA-DOC-006 pendente.
+- M0.6.7: Consolidação aprovada em 06/12/2026; 40 ADRs aceitos, vistas conceituais C4, 14 entregas MVP e 46 RNF mapeados documentalmente, nove hipóteses de viabilidade pendentes.
+- M0.7: Especificação Pública de Conteúdos (RA-DOC-007) — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -40,7 +41,7 @@ Atualização: 06/12/2026
 - Casos de uso: 18 UC, 10 condições transversais, 12 cenários integrados e oito refinamentos DUC001–DUC008 aprovados; referências aos 65 RF selecionados e aos 20 AMVP verificadas documentalmente.
 - Importação idempotente por identidade e versão; versões distintas não substituem automaticamente conteúdo; remoção preserva histórico e readição compatível; conclusão de aula explícita; tentativas confirmadas sobrevivem à interrupção; primeiro estudo de cartão não recebe automaticamente XP de revisão; oferecer exportação antes de restauração ou exclusão; curadoria externa pelo mantenedor.
 
-- Arquitetura aprovada parcialmente: monólito modular client-side, organização híbrida por domínios, separação de responsabilidades com portas/adaptadores proporcionais, ecossistema de repositórios independentes. Consulte [ADRs](adr/README.md) e [RA-DOC-006](05-SOFTWARE-ARCHITECTURE.md).
+- Arquitetura aprovada integralmente: monólito modular client-side, organização híbrida por domínios, separação de responsabilidades com portas/adaptadores proporcionais, ecossistema de repositórios independentes. Consulte [ADRs](adr/README.md) e [RA-DOC-006](05-SOFTWARE-ARCHITECTURE.md).
 
 - Distribuição inicial: REST + Raw, por uma porta de acesso a conteúdos; apenas o adaptador inicial será implementado em produção no MVP. ZIP e Releases serão avaliados na PoC, sem compromisso de suporte. ADR-0005 aceito. DP010 definida em nível arquitetural pelos ADR-0005 e ADR-0010; refinamentos e viabilidade pendentes.
 
@@ -69,8 +70,8 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os cinco documentos aprovados, o RA-DOC-006 v0.7.0 em revisão e os ADR-0001–0040 aceitos. Retome M0.6.7 — revisão e aprovação integral da consolidação, incluindo vistas C4 conceituais, fluxos, rastreabilidade e pendências. Após aprovação explícita, versionar SAD v1.0.0 e iniciar M0.7 — RA-DOC-007 Especificação de Conteúdos. Preserve escopo e restrições; não inicie implementação. Atualize SAD, ADRs, índice e estado após cada aprovação.
+Leia os seis documentos aprovados e os ADRs pertinentes. Retome M0.7 — RA-DOC-007 Especificação de Conteúdos: proponha estrutura de repositório, hierarquia, manifesto, identidades e versões; depois contratos de módulos, aulas, questões e flashcards, recursos, schemas, validação, catálogo e modelo de autoria. Distinguir contrato normativo de exemplos e limites experimentais. Submeter à aprovação antes de versionar o documento definitivo. Preserve escopo e restrições; não inicie implementação. Atualize SAD, ADRs, índice e estado após cada aprovação.
 
 ## Estado do GitHub
 
-Repositório oficial: https://github.com/RepoAcademy/repoacademy-web (público, branch main). Organização RepoAcademy criada pelo idealizador. TAP e Visão do Produto versionados no commit `62f258cc1456ca505a02e6c51f5527e4df06a2a7`. Estrutura documental inicial registrada neste repositório. SRS v1.0.0 aprovado em 05/12/2026 e incluído no versionamento documental. Escopo do MVP v1.0.0 aprovado em 05/12/2026 e incluído no versionamento documental. Casos de Uso v1.0.0 aprovados em 05/12/2026 e incluídos no versionamento documental. Nenhuma implementação ou release do software nesta fase.
+Repositório oficial: https://github.com/RepoAcademy/repoacademy-web (público, branch main). Organização RepoAcademy criada pelo idealizador. TAP e Visão do Produto versionados no commit `62f258cc1456ca505a02e6c51f5527e4df06a2a7`. Estrutura documental inicial registrada neste repositório. SRS v1.0.0 aprovado em 05/12/2026 e incluído no versionamento documental. Escopo do MVP v1.0.0 aprovado em 05/12/2026 e incluído no versionamento documental. Casos de Uso v1.0.0 aprovados em 05/12/2026 e incluídos no versionamento documental. Arquitetura v1.0.0 aprovada integralmente em 06/12/2026, com 40 ADRs. Nenhuma implementação ou release do software nesta fase.

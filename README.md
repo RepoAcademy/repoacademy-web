@@ -16,7 +16,7 @@ M0 — Planejamento. Não há aplicação implementada nesta etapa.
 - [Estado e retomada](docs/PROJECT-STATUS.md)
 - [Contribuição](CONTRIBUTING.md)
 
-Direcionamento: React, TypeScript, IndexedDB, LocalStorage e hospedagem Vercel. Demais bibliotecas serão avaliadas durante a arquitetura.
+Arquitetura aprovada: monólito modular client-side, React, TypeScript, Vite, IndexedDB/Dexie, LocalStorage, FSRS, GitHub REST + Raw e hospedagem Vercel. Consulte [RA-DOC-006](docs/05-SOFTWARE-ARCHITECTURE.md) e [ADRs](docs/adr/README.md). Próxima etapa: especificação pública de conteúdos. Implementação e validação técnica pendentes.
 
 ## Licenciamento
 

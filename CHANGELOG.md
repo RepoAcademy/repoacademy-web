@@ -23,4 +23,6 @@
 
 - Segurança, qualidade e infraestrutura (M0.6.6) aprovadas em 06/12/2026; ADR-0034–0040 aceitos. SAD v0.7.0 inclui consolidação em revisão; aprovação integral pendente. Nenhuma configuração ou implementação executada.
 
+- Arquitetura de Software (RA-DOC-006 v1.0.0) aprovada integralmente em 06/12/2026: 40 ADRs aceitos, vistas e matrizes documentais consolidadas; hipóteses de viabilidade pendentes. Próxima etapa: especificação pública de conteúdos.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
