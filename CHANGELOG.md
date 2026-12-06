@@ -11,4 +11,6 @@
 
 - Fundamentos arquiteturais (M0.6.1) aprovados em 06/12/2026; ADR-0001–0004 aceitos e RA-DOC-006 v0.1.0 iniciado. Próximo bloco: motor de conteúdos.
 
+- Estratégia inicial de distribuição REST + Raw com adaptadores aprovada em 06/12/2026 (ADR-0005); SAD v0.2.0, M0.6.2 parcialmente aprovado. ZIP e Releases candidatos à PoC, não ao escopo obrigatório do MVP.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

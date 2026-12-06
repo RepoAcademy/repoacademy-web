@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-006 |
-| Versão | 0.1.0 |
+| Versão | 0.2.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; fundamentos M0.6.1 aprovados |
+| Estado | Em elaboração; M0.6.1 aprovado e M0.6.2 parcialmente aprovado |
 | Referências | RA-DOC-001 a RA-DOC-005, v1.0.0 |
 
 ## 1. Objetivo e restrições
@@ -84,22 +84,33 @@ Separações internas domain/application/infrastructure/presentation e testes se
 
 Não criar um repositório por módulo interno. Novos conteúdos compatíveis não devem exigir alteração no código da aplicação.
 
+## 3.4. M0.6.2 — Motor de conteúdos (aprovação parcial)
+
+[ADR-0005 — Distribuição de conteúdos via REST e Raw com adaptadores](adr/ADR-0005-content-distribution.md) aceito em 06/12/2026.
+
+- REST para identificação, metadados necessários e resolução de referências; Raw para obtenção de arquivos públicos.
+- O Content Engine acessa conteúdos por uma porta definida a partir de suas necessidades. O adaptador GitHub REST + Raw será a única implementação inicial de produção; validação e interpretação independem do transporte.
+- ZIP e Releases serão comparados na PoC, sem compromisso de suporte no MVP. Trees pode complementar a inspeção; demais mecanismos são alternativas, não funcionalidades aprovadas.
+- Não implementar adaptadores especulativos ou fallback automático. Validar CORS, limites, desempenho e tratamento de falhas na PoC.
+- DCE001 aceito com o refinamento da fronteira de adaptadores. DCE002–DCE012 e ADR-0006–0011 permanecem propostas pendentes. DP010 parcialmente resolvida; política de cache ainda pendente.
+
 ## 4. Blocos restantes
 
 | Bloco | Estado |
 |---|---|
 | M0.6.1 Fundamentos | Aprovado; ADR-0001–0004 |
-| M0.6.2 Motor de conteúdos e GitHub | Próximo |
+| M0.6.2 Motor de conteúdos e GitHub | Parcialmente aprovado; ADR-0005 |
 | M0.6.3 Persistência, consistência e estado | Pendente |
 | M0.6.4 Algoritmos e regras de aprendizagem | Pendente |
 | M0.6.5 Stack tecnológica e bibliotecas | Pendente |
 | M0.6.6 Segurança, qualidade e infraestrutura | Pendente |
 | M0.6.7 Consolidação e ADRs | Pendente |
 
-O formato definitivo dos manifestos, distribuição e cache, algoritmo de revisão, persistência e migrações, bibliotecas, licenças e políticas de segurança permanecem pendentes. Não foram realizados testes de viabilidade, implementação ou criação dos demais repositórios.
+O formato definitivo dos manifestos, refinamentos de distribuição e política de cache, algoritmo de revisão, persistência e migrações, bibliotecas, licenças e políticas de segurança permanecem pendentes. Não foram realizados testes de viabilidade, implementação ou criação dos demais repositórios.
 
 ## 5. Histórico
 
 | Versão | Data | Descrição |
 |---|---|---|
 | 0.1.0 | 06/12/2026 | Registro dos fundamentos aprovados e início da consolidação do SAD. |
+| 0.2.0 | 06/12/2026 | Registro da estratégia inicial REST + Raw e fronteira de adaptadores (ADR-0005); demais decisões do motor pendentes. |

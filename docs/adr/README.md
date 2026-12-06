@@ -8,5 +8,6 @@ Decisões aceitas são vinculantes para o escopo correspondente; propostas ainda
 | ADR-0002 | [Organização híbrida orientada a domínios](ADR-0002-module-organization.md) | Aceito | 06/12/2026 |
 | ADR-0003 | [Fronteiras de dependência e separação de responsabilidades](ADR-0003-dependency-boundaries.md) | Aceito | 06/12/2026 |
 | ADR-0004 | [Separação dos repositórios do ecossistema](ADR-0004-repository-organization.md) | Aceito | 06/12/2026 |
+| ADR-0005 | [Distribuição de conteúdos via REST e Raw com adaptadores](ADR-0005-content-distribution.md) | Aceito | 06/12/2026 |
 
 Documento de consolidação: [RA-DOC-006](../05-SOFTWARE-ARCHITECTURE.md).

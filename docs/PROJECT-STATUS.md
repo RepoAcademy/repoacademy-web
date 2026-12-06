@@ -9,9 +9,9 @@ Atualização: 06/12/2026
 - M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026).
 - M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026).
 - Progresso documental: 5/14 documentos aprovados.
-- M0.6: Arquitetura de Software em elaboração (RA-DOC-006 v0.1.0).
+- M0.6: Arquitetura de Software em elaboração (RA-DOC-006 v0.2.0).
 - M0.6.1: Fundamentos aprovados em 06/12/2026 (ADR-0001–ADR-0004).
-- M0.6.2: Motor de conteúdos e integração com GitHub — próxima etapa.
+- M0.6.2: Motor de conteúdos em discussão; distribuição inicial REST + Raw com adaptadores aprovada em 06/12/2026 (ADR-0005); demais decisões pendentes.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -37,6 +37,8 @@ Atualização: 06/12/2026
 
 - Arquitetura aprovada parcialmente: monólito modular client-side, organização híbrida por domínios, separação de responsabilidades com portas/adaptadores proporcionais, ecossistema de repositórios independentes. Consulte [ADRs](adr/README.md) e [RA-DOC-006](05-SOFTWARE-ARCHITECTURE.md).
 
+- Distribuição inicial: REST + Raw, por uma porta de acesso a conteúdos; apenas o adaptador inicial será implementado em produção no MVP. ZIP e Releases serão avaliados na PoC, sem compromisso de suporte. ADR-0005 aceito; DP010 parcialmente resolvida, cache pendente.
+
 ## Decisões ainda a detalhar
 
 - Licença de software e conteúdos; permissões e criação futura dos repositórios planejados no ADR-0004.
@@ -52,7 +54,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os cinco documentos aprovados, o RA-DOC-006 em elaboração e os ADR-0001–0004 aceitos. Retome M0.6.2 — Motor de conteúdos e integração com GitHub: compare distribuição, referências de versão, validação, cache e renderização segura; proponha decisões para aprovação. Depois prossiga pelos blocos restantes de arquitetura. Preserve escopo e restrições; não inicie implementação. Atualize SAD, ADRs, índice e estado após cada aprovação.
+Leia os cinco documentos aprovados, o RA-DOC-006 em elaboração e os ADR-0001–0005 aceitos. Retome M0.6.2 — Motor de conteúdos: a distribuição inicial e a fronteira de adaptadores estão aprovadas. Concluir a discussão e solicitar aprovação das demais propostas DCE002–DCE012 (ADR-0006–0011), incluindo formatos, manifesto, identidade/versionamento, curadoria, validação, cache e renderização segura. Depois prossiga pelos blocos restantes de arquitetura. Preserve escopo e restrições; não inicie implementação. Atualize SAD, ADRs, índice e estado após cada aprovação.
 
 ## Estado do GitHub
 
