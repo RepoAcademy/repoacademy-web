@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-007 |
-| Versão documental | 0.4.0 |
+| Versão documental | 0.5.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.7.1–M0.7.4 aprovados |
+| Estado | Em elaboração; M0.7.1–M0.7.4 aprovados; M0.7.5 com ressalva sobre vídeos |
 | Referências | RA-DOC-001–006 v1.0.0; ADR-0004–0011, ADR-0023–0025, ADR-0029–0030, ADR-0034–0036 |
 
 ## 1. Objetivo
@@ -482,6 +482,78 @@ Todos os limites aplicáveis são simultâneos, inclusive ADR-0036 (JSON 2 MiB, 
 
 Rastreabilidade: RF023–RF031, RF034–RF039, RF041–RF046, RF052; RN017–RN021, RN023–RN030, RN032–RN035; RNF006–RNF007, RNF022–RNF024, RNF030; MVP06–MVP08; UC007–UC009; ADR-0020–0023, ADR-0025, ADR-0030, ADR-0036. Exemplos ilustrativos, sem schema executável ou implementação.
 
+## 2.10. M0.7.5 — Markdown, imagens, links e recursos (aprovação com ressalva em 06/12/2026)
+
+O idealizador aceitou as sugestões deste bloco e solicitou adicionalmente reprodução de vídeos externos (YouTube, Google Drive e OneDrive) dentro da aplicação, sem armazenar os arquivos de vídeo no GitHub. DES072–DES091 e DES093–DES095 aceitas; DES092 parcialmente aceita para PDFs/áudios e links de vídeo como alternativa. A exclusividade de links externos para vídeo não foi aceita. A proposta de mudança de escopo e arquitetura para incorporação controlada será avaliada antes de concluir o bloco; não altera automaticamente os documentos aprovados.
+
+### Perfil Markdown
+
+RACS Markdown Profile v1: CommonMark e extensões GFM selecionadas. Permitir parágrafos, títulos, ênfase, tachado, listas ordenadas/não ordenadas/aninhadas, citações, separadores, código inline e blocos, tabelas, links HTTPS, imagens locais autorizadas e listas de tarefas somente leitura. Notas de rodapé e alertas GitHub adiados. HTML arbitrário, scripts, CSS, MDX executável e componentes do autor proibidos. Código como texto, linguagem declarativa e fallback legível; realce de sintaxe a avaliar na implementação. Matemática LaTeX/KaTeX como evolução prioritária, não obrigatória no MVP; Mermaid/PlantUML dinâmicos adiados, diagramas exportados em formatos de imagem permitidos. Nenhuma nova dependência aprovada.
+
+### Caminhos
+
+Referências de arquivos nos JSON e em Markdown resolvidas a partir da raiz da revisão fixada. Isso pode reduzir compatibilidade com visualização nativa de Markdown aninhado no GitHub. Caminhos case-sensitive, ASCII com letras, dígitos, hífen, underscore, ponto em nomes válidos e separador /. Proibir espaços, caminhos absolutos, segmentos vazios, . e .., barras invertidas, caracteres de controle, percent encoding, query e fragmento; até 512 caracteres e 20 segmentos. Adaptador constrói URL após validação; detalhes de gramática e casos-limite no bloco de schemas. Restrições sobre caminhos educacionais, não arquivos auxiliares.
+
+### Inventário e imagens
+
+Campo assets (ResourcePath) opcional no manifesto, obrigatório quando houver imagens utilizadas, inclusive capas. Inventário JSON com array images; cada item path e mediaType (image/png, image/jpeg ou image/webp), attribution quando aplicável, com author/license quando exigidos, source HTTPS quando aplicável e title opcional. Toda imagem usada deve estar declarada; não inventariar JSON/Markdown já referenciados nem arquivos auxiliares não utilizados. Atribuição geral não elimina obrigações de terceiros; permitir consulta na interface. Política de licenciamento pendente.
+
+Imagens estáticas somente PNG, JPEG e WebP, obtidas pelo adaptador da revisão fixada, verificadas quanto a formato, bytes, dimensões e animação antes do uso; cache e URL de objeto local, liberada quando desnecessária. Não carregar URLs arbitrárias de imagens, SVG de terceiros, GIF ou AVIF. Imagens informativas exigem alt não vazio; diagramas complexos descrição complementar; capas decorativas tratadas pela interface.
+
+| Limite experimental | Valor |
+|---|---:|
+| Imagem individual | 5 MiB |
+| Largura e altura máximas (cada) | 4.096 pixels |
+| Total de pixels por imagem | 8.388.608 |
+| Imagens por repositório | 500 |
+| Imagens por documento Markdown | 50 |
+| Alt | 500 caracteres |
+
+Aplicar limites simultaneamente com ADR-0036; verificar dimensões antes de decodificação potencialmente custosa; validar em PoC.
+
+### Links, acessibilidade e validação
+
+Links externos HTTPS absolutos válidos; rejeitar outros protocolos, links relativos de páginas e âncoras internas inicialmente. Abertura por ação explícita, indicação de destino externo, nova aba com noopener/noreferrer. Não realizar previews, prefetch ou consulta automática de destinos arbitrários. Validação sintática não garante confiabilidade do destino. PDFs e áudios por links; vídeo por link como fallback, com incorporação solicitada ainda em análise. Manter bloqueio de iframes arbitrários e de HTML do autor.
+
+Orientar títulos hierárquicos, alt informativo, descrição de diagramas, links descritivos, tabelas com cabeçalhos, código legível e questões sem dependência exclusiva de cores. Verificações automáticas não substituem curadoria humana.
+
+Obter e validar todo Markdown teórico declarado, JSON estrutural/educacional e inventário durante importação. Verificar referências e existência de imagens, limites verificáveis e declaração. Bytes de imagens podem ser carregados seletivamente somente se verificações obrigatórias da importação já estiverem satisfeitas; se a imagem for indispensável à validade ou verificações não puderem ser concluídas sem bytes, obter/validar antecipadamente. Não confirmar sucesso parcial (UC003/RN001). Links externos: validação sintática e de protocolo, sem acessar destino. Ferramenta de autoria verifica todos os recursos locais. Pipeline: parser, validação de perfil, identificação de referências, transformações autorizadas, sanitização, componentes controlados; react-markdown, remark-gfm, rehype-sanitize, Fetch e Dexie já aprovados.
+
+### Decisões
+
+| ID | Decisão |
+|---|---|
+| DES072 | RACS Markdown Profile v1 |
+| DES073 | CommonMark e extensões selecionadas GFM |
+| DES074 | Blocos de código sem execução |
+| DES075 | Avaliar realce de sintaxe na implementação |
+| DES076 | LaTeX/KaTeX como evolução prioritária |
+| DES077 | Diagramas como imagens exportadas inicialmente |
+| DES078 | Adiar Mermaid e PlantUML dinâmicos |
+| DES079 | Imagens estáticas PNG/JPEG/WebP |
+| DES080 | Texto alternativo de imagens informativas |
+| DES081 | Caminhos JSON e Markdown relativos à raiz |
+| DES082 | Gramática restritiva de caminhos |
+| DES083 | assets no manifesto obrigatório quando houver imagens utilizadas |
+| DES084 | Inventário centralizado de imagens |
+| DES085 | Atribuições específicas de terceiros |
+| DES086 | Imagens obtidas pelo Content Source Adapter |
+| DES087 | Validação de imagens e URLs de objetos locais |
+| DES088 | Limites experimentais de imagens |
+| DES089 | Links externos HTTPS válidos |
+| DES090 | Sem acesso automático a destinos externos arbitrários |
+| DES091 | Proteções de navegação externa |
+| DES092 | Parcial: PDFs e áudios por links externos; links de vídeo como alternativa, não como única modalidade. Incorporação de vídeo solicitada pelo idealizador, proposta de mudança pendente. |
+| DES093 | Diretrizes de acessibilidade de autoria |
+| DES094 | Obter e validar Markdown na importação |
+| DES095 | Carregamento seletivo de imagens sem comprometer validade |
+
+### Solicitação de mudança — vídeo externo (pendente de aprovação do desenho técnico)
+
+O idealizador solicitou reprodução incorporada de vídeos referenciados, sem hospedar os vídeos no GitHub. Avaliar contrato declarativo de mídia, componente controlado com provedores e origens permitidos, acionamento explícito, fallback para link externo, permissões e disponibilidade sem login, privacidade, acessibilidade e ausência de cache do vídeo. YouTube, Google Drive e OneDrive são provedores solicitados; suporte efetivo depende de PoC. Não há autorização para HTML/iframe arbitrário ou credenciais privadas. O RA-DOC-004 MVP04, RF013, ADR-0011, ADR-0034 e ADR-0035 devem ser reconciliados por mudança explícita antes de aprovação técnica. CSP e política de referrer precisam ser avaliadas (YouTube requer identificação da origem). Nenhum ADR aprovado foi alterado; nenhuma implementação realizada.
+
+Rastreabilidade: RF013, RN001, RN009, RNF006, RNF022–RNF027, RNF030; MVP04, UC003, UC005; ADR-0010–0011, ADR-0030, ADR-0034–0036; DP011.
+
 ## 3. Blocos restantes
 
 | Bloco | Estado |
@@ -490,7 +562,7 @@ Rastreabilidade: RF023–RF031, RF034–RF039, RF041–RF046, RF052; RN017–RN0
 | M0.7.2 Manifestos, identidades e versionamento | Aprovado; DES015–DES033 |
 | M0.7.3 Contratos de cursos, módulos, aulas e trilhas | Aprovado; DES034–DES052 |
 | M0.7.4 Questões, atividades e flashcards | Aprovado; DES053–DES071 |
-| M0.7.5 Markdown, imagens, links e recursos | Próximo |
+| M0.7.5 Markdown, imagens, links e recursos | Aprovação com ressalva; DES092 parcial, incorporação de vídeo em análise |
 | M0.7.6 JSON Schemas, validação e compatibilidade | Pendente |
 | M0.7.7 Catálogo oficial, modelo de autoria e consolidação | Pendente |
 
@@ -504,3 +576,4 @@ Campos e tipos do manifesto, escopos de identidade e regras de versionamento apr
 | 0.2.0 | 06/12/2026 | Manifestos, identidades e versionamento aprovados (DES015–DES033). Próximo bloco: contratos educacionais. |
 | 0.3.0 | 06/12/2026 | Contratos educacionais aprovados (DES034–DES052); corrigida duplicação editorial que interrompia a expressão regular dos IDs, sem alteração da regra. |
 | 0.4.0 | 06/12/2026 | Questões, atividades e flashcards aprovados (DES053–DES071); avanço para Markdown e recursos. |
+| 0.5.0 | 06/12/2026 | Markdown e recursos aprovados com ressalva (DES072–DES095, DES092 parcial); registrada solicitação de reprodução incorporada de vídeos externos. |

@@ -17,12 +17,13 @@ Atualização: 06/12/2026
 - M0.6.5: Stack tecnológica aprovada em 06/12/2026 (ADR-0026–ADR-0033; DST001–DST017).
 - M0.6.6: Segurança, qualidade e infraestrutura aprovadas em 06/12/2026 (ADR-0034–ADR-0040; DSQ001–DSQ020).
 - M0.6.7: Consolidação aprovada em 06/12/2026; 40 ADRs aceitos, vistas conceituais C4, 14 entregas MVP e 46 RNF mapeados documentalmente, nove hipóteses de viabilidade pendentes.
-- M0.7: Especificação Pública de Conteúdos (RA-DOC-007 v0.4.0) em elaboração.
+- M0.7: Especificação Pública de Conteúdos (RA-DOC-007 v0.5.0) em elaboração.
 - M0.7.1: Fundamentos, hierarquia e estrutura aprovados em 06/12/2026 (DES001–DES014).
 - M0.7.2: Manifestos, identidades e versionamento aprovados em 06/12/2026 (DES015–DES033).
 - M0.7.3: Contratos de cursos, módulos, aulas e trilhas aprovados em 06/12/2026 (DES034–DES052).
 - M0.7.4: Questões, atividades e flashcards aprovados em 06/12/2026 (DES053–DES071).
-- M0.7.5: Markdown, imagens, links e recursos — próxima etapa.
+- M0.7.5: Markdown, imagens, links e recursos aprovados com ressalva em 06/12/2026 (DES072–DES095; DES092 parcial). Solicitada incorporação de vídeos externos (YouTube, Google Drive e OneDrive), sem hospedagem própria; desenho técnico e mudança de escopo/arquitetura pendentes.
+- M0.7.6: JSON Schemas e validação — após resolver a ressalva.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -68,6 +69,8 @@ Atualização: 06/12/2026
 
 - RACS: atividade JSON com questões embutidas, tipos multiple-choice (correctOptionId) e true-false (correctAnswer booleano), dicas/explicações sem penalização, flashcards frente/verso em coleção por aula, Markdown em campos educacionais, revisão semântica e histórico preservados, limites experimentais e validação; sem XP/agendamento/execução definidos pelo autor. DES053–DES071 aceitos.
 
+- RACS: perfil Markdown restrito, caminhos relativos à raiz, inventário de imagens, atribuições, limites, validação antecipada de Markdown, imagens seletivas e acessibilidade; DES092 parcial: vídeos incorporados solicitados pelo idealizador, links como fallback. Não alterar ADRs aprovados sem aprovação específica da exceção.
+
 ## Decisões ainda a detalhar
 
 - Licença de software e conteúdos; permissões e criação futura dos repositórios planejados no ADR-0004.
@@ -83,7 +86,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os seis documentos aprovados, RA-DOC-007 v0.4.0 e os ADRs pertinentes. Retome M0.7.5 — Markdown, imagens, links e recursos: proponha perfil de sintaxe, caminhos seguros, acessibilidade, atribuição, limites e validação obrigatória versus carregamento seletivo; avalie matemática e diagramas sem ampliar escopo automaticamente. Depois schemas, validação, catálogo e modelo de autoria. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-007, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
+Leia os seis documentos aprovados, RA-DOC-007 v0.5.0 e os ADRs pertinentes. Resolva a ressalva de M0.7.5: reprodução incorporada de vídeos YouTube/Google Drive/OneDrive, contrato declarativo, provedores autorizados, privacidade/CSP, fallback, PoC e aprovação explícita de mudança no escopo/arquitetura. Após aprovação, versionar decisões e revisões pertinentes, depois M0.7.6 (schemas e validação) e M0.7.7. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-007, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
 
 ## Estado do GitHub
 

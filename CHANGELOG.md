@@ -33,4 +33,6 @@
 
 - Questões, atividades e flashcards (M0.7.4) aprovados em 06/12/2026: DES053–DES071 registrados no RA-DOC-007 v0.4.0. Próxima etapa: Markdown, imagens, links e recursos. Implementação e validação pendentes.
 
+- Markdown, imagens, links e recursos (M0.7.5) aprovados com ressalva em 06/12/2026: DES072–DES095 (DES092 parcial), RA-DOC-007 v0.5.0. Registrada solicitação de reprodução incorporada de vídeos externos; proposta técnica pendente, sem implementação ou alteração dos ADRs aprovados.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
