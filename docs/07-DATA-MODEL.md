@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-008 |
-| Versão documental | 0.4.0 |
+| Versão documental | 0.5.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.8.1–M0.8.4 aprovados |
+| Estado | Em elaboração; M0.8.1–M0.8.5 aprovados |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007 v1.0.0; ADR-0007, 0010, 0012–0025 |
 
 ## 1. Objetivo
@@ -507,6 +507,132 @@ Backup inclui referências, progresso, posições, sessões (inclusive rascunhos
 
 Rastreabilidade: RF019–031, RF048–052, RF059, RF064–070; RN010–023, RN032–035; UC005–007, UC010–012; DUC004–005; ADR-0014, ADR-0019, ADR-0023–0025; MVP05–06, MVP09–12. Nenhuma implementação ou teste realizado.
 
+## 2.11. M0.8.5 — Flashcards, FSRS e revisões (aprovado em 06/12/2026)
+
+### Contratos lógicos e fronteira do agendador
+
+FSRS via ts-fsrs atrás de Scheduler Port/Adapter, conforme ADR-0020/0021. Recebe estado, avaliação e instante controlável; retorna estado e agendamento. Não conhece biblioteca, curso, XP ou persistência. Dificuldade (D), estabilidade (S) e recuperabilidade (R) são conceitos do modelo de memória; R depende do instante e é calculada quando necessária, não persistida como valor canônico. Retenção desejada de 90% é meta estimada, não garantia. Dificuldade editorial do autor é independente do FSRS.
+
+| Entidade | Campos |
+|---|---|
+| FlashcardState | snapshotKey, courseId, flashcardId (chave composta), flashcardRevision, schedulerConfigId, state, scheduleKind, dueAt, lastReviewedAt, firstReviewedAt, reviewCount, reviewCycleId? (UUID quando regular), schedulerState (objeto versionado), recordVersion |
+| SchedulerConfiguration | schedulerConfigId (identidade imutável), algorithm (FSRS), modelVersion, libraryVersion, stateFormatVersion, desiredRetention, weights, learningSteps, relearningSteps, maximumIntervalDays, enableFuzz, createdAt; demais parâmetros exigidos pelo modelo |
+| ReviewLog | reviewId (UUID da operação), flashcardStateKey, flashcardRevision, schedulerConfigId, rating, reviewedAt, previousState (objeto ou null), resultingState (objeto), previousRecordVersion (inteiro ou null), resultingRecordVersion, reviewCycleId? (ciclo consumido) |
+
+Representações lógicas, campos operacionais exatos a fixar após PoC. Configuração compartilhada, imutável e versionada, incluída no backup com estados e histórico. Persistir todos os campos necessários para continuidade fiel da versão selecionada, incluindo parâmetros efetivos, sem depender de defaults futuros; não persistir instâncias/funções da biblioteca. Estado versionado compacto com serialização/desserialização explícita; pode incluir stability, difficulty, componentes adicionais, repetitions, lapses, learningStep, scheduledDays e datas conforme modelo. Não selecionar FSRS-6/7 ou versão exata prematuramente. Evitar redundâncias inconsistentes entre envelope e payload; confirmar representação física e verificações de coerência em M0.8.7/8. reviewCount representa avaliações confirmadas, não necessariamente contador interno do algoritmo. ReviewLog preserva transição anterior/resultante compacta, inclusive contexto necessário para interpretar a configuração de cada estado; sem copiar frente/verso. Custo histórico e backup a medir.
+
+### Configuração candidata
+
+| Parâmetro | Valor |
+|---|---|
+| Retenção desejada | 0,90 (já aprovado) |
+| Pesos | Padrão do modelo escolhido, registrar valores efetivos |
+| Etapas iniciais | 1 min e 10 min |
+| Reaprendizagem | 10 min |
+| Agendamento de curto prazo | Habilitado |
+| Intervalo máximo | 36500 dias |
+| Fuzzing | Desabilitado inicialmente |
+| Otimização individual/configuração avançada | Não |
+
+Valores candidatos sujeitos à PoC, sem pressupor compatibilidade de todas as opções com qualquer versão. Fixar modelo/biblioteca/configuração/contrato após validação; controlar relógio e aleatoriedade se aplicável. Sem migração ou troca automática de modelo ao atualizar dependência. Estados incompatíveis não interpretados silenciosamente; migração explicitamente validada, preservar histórico e agenda quando compatível.
+
+### Estados, avaliações e ciclos
+
+Novo (new) representado pela ausência de estado individual até primeira avaliação; learning, review e relearning conforme modelo selecionado. Transições determinadas pelo agendador, não fixar intervalos manualmente. Primeira avaliação cria estado e log; rating textual estável again/hard/good/easy (Errei/Difícil/Bom/Fácil), mapeado pelo adaptador; Difícil significa recordação correta com dificuldade, erro = Errei. Revelar verso após ação, avaliar somente após revelação; visualização, revelação, prévia ou interrupção não mudam agenda. Prévia de intervalos opcional, sem persistência, sujeita à compatibilidade da versão; invalidar se estado mudar.
+
+scheduleKind = learning-step/relearning-step/regular, derivado pelo adaptador da semântica do agendamento, não apenas da duração em minutos/dias. Ao produzir agendamento regular, reviewCycleId = reviewId da avaliação que o originou; etapas não regulares não têm ciclo regular atual. ReviewLog registra ciclo regular consumido, se aplicável, e estado resultante registra novo ciclo quando houver. Recompensa refere-se ao ciclo consumido, não ao recém-gerado. Primeira avaliação, aprendizagem e reaprendizagem não geram XP; revisão regular previamente agendada, vencida, efetivamente avaliada e persistida pode gerar 5 XP inclusive again. Regras de XP entre snapshots a detalhar em M0.8.6; não confundir ciclo com identidade do cartão ou revisão semântica.
+
+### Operação, filas e tempo
+
+Preparar definição válida antes de transação. Verificar geração, inclusão ativa e versão esperada, identidade/revisão, estado/recordVersion (ausência para novo), reviewId de reenvio, ciclo e vencimento. Reenvio equivalente recupera resultado anterior; rejeitar conflito ou estado obsoleto, não recalcular automaticamente sobre estado não apresentado. Calcular localmente com instante controlado, persistir FlashcardState, ReviewLog e XP elegível na mesma transação, confirmar somente após commit. Falha aborta conjunto. Avaliação anterior à última persistida rejeitada; detectar inconsistência temporal e preservar estado, sem antifraude complexo; mudança de fuso não altera timestamps.
+
+Filas derivadas: novos sem avaliação; pendentes com dueAt <= agora (inclui etapas curtas vencidas); futuros com dueAt > agora. Ordenar novos por sequência educacional, pendentes por vencimento mais antigo e futuros por próximo vencimento, empates por identidade estável. Recomendar pendentes antes de novos, sem bloquear. Suspensão por remoção, indisponibilidade de recurso e incompatibilidade são condições independentes do estado FSRS, distinguir contagens; curso concluído permanece em revisão; readição compatível recupera agenda. Sem ReviewSession persistida, fila reconstruída após interrupção, avaliações confirmadas duráveis; sem limite diário obrigatório de novos cartões, metas avançadas fora do MVP.
+
+Backup inclui estado, revisão, configuração, histórico, datas, ciclos, referências duráveis e eventos elegíveis; não inclui fila, recuperabilidade instantânea, sessão temporária ou conteúdo em cache. Não resetar agenda na restauração; incompatibilidade exige tratamento explícito e validação antes de alterar dados existentes.
+
+### Invariantes adicionais
+
+| ID | Invariante |
+|---|---|
+| INV038 | Cartão sem avaliação não tem estado persistido |
+| INV039 | Revelação não altera agendamento |
+| INV040 | Avaliação exige revelação no fluxo normal |
+| INV041 | Cada avaliação confirmada gera ReviewLog |
+| INV042 | Estado e histórico atômicos |
+| INV043 | Estado referencia configuração compatível |
+| INV044 | Ciclo regular tem identidade estável |
+| INV045 | Ciclo regular não gera recompensa duplicada |
+| INV046 | Etapas de aprendizagem/reaprendizagem sem XP |
+| INV047 | Remoção não altera estado FSRS |
+| INV048 | Filas não modificam estados |
+| INV049 | Operação obsoleta não sobrescreve avaliação |
+| INV050 | Inconsistência temporal não altera estado |
+| INV051 | Mudança de algoritmo não reinterpreta silenciosamente |
+| INV052 | Backup preserva agendamentos/configurações |
+
+### Cenários planejados
+
+| ID | Cenário/resultado esperado |
+|---|---|
+| TDM058 | Importar 500 cartões — sem estados vazios |
+| TDM059 | Revelar sem avaliar — sem alteração |
+| TDM060 | Primeira avaliação — estado e histórico |
+| TDM061 | Errei — classificação correspondente |
+| TDM062 | Difícil — classificação correspondente |
+| TDM063 | Bom — classificação correspondente |
+| TDM064 | Fácil — classificação correspondente |
+| TDM065 | Graduar para revisão regular — criar ciclo |
+| TDM066 | Revisão regular vencida — consumir ciclo e agendar |
+| TDM067 | Errei em revisão regular elegível — manter elegibilidade |
+| TDM068 | Reaprendizagem — sem XP |
+| TDM069 | Reenvio — sem duplicação |
+| TDM070 | Duas abas — rejeitar operação obsoleta |
+| TDM071 | Falha no histórico — abortar conjunto |
+| TDM072 | Fechar sessão — preservar avaliações |
+| TDM073 | Reconstruir fila — estados e instante |
+| TDM074 | Concluir curso — manter revisões |
+| TDM075 | Relógio anterior à última revisão — detectar |
+| TDM076 | Restaurar backup compatível — preservar agenda |
+| TDM077 | Configuração incompatível — não reinterpretar |
+| TDM078 | Entradas controladas — cálculo reproduzível |
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DDM132 | Atributos de FlashcardState |
+| DDM133 | Representação persistida independente dos tipos da biblioteca |
+| DDM134 | Estado operacional versionado |
+| DDM135 | Recuperabilidade calculada quando necessária |
+| DDM136 | Configuração imutável e versionada do agendador |
+| DDM137 | Compartilhar configurações entre estados e avaliações |
+| DDM138 | Preservar versões, pesos e parâmetros |
+| DDM139 | Avaliar parâmetros iniciais na PoC |
+| DDM140 | Fuzzing inicialmente desabilitado |
+| DDM141 | Atributos de ReviewLog |
+| DDM142 | Estados anterior e resultante compactos |
+| DDM143 | Avaliações por identificadores textuais estáveis |
+| DDM144 | Separar estado e natureza do agendamento |
+| DDM145 | Ciclo regular identificado pelo ReviewId originador |
+| DDM146 | Distinguir ciclo consumido de próximo ciclo |
+| DDM147 | Estado, histórico e XP elegível atômicos |
+| DDM148 | XP independente de avaliação positiva ou negativa |
+| DDM149 | Filas derivadas de estados e relógio |
+| DDM150 | Ordenação determinística |
+| DDM151 | Sem ReviewSession persistida inicialmente |
+| DDM152 | Reconstruir filas após interrupção |
+| DDM153 | Sem limite diário obrigatório de novos cartões |
+| DDM154 | Prévia de intervalos opcional |
+| DDM155 | Sem alteração antes de avaliação confirmada |
+| DDM156 | Verificar versões de estado/inclusão e geração |
+| DDM157 | Rejeitar inconsistências temporais |
+| DDM158 | Preservar histórico ao mudar algoritmo |
+| DDM159 | Compatibilidade ou migração validada |
+| DDM160 | Configurações e agendamentos no backup |
+| DDM161 | Sem filas ou recuperabilidade instantânea no backup |
+
+Rastreabilidade: RF034–039, RF041–046, RF059, RF064–070; RN024–035, RN037; UC008/009/010/011/012; MVP07–08/10–12; ADR-0014/0019/0020–0022/0025; DES063–068. Nenhuma dependência instalada, versão exata selecionada, cálculo FSRS ou teste executado.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -515,8 +641,8 @@ Rastreabilidade: RF019–031, RF048–052, RF059, RF064–070; RN010–023, RN03
 | M0.8.2 Identidades, chaves e relacionamentos | Aprovado; DDM028–DDM062 |
 | M0.8.3 Biblioteca e cache | Aprovado; DDM063–DDM098 |
 | M0.8.4 Progresso, sessões e tentativas | Aprovado; DDM099–DDM131 |
-| M0.8.5 Flashcards, FSRS e revisões | Próximo |
-| M0.8.6 Gamificação e XP | Pendente |
+| M0.8.5 Flashcards, FSRS e revisões | Aprovado; DDM132–DDM161 |
+| M0.8.6 Gamificação e XP | Próximo |
 | M0.8.7 Modelo físico IndexedDB/Dexie | Pendente |
 | M0.8.8 Backups, migrações e consistência | Pendente |
 | M0.8.9 Consolidação e dicionário | Pendente |
@@ -529,3 +655,4 @@ Rastreabilidade: RF019–031, RF048–052, RF059, RF064–070; RN010–023, RN03
 | 0.2.0 | 06/12/2026 | Identidades, chaves e relacionamentos aprovados (DDM028–DDM062); 12 invariantes e 17 cenários planejados. |
 | 0.3.0 | 06/12/2026 | Biblioteca e cache aprovados (DDM063–DDM098); 23 invariantes e 34 cenários planejados. |
 | 0.4.0 | 06/12/2026 | Progresso, sessões e tentativas aprovados (DDM099–DDM131); 37 invariantes e 57 cenários planejados. |
+| 0.5.0 | 06/12/2026 | Flashcards, FSRS e revisões aprovados (DDM132–DDM161); 52 invariantes e 78 cenários planejados. |

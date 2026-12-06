@@ -49,4 +49,6 @@
 
 - Progresso, sessões e tentativas (M0.8.4) aprovados em 06/12/2026: DDM099–DDM131 registrados no RA-DOC-008 v0.4.0. Próximo bloco: flashcards, FSRS e revisões. Nenhuma implementação ou teste realizado.
 
+- Flashcards, FSRS e revisões (M0.8.5) aprovados em 06/12/2026: DDM132–DDM161 registrados no RA-DOC-008 v0.5.0. Próximo bloco: gamificação e XP. Nenhuma implementação ou teste realizado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
