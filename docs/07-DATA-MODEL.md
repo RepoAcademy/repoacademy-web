@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-008 |
-| Versão documental | 0.2.0 |
+| Versão documental | 0.3.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.8.1–M0.8.2 aprovados |
+| Estado | Em elaboração; M0.8.1–M0.8.3 aprovados |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007 v1.0.0; ADR-0007, 0010, 0012–0025 |
 
 ## 1. Objetivo
@@ -265,14 +265,132 @@ Instantes internos UTC como inteiros em milissegundos desde época Unix; apresen
 
 Rastreabilidade: RN003–006, RN011, RN018–020, RN026–035, RN039–046; RNF029–036; DUC001–003, DUC005–007; UC003–009, UC011–013; DES020–033; ADR-0007, ADR-0014, ADR-0018–0019, ADR-0023–0025. Chaves lógicas aprovadas; estruturas físicas, detalhes de ciclo FSRS, validação do backup e testes pendentes.
 
+## 2.9. M0.8.3 — Biblioteca e cache (aprovado em 06/12/2026)
+
+### Contratos lógicos
+
+Campos abaixo são propostas aprovadas de modelo lógico, não stores ou tipos físicos definitivos. Chaves e versões conforme seção 2.8. ContentReference e LibraryEntry são duráveis e integram backup; cache e staging são recuperáveis/operacionais e não integram backup.
+
+| Entidade | Campos |
+|---|---|
+| ContentReference | snapshotKey (PK lógica), contentKey, provider, repositoryId, owner, repository, commitSha, contentId, schemaVersion, contentVersion, title, description, language, authors (Author[]), license, firstImportedAt |
+| LibraryEntry | snapshotKey (PK lógica), status (active/removed), addedAt, reactivatedAt? (última readição), removedAt? (última remoção), recordVersion |
+| CatalogCache | catalogKey (origem oficial), catalogSchemaVersion, sourceCommitSha, payload validado, fetchedAt, validatedAt, lastCheckedAt, validatorVersion |
+| ContentManifestCache | snapshotKey, manifest validado, schemaVersion, validatorVersion, validatedAt, lastAccessedAt, byteLength |
+| ContentResourceCache | resourceKey (SnapshotKey + ResourcePath), snapshotKey, resourcePath, resourceType, mediaType validado, payload, byteLength, fetchedAt, validatedAt, validatorVersion, lastAccessedAt |
+| ImportSession (operacional, se necessário) | importSessionId, snapshotKey, startedAt, lastUpdatedAt, generationId, status |
+
+Metadados duplicados de forma limitada para identificar biblioteca/histórico sem cache. Owner/repository são localização conhecida, não identidade. Campos redundantes podem ser consolidados fisicamente. Datas UTC em ms. JSON estruturado, Markdown/transcrição como string, imagem Blob são representações candidatas; não persistir múltiplas representações sem necessidade. Revalidação que exija bytes originais (ex. chaves JSON duplicadas) não pode depender apenas de objeto interpretado: recuperar bytes quando necessário e não certificar validação incompleta. Vídeo externo não armazenado; referência integra JSON.
+
+### Biblioteca e importação
+
+Participação active/removed independente de disponibilidade local (completa/parcial/ausente), disponibilidade remota conhecida (acessível/indisponível/desconhecida), compatibilidade, validação e progresso; derivar quando possível. Remoção lógica confirmada mantém ContentReference, LibraryEntry e todos os registros individuais; suspende participação em filas, sem alterar vencimentos. Cache de removidos elegível a descarte prioritário. Readição do mesmo snapshot recupera inclusão e histórico; mesma versão SHA diferente conflito, outras versões coexistem por confirmação explícita. Verificar inclusão ativa dentro da transação de aprendizagem, inclusive abas antigas.
+
+Preparação: resolver identidade e SHA; obter/validar manifesto, compatibilidade, estrutura e recursos obrigatórios, limites e conflito; apresentar metadados. Confirmação explícita: transação revalida condições de inclusão e geração, registra referência e entrada ativa atomicamente, confirma só após commit. Sem requisições de rede dentro de transação de escrita. Staging limitado em memória ou IndexedDB, incremental, temporário, sem inclusão ativa; ImportSession opcional. Cancelamento/interrupção/falha não ativa inclusão; limpar staging expirado/interrompido, sem retomada complexa de downloads no MVP. Recursos individualmente validados podem ser reutilizados com segurança, mas não equivalem a validação integral. Proteger recursos em operação; antes de confirmar, garantir que os dados obrigatórios validados continuam utilizáveis, ou concluir novamente verificações fora da transação. Respeitar UC003 e geração.
+
+### Cache e revalidação
+
+Catálogo mutável: reconsulta acionada pelo uso após 24 horas inicialmente ou atualização manual; sem tarefa periódica permanente. Apresentar último cache válido e compatível; atualizar somente após obter e validar revisão; em falha manter último válido compatível e sinalizar desatualização, sem cache informar indisponibilidade. lastCheckedAt distingue tentativa de atualização de fetchedAt/validatedAt. Manifesto e arquivos de snapshot imutável: cache-first se recurso válido e regras compatíveis; revalidar quando mudança de segurança/validador exigir, refazer obtenção se necessário; corrompido descartar e recuperar, incompatível não usar. Não dispensar renderização segura. Chave por snapshot/caminho; sem deduplicação por hash inicialmente.
+
+Antecipar manifesto, trilhas, cursos, módulos, aulas, questões, cartões, Markdown teórico/transcrições, inventário e imagens indispensáveis conforme RACS. Imagens restantes sob demanda somente quando verificações obrigatórias satisfeitas; vídeo somente por ação explícita, sem arquivo em cache. Continuidade parcial sem rede se aplicação já disponível e recursos locais válidos; não prometer abertura offline do aplicativo nem vídeo offline, sem Service Worker obrigatório.
+
+### Orçamento, quota e descarte
+
+Limites anteriores simultâneos (ADR-0036/RACS): manifesto 256 KiB, JSON 2 MiB, Markdown 512 KiB, imagem 5 MiB, total local por repositório 50 MiB, 4 downloads simultâneos, 30 s por tentativa e até 2 retries transitórios. Novos parâmetros experimentais: teto lógico de cache recuperável 200 MiB adaptável ao dispositivo, limiar preventivo de 80% da quota estimada da origem, staging interrompido até 24 h, atualização lastAccessedAt agrupada/limitada (exemplo 5 min). Não são reservas ou garantias físicas. Consultar navigator.storage.estimate/persist/persisted quando disponíveis; concessão de persistência não obrigatória, sem promessa de durabilidade. Estimativas não substituem tratamento de QuotaExceededError.
+
+Descarte por prioridade de contexto + LRU dentro da categoria, nesta ordem: staging interrompido/expirado; inválidos/incompatíveis; cache de conteúdos removidos; imagens menos recentes; demais recursos educacionais menos recentes; estrutura de ativos se necessário; último catálogo válido somente em necessidade extrema. Proteger temporariamente recursos em operação contra descarte pela aplicação. Nunca descartar automaticamente referências duráveis, biblioteca, progresso, posições, sessões, tentativas, estados/revisões, XP ou preferências individuais. Falha de quota em gravação individual: abortar transação, preservar estado confirmado, liberar cache quando possível, repetir operação local no máximo uma vez com mesmas identidades e precondições; se persistir falha, informar não salvo. Não declarar sucesso antes de commit.
+
+Configurações (RF075): estimativas de armazenamento com distinção entre dados individuais/cache, situação de persistência quando disponível, limpeza manual de cache e explicação de novos downloads; separar remoção de conteúdo, backup, restauração e exclusão confirmada. Estimativa lógica não é tamanho físico exato. Backup inclui referências/biblioteca/dados individuais, exclui cache e staging; após restauração materiais podem exigir nova obtenção, sem perda de histórico.
+
+### Invariantes
+
+| ID | Invariante |
+|---|---|
+| INV013 | Importação incompleta não ativa inclusão |
+| INV014 | Conteúdo removido não participa de filas ativas |
+| INV015 | Remoção não altera vencimentos |
+| INV016 | Cache não substitui dados individuais |
+| INV017 | Recursos de snapshots distintos não colidem |
+| INV018 | Recurso incompatível não utilizado como válido |
+| INV019 | Catálogo inválido não substitui último válido |
+| INV020 | Reenvio de importação não duplica inclusão |
+| INV021 | Aprendizagem verifica inclusão ativa |
+| INV022 | Falha de cache/quota não confirma gravação individual malsucedida |
+| INV023 | Staging não integra backup |
+
+### Cenários planejados
+
+| ID | Cenário/resultado esperado |
+|---|---|
+| TDM018 | Importação cancelada — nenhuma inclusão nova |
+| TDM019 | Falha de validação — preservar estado anterior |
+| TDM020 | Fechar navegador durante staging — sem inclusão parcial |
+| TDM021 | Remover conteúdo estudado — preservar histórico |
+| TDM022 | Remover conteúdo com cartões pendentes — suspender |
+| TDM023 | Readicionar conteúdo — recuperar agendamentos |
+| TDM024 | Recurso válido em cache — sem nova requisição |
+| TDM025 | Mudança nas regras — revalidar quando necessário |
+| TDM026 | Catálogo novo inválido — preservar último válido |
+| TDM027 | Falha de rede no catálogo — usar cache compatível |
+| TDM028 | Exceder orçamento — descarte controlado |
+| TDM029 | Falha de quota — preservar dados individuais |
+| TDM030 | Limpeza manual — preservar aprendizagem |
+| TDM031 | Backup sem cache — recuperar registros |
+| TDM032 | Estudo local sem rede com recurso válido — permitir |
+| TDM033 | Aba antiga após remoção — rejeitar gravação |
+| TDM034 | Persistência negada — continuar com aviso |
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DDM063 | ContentReference durável |
+| DDM064 | Metadados essenciais independentes do cache |
+| DDM065 | Atributos de LibraryEntry |
+| DDM066 | Remoção lógica da biblioteca |
+| DDM067 | Separar participação, disponibilidade, compatibilidade e validação |
+| DDM068 | Importação em preparação e confirmação transacional |
+| DDM069 | Sem requisições externas em transações de escrita |
+| DDM070 | Staging temporário limitado |
+| DDM071 | Não ativar importações parcialmente validadas |
+| DDM072 | Descartar staging interrompido/expirado |
+| DDM073 | Coexistência de versões distintas |
+| DDM074 | Suspender revisões de conteúdos removidos |
+| DDM075 | Recuperar agendamentos na readição compatível |
+| DDM076 | Verificar inclusão ativa em operações de aprendizagem |
+| DDM077 | CatalogCache independente |
+| DDM078 | Reconsulta do catálogo a cada 24 h inicialmente |
+| DDM079 | Atualização manual do catálogo |
+| DDM080 | Preservar última revisão válida |
+| DDM081 | ContentManifestCache |
+| DDM082 | ContentResourceCache |
+| DDM083 | Representações apropriadas de recursos |
+| DDM084 | Cache-first para snapshots imutáveis |
+| DDM085 | Versão das regras de validação |
+| DDM086 | Revalidar quando necessário |
+| DDM087 | Carregamento seletivo conforme RACS |
+| DDM088 | Orçamento experimental de cache de 200 MiB |
+| DDM089 | Monitorar estimativas de quota |
+| DDM090 | Solicitar persistência sem exigir concessão |
+| DDM091 | Descarte por contexto e LRU |
+| DDM092 | Limitar atualizações de último acesso |
+| DDM093 | Proteção temporária de recursos em utilização |
+| DDM094 | Sem descarte automático de dados individuais |
+| DDM095 | Falha de quota com descarte e reenvio limitado |
+| DDM096 | Continuidade parcial sem conexão |
+| DDM097 | Informações e limpeza manual de cache |
+| DDM098 | Excluir cache e staging do backup |
+
+Rastreabilidade: RF005–015, RF065–070, RF075; RN001–009, RN039–046; RNF020–021, RNF024, RNF029–036; UC002–005, UC011–014, DUC001–003; ADR-0007, ADR-0010, ADR-0013–0014, ADR-0018–0019, ADR-0022, ADR-0036; RA-DOC-007. Limites, proteção entre abas, consumo físico e revalidação dependem da PoC; nenhum teste ou implementação realizado.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
 |---|---|
 | M0.8.1 Modelo conceitual | Aprovado; DDM001–DDM027 |
 | M0.8.2 Identidades, chaves e relacionamentos | Aprovado; DDM028–DDM062 |
-| M0.8.3 Biblioteca e cache | Próximo |
-| M0.8.4 Progresso, sessões e tentativas | Pendente |
+| M0.8.3 Biblioteca e cache | Aprovado; DDM063–DDM098 |
+| M0.8.4 Progresso, sessões e tentativas | Próximo |
 | M0.8.5 Flashcards, FSRS e revisões | Pendente |
 | M0.8.6 Gamificação e XP | Pendente |
 | M0.8.7 Modelo físico IndexedDB/Dexie | Pendente |
@@ -285,3 +403,4 @@ Rastreabilidade: RN003–006, RN011, RN018–020, RN026–035, RN039–046; RNF0
 |---|---|---|
 | 0.1.0 | 06/12/2026 | Modelo conceitual aprovado (DDM001–DDM027); início do RA-DOC-008. |
 | 0.2.0 | 06/12/2026 | Identidades, chaves e relacionamentos aprovados (DDM028–DDM062); 12 invariantes e 17 cenários planejados. |
+| 0.3.0 | 06/12/2026 | Biblioteca e cache aprovados (DDM063–DDM098); 23 invariantes e 34 cenários planejados. |

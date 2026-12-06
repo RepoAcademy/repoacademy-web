@@ -45,4 +45,6 @@
 
 - Identidades, chaves e relacionamentos (M0.8.2) aprovados em 06/12/2026: DDM028–DDM062 registrados no RA-DOC-008 v0.2.0. Próximo bloco: biblioteca e cache. Nenhuma implementação ou teste realizado.
 
+- Biblioteca e cache (M0.8.3) aprovados em 06/12/2026: DDM063–DDM098 registrados no RA-DOC-008 v0.3.0. Próximo bloco: progresso, sessões e tentativas. Nenhuma implementação ou teste realizado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
