@@ -25,9 +25,10 @@ Atualização: 06/12/2026
 - M0.7.5: Markdown, imagens, links e recursos aprovados integralmente em 06/12/2026 (DES072–DES109); YouTube inicial no MVP; Drive e OneDrive exploratórios, adoção condicionada. ADR-0041 aceito. RA-DOC-003–006 v1.1.0 aprovados nesta revisão.
 - M0.7.6: JSON Schemas, validação e compatibilidade aprovados em 06/12/2026 (DES110–DES135).
 - M0.7.7: Catálogo, autoria, licenciamento e consolidação aprovados em 06/12/2026 (DES136–DES160); 160 DES aceitas.
-- M0.8: Modelagem de Dados (RA-DOC-008 v0.1.0) em elaboração.
+- M0.8: Modelagem de Dados (RA-DOC-008 v0.2.0) em elaboração.
 - M0.8.1: Modelo conceitual aprovado em 06/12/2026 (DDM001–DDM027).
-- M0.8.2: Identidades, chaves e relacionamentos — próxima etapa.
+- M0.8.2: Identidades, chaves e relacionamentos aprovados em 06/12/2026 (DDM028–DDM062).
+- M0.8.3: Biblioteca e cache — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -81,6 +82,8 @@ Atualização: 06/12/2026
 
 - Modelo conceitual: separar definições educacionais, referências duráveis, dados individuais, cache e controle; sem User/userId; progresso por aula, posições por curso/snapshot, sessões e tentativas, estado e histórico de cartões, eventos XP; agregações derivadas, backup sem cache e transações. DDM001–DDM027 aprovadas; modelo lógico/físico pendente.
 
+- Modelo lógico: chaves compostas e UUID v4, identidade lógica/origem/snapshot/revisão, conflito de mesma versão e SHA distinto, estados por snapshot, unicidade de confirmação, versão de registro e geração, XP inicial por identidade lógica, recompensa por ciclo regular, referências duráveis, tempo UTC em ms e integridade transacional. DDM028–DDM062 aceitas; 12 invariantes e 17 cenários planejados. Modelo físico pendente.
+
 ## Decisões ainda a detalhar
 
 - Aplicação formal das licenças aprovadas (MIT e CC BY 4.0 por escopo), verificação de direitos de terceiros, permissões e criação futura dos repositórios planejados no ADR-0004.
@@ -96,7 +99,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os sete documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007 v1.0.0) e os ADRs pertinentes. Leia também RA-DOC-008 v0.1.0. Retome M0.8.2 — Identidades, chaves e relacionamentos; depois biblioteca/cache, progresso/sessões/tentativas, FSRS/revisões, XP, modelo físico IndexedDB/Dexie, backup/migrações/consistência e consolidação/dicionário. Preserve as decisões da RACS. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-008, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
+Leia os sete documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007 v1.0.0) e os ADRs pertinentes. Leia também RA-DOC-008 v0.2.0. Retome M0.8.3 — Biblioteca e cache; depois progresso/sessões/tentativas, FSRS/revisões, XP, modelo físico IndexedDB/Dexie, backup/migrações/consistência e consolidação/dicionário. Preserve as decisões da RACS. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-008, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
 
 ## Estado do GitHub
 

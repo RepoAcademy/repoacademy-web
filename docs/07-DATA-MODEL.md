@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-008 |
-| Versão documental | 0.1.0 |
+| Versão documental | 0.2.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.8.1 aprovado |
+| Estado | Em elaboração; M0.8.1–M0.8.2 aprovados |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007 v1.0.0; ADR-0007, 0010, 0012–0025 |
 
 ## 1. Objetivo
@@ -139,13 +139,139 @@ Confirmar sucesso somente após commit transacional, sem espera de rede dentro d
 | DDM026 | Sem agregações persistidas sem necessidade demonstrada |
 | DDM027 | Atomicidade de alterações relacionadas |
 
+## 2.8. M0.8.2 — Identidades, chaves e relacionamentos (aprovado em 06/12/2026)
+
+### Identidades e escopos
+
+Estratégia híbrida: chaves naturais/compostas para entidades com identidade conhecida; UUID v4 via Web Crypto para sessões e acontecimentos independentes, sem identificadores pessoais ou contador central. UUID não substitui restrições de unicidade contextual. Chaves lógicas são tuplas ordenadas; quando necessário escalar, serialização determinística sem ambiguidades (exemplo JSON de tupla). Tipo da entidade discrimina espaços compartilhados. Representação física e índices no M0.8.7; não introduzir hash geral.
+
+| Entidade | Chave lógica |
+|---|---|
+| ContentSource | provider + repositoryId |
+| Content | SourceKey + contentId |
+| ContentSnapshot | ContentKey + commitSha |
+| Trail | ContentKey + trailId |
+| Course | ContentKey + courseId |
+| Module | CourseKey + moduleId |
+| Lesson | CourseKey + lessonId |
+| Activity | LessonKey + activityId |
+| Question | CourseKey + questionId |
+| Flashcard | CourseKey + flashcardId |
+| Option | QuestionKey + optionId |
+| VideoResource | LessonKey + videoId |
+| LibraryEntry | SnapshotKey |
+| LessonProgress | SnapshotKey + courseId + lessonId |
+| StudyPosition | SnapshotKey + courseId |
+| QuizSession | UUID v4; referência de atividade por SnapshotKey + courseId + lessonId + activityId |
+| QuestionAttempt | UUID v4; unicidade (quizSessionId, questionId) |
+| FlashcardState | SnapshotKey + courseId + flashcardId |
+| ReviewLog | UUID v4 da operação, reutilizado em reenvio |
+| XPEvent | RewardKey determinística |
+| ContentResourceCache | SnapshotKey + resourcePath |
+| DataGeneration | UUID v4 local |
+
+Owner, nome, branch, URL e caminhos não integram identidade da origem/educacional. repositoryId obtido da API autorizada; confirmar estabilidade e resolução em renomeações/transferências na PoC. Forks independentes. Mudança de contentId constitui novo conteúdo. schemaVersion e contentVersion atributos de snapshot; SHA completo resolvido na origem. Revisão semântica (revision) obrigatória nos registros de aula, questão e cartão, correspondente à definição no snapshot; não confundir com recordVersion concorrente. Estados isolados por snapshot, ainda que identidade/revision iguais; sem migração automática. Reorganizar aula entre módulos preserva identidade lógica; posição compartilhada entre trilhas no mesmo curso/snapshot.
+
+### Admissão e versões
+
+Um vínculo por (ContentKey, contentVersion) no histórico local de admissões, incluindo entradas removidas. Mesmo SHA/versão reutiliza inclusão e histórico compatível; mesma versão com SHA diferente sinaliza conflito e não substitui ou duplica entrada. Versão educacional distinta pode ser adicionada explicitamente, sem substituir anterior. Conflito pode ocorrer inclusive em commit apenas auxiliar; não afirmar que arquivos são diferentes sem comparar. Não comparar integralmente snapshots para equivalência no MVP. RA-DOC-007 admite commits auxiliares com mesma contentVersion, mas política local conservadora não admite um segundo SHA para a versão já conhecida. Não apagar o vínculo apenas por descarte de cache ou remoção da biblioteca.
+
+### Operações, concorrência e recompensas
+
+Uma confirmação por questão por sessão; reenvio correspondente retorna resultado anterior, resposta conflitante não altera tentativa confirmada; nova resolução tem UUID próprio. ReviewLogId gerado antes da persistência e reutilizado em retry; verificar recordVersion esperado dentro da transação, incrementando após atualização confirmada; dois novos cartões sem estado anterior também devem respeitar a unicidade e precondição de ausência. Geração global UUID local muda em restauração/exclusão abrangente, não é identidade do estudante, não é enviada a serviços e não se restaura do backup; verificar junto à transação.
+
+RewardKey de primeira conclusão: tipo lesson-first-completed + LessonKey lógica, independentemente de snapshot/revision. Progresso continua isolado, mas somente primeira conclusão lógica recebe 10 XP; nova unidade com novo ID é elegível. RewardKey de revisão: tipo scheduled-review-completed + FlashcardStateKey + ReviewCycleId. Ciclo regular elegível e regras entre versões serão refinados em M0.8.5/6; não autorizar recompensas indevidas. XPEvent preserva origem efetiva, valor, instante, tipo e versão da política; unicidade de recompensa e atomicidade com acontecimento. Não adotar Event Sourcing geral.
+
+### Tempo e integridade
+
+Instantes internos UTC como inteiros em milissegundos desde época Unix; apresentação localizada; relógio injetável para regras. Relógio local pode ser alterado, sem garantia de tempo confiável; preservar histórico e sinalizar inconsistência relevante. Formato de backup no M0.8.8. IndexedDB não possui foreign keys relacionais; verificar relações, unicidade, estado, geração e versão na aplicação/transação. Referências duráveis suficientes para preservar relações mesmo sem recursos em cache ou origem acessível; distinguir referência interna inválida de indisponibilidade externa. Validação de backup sem rede não certifica autenticidade acadêmica ou correspondência com arquivo remoto indisponível. Sem cascatas indiscriminadas: remoção da biblioteca, catálogo, cache ou importação de outra versão não apaga aprendizagem; exclusão confirmada e restauração integral por caso de uso específico.
+
+| ID | Invariante |
+|---|---|
+| INV001 | Snapshot referencia conteúdo conhecido |
+| INV002 | Biblioteca referencia snapshot válido para inclusão |
+| INV003 | Progresso referencia aula contextualizada |
+| INV004 | Posição referencia aula do curso correspondente |
+| INV005 | Sessão referencia atividade de origem |
+| INV006 | Tentativa referencia sessão existente |
+| INV007 | Questão pertence à atividade estudada |
+| INV008 | Estado referencia cartão contextualizado |
+| INV009 | Avaliação referencia estado/cartão correspondente |
+| INV010 | XP referencia origem elegível |
+| INV011 | Recompensa única por chave |
+| INV012 | Descarte de cache não invalida referências duráveis |
+
+### Cenários planejados
+
+| ID | Cenário/resultado esperado |
+|---|---|
+| TDM001 | Reimportação idempotente — uma entrada |
+| TDM002 | Mesma versão outro SHA — conflito |
+| TDM003 | Outra versão — histórico isolado |
+| TDM004 | Fork — identidade independente |
+| TDM005 | Mover aula entre módulos — identidade lógica preservada |
+| TDM006 | Readicionar snapshot — recuperar histórico |
+| TDM007 | Dupla confirmação — uma tentativa |
+| TDM008 | Nova sessão — nova tentativa |
+| TDM009 | Duas abas avaliam cartão — rejeitar estado desatualizado |
+| TDM010 | Reenvio de avaliação — sem duplicação |
+| TDM011 | Repetir conclusão — XP único |
+| TDM012 | Concluir aula em nova versão — sem XP inicial duplicado |
+| TDM013 | Excluir cache — preservar aprendizagem |
+| TDM014 | Backup com referência interna inválida — rejeitar |
+| TDM015 | Backup com origem indisponível — preservar dados |
+| TDM016 | Operação antiga após restauração — rejeitar geração |
+| TDM017 | Vencimento exato — pendente |
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DDM028 | Estratégia híbrida de identificadores |
+| DDM029 | UUID v4 para sessões e acontecimentos independentes |
+| DDM030 | Web Crypto para UUIDs |
+| DDM031 | Origem por provider e repositoryId |
+| DDM032 | Separar identidade e localização |
+| DDM033 | ContentKey contextualizada pela origem |
+| DDM034 | SnapshotKey por ContentKey e SHA |
+| DDM035 | Versões educacional e de schema como atributos |
+| DDM036 | Conflito para mesma versão e SHA diferente |
+| DDM037 | Preservar versões diferentes sem substituição automática |
+| DDM038 | Escopos RACS |
+| DDM039 | Distinguir identidade lógica, snapshot e revisão semântica |
+| DDM040 | Estados de aprendizagem isolados por snapshot |
+| DDM041 | Chaves compostas estruturadas e determinísticas |
+| DDM042 | Uma entrada de biblioteca por snapshot |
+| DDM043 | Recuperar inclusão existente na readição |
+| DDM044 | Um progresso por aula/snapshot |
+| DDM045 | Uma posição por curso/snapshot |
+| DDM046 | UUID independente por resolução |
+| DDM047 | Unicidade de confirmação por sessão/questão |
+| DDM048 | Distinguir reenvio de nova tentativa |
+| DDM049 | Um estado por cartão/snapshot |
+| DDM050 | UUID de avaliação reutilizado em reenvios |
+| DDM051 | Versão de registro para concorrência |
+| DDM052 | Recompensas por chaves determinísticas |
+| DDM053 | XP inicial por identidade lógica de aula entre versões |
+| DDM054 | Recompensa de revisão por ciclo regular elegível |
+| DDM055 | Preservar referência ao acontecimento de origem |
+| DDM056 | Cache por snapshot e caminho |
+| DDM057 | Instantes UTC em milissegundos |
+| DDM058 | Relógio controlável |
+| DDM059 | Integridade referencial na aplicação/transações |
+| DDM060 | Referências duráveis independentes do cache |
+| DDM061 | Sem cascatas indiscriminadas |
+| DDM062 | UUID de geração local em restauração/exclusão |
+
+Rastreabilidade: RN003–006, RN011, RN018–020, RN026–035, RN039–046; RNF029–036; DUC001–003, DUC005–007; UC003–009, UC011–013; DES020–033; ADR-0007, ADR-0014, ADR-0018–0019, ADR-0023–0025. Chaves lógicas aprovadas; estruturas físicas, detalhes de ciclo FSRS, validação do backup e testes pendentes.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
 |---|---|
 | M0.8.1 Modelo conceitual | Aprovado; DDM001–DDM027 |
-| M0.8.2 Identidades, chaves e relacionamentos | Próximo |
-| M0.8.3 Biblioteca e cache | Pendente |
+| M0.8.2 Identidades, chaves e relacionamentos | Aprovado; DDM028–DDM062 |
+| M0.8.3 Biblioteca e cache | Próximo |
 | M0.8.4 Progresso, sessões e tentativas | Pendente |
 | M0.8.5 Flashcards, FSRS e revisões | Pendente |
 | M0.8.6 Gamificação e XP | Pendente |
@@ -158,3 +284,4 @@ Confirmar sucesso somente após commit transacional, sem espera de rede dentro d
 | Versão | Data | Descrição |
 |---|---|---|
 | 0.1.0 | 06/12/2026 | Modelo conceitual aprovado (DDM001–DDM027); início do RA-DOC-008. |
+| 0.2.0 | 06/12/2026 | Identidades, chaves e relacionamentos aprovados (DDM028–DDM062); 12 invariantes e 17 cenários planejados. |
