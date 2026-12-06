@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualização: 05/12/2026
+Atualização: 06/12/2026
 
 - Fase: M0 — Planejamento.
 - M0.1: TAP aprovado pelo idealizador (27/11/2026).
@@ -9,7 +9,9 @@ Atualização: 05/12/2026
 - M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026).
 - M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026).
 - Progresso documental: 5/14 documentos aprovados.
-- M0.6: Arquitetura de Software — próxima etapa.
+- M0.6: Arquitetura de Software em elaboração (RA-DOC-006 v0.1.0).
+- M0.6.1: Fundamentos aprovados em 06/12/2026 (ADR-0001–ADR-0004).
+- M0.6.2: Motor de conteúdos e integração com GitHub — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -33,9 +35,11 @@ Atualização: 05/12/2026
 - Casos de uso: 18 UC, 10 condições transversais, 12 cenários integrados e oito refinamentos DUC001–DUC008 aprovados; referências aos 65 RF selecionados e aos 20 AMVP verificadas documentalmente.
 - Importação idempotente por identidade e versão; versões distintas não substituem automaticamente conteúdo; remoção preserva histórico e readição compatível; conclusão de aula explícita; tentativas confirmadas sobrevivem à interrupção; primeiro estudo de cartão não recebe automaticamente XP de revisão; oferecer exportação antes de restauração ou exclusão; curadoria externa pelo mantenedor.
 
+- Arquitetura aprovada parcialmente: monólito modular client-side, organização híbrida por domínios, separação de responsabilidades com portas/adaptadores proporcionais, ecossistema de repositórios independentes. Consulte [ADRs](adr/README.md) e [RA-DOC-006](05-SOFTWARE-ARCHITECTURE.md).
+
 ## Decisões ainda a detalhar
 
-- Licença de software e conteúdos; estrutura final dos demais repositórios e permissões.
+- Licença de software e conteúdos; permissões e criação futura dos repositórios planejados no ADR-0004.
 - Vite, FSRS/ts-fsrs e demais bibliotecas candidatas: justificar na arquitetura/ADRs.
 - Contrato dos conteúdos, IDs estáveis, política de atualização, validação e segurança.
 - Cronograma detalhado, disponibilidade, ambiente de referência para métricas e orçamento validado.
@@ -48,7 +52,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os cinco documentos aprovados e produza a proposta RA-DOC-006 — Arquitetura de Software (`docs/05-SOFTWARE-ARCHITECTURE.md`). Avalie estilo arquitetural, organização modular, distribuição e validação de conteúdos, renderização segura, persistência, estado, repetição espaçada, testes e integrações futuras. Compare alternativas e trade-offs e proponha ADRs para decisões relevantes. Preserve escopo e restrições; não inicie implementação nesta etapa. Atualize o índice e este arquivo após aprovação.
+Leia os cinco documentos aprovados, o RA-DOC-006 em elaboração e os ADR-0001–0004 aceitos. Retome M0.6.2 — Motor de conteúdos e integração com GitHub: compare distribuição, referências de versão, validação, cache e renderização segura; proponha decisões para aprovação. Depois prossiga pelos blocos restantes de arquitetura. Preserve escopo e restrições; não inicie implementação. Atualize SAD, ADRs, índice e estado após cada aprovação.
 
 ## Estado do GitHub
 

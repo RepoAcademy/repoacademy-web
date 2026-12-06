@@ -9,4 +9,6 @@
 - Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente em 05/12/2026: 65 RF selecionados, 16 adiados, 14 entregas e 20 critérios de aceitação.
 - Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente em 05/12/2026: 18 UC, 10 condições transversais, 12 cenários integrados, oito refinamentos e dois diagramas UML em fonte PlantUML; próxima etapa: arquitetura de software.
 
+- Fundamentos arquiteturais (M0.6.1) aprovados em 06/12/2026; ADR-0001–0004 aceitos e RA-DOC-006 v0.1.0 iniciado. Próximo bloco: motor de conteúdos.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
