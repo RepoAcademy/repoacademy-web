@@ -16,8 +16,8 @@ M0 — Planejamento. Não há aplicação implementada nesta etapa.
 - [Estado e retomada](docs/PROJECT-STATUS.md)
 - [Contribuição](CONTRIBUTING.md)
 
-Arquitetura aprovada: monólito modular client-side, React, TypeScript, Vite, IndexedDB/Dexie, LocalStorage, FSRS, GitHub REST + Raw e hospedagem Vercel. Consulte [RA-DOC-006](docs/05-SOFTWARE-ARCHITECTURE.md) e [ADRs](docs/adr/README.md). Próxima etapa: especificação pública de conteúdos. Implementação e validação técnica pendentes.
+Arquitetura aprovada: monólito modular client-side, React, TypeScript, Vite, IndexedDB/Dexie, LocalStorage, FSRS, GitHub REST + Raw e hospedagem Vercel. Consulte [RA-DOC-006](docs/05-SOFTWARE-ARCHITECTURE.md) e [ADRs](docs/adr/README.md). [Especificação de Conteúdos RA-DOC-007 v1.0.0](docs/06-CONTENT-SPECIFICATION.md) aprovada; próxima etapa: modelagem de dados. Implementação e validação técnica pendentes.
 
 ## Licenciamento
 
-Licença do software e dos conteúdos ainda pendentes de definição. A publicação do repositório não implica autorização automática para reutilização ou redistribuição.
+Política aprovada: MIT para software, schemas e ferramentas próprias; CC BY 4.0 para documentação pública da RACS e conteúdos educacionais autorais, conforme RA-DOC-007. A aplicação formal dos textos de licença por escopo e a verificação dos direitos ainda estão pendentes. A publicação do repositório não implica autorização automática para reutilização ou redistribuição.

@@ -8,7 +8,7 @@ Atualização: 06/12/2026
 - M0.3: Engenharia de Requisitos (RA-DOC-003 v1.0.0) aprovada pelo idealizador (05/12/2026).
 - M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026).
 - M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026).
-- Progresso documental: 6/14 documentos aprovados.
+- Progresso documental: 7/14 documentos aprovados.
 - M0.6: Arquitetura de Software (RA-DOC-006 v1.0.0) aprovada integralmente pelo idealizador em 06/12/2026.
 - M0.6.1: Fundamentos aprovados em 06/12/2026 (ADR-0001–ADR-0004).
 - M0.6.2: Motor de conteúdos aprovado em 06/12/2026 (ADR-0005–ADR-0011; DCE001–DCE012).
@@ -17,14 +17,15 @@ Atualização: 06/12/2026
 - M0.6.5: Stack tecnológica aprovada em 06/12/2026 (ADR-0026–ADR-0033; DST001–DST017).
 - M0.6.6: Segurança, qualidade e infraestrutura aprovadas em 06/12/2026 (ADR-0034–ADR-0040; DSQ001–DSQ020).
 - M0.6.7: Consolidação aprovada em 06/12/2026; 40 ADRs aceitos, vistas conceituais C4, 14 entregas MVP e 46 RNF mapeados documentalmente, nove hipóteses de viabilidade pendentes.
-- M0.7: Especificação Pública de Conteúdos (RA-DOC-007 v0.7.0) em elaboração.
+- M0.7: Especificação Pública de Conteúdos (RA-DOC-007 v1.0.0) aprovada integralmente pelo idealizador em 06/12/2026.
 - M0.7.1: Fundamentos, hierarquia e estrutura aprovados em 06/12/2026 (DES001–DES014).
 - M0.7.2: Manifestos, identidades e versionamento aprovados em 06/12/2026 (DES015–DES033).
 - M0.7.3: Contratos de cursos, módulos, aulas e trilhas aprovados em 06/12/2026 (DES034–DES052).
 - M0.7.4: Questões, atividades e flashcards aprovados em 06/12/2026 (DES053–DES071).
 - M0.7.5: Markdown, imagens, links e recursos aprovados integralmente em 06/12/2026 (DES072–DES109); YouTube inicial no MVP; Drive e OneDrive exploratórios, adoção condicionada. ADR-0041 aceito. RA-DOC-003–006 v1.1.0 aprovados nesta revisão.
 - M0.7.6: JSON Schemas, validação e compatibilidade aprovados em 06/12/2026 (DES110–DES135).
-- M0.7.7: Catálogo oficial, modelo de autoria e consolidação — próxima etapa.
+- M0.7.7: Catálogo, autoria, licenciamento e consolidação aprovados em 06/12/2026 (DES136–DES160); 160 DES aceitas.
+- M0.8: Modelagem de Dados (RA-DOC-008) — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -74,11 +75,13 @@ Atualização: 06/12/2026
 
 - RACS: Draft 2020-12 por versão completa, Ajv Standalone estrito sem mutação, sete níveis de validação, campos/chaves duplicadas ou desconhecidas rejeitados conforme contrato, diagnósticos e quatro resultados, limites experimentais, CLI planejada, 20 cenários CONF e YouTube normalizado; DES110–DES135 aceitos. Artefatos executáveis e evidências pendentes.
 
+- RACS: catálogo JSON independente, metadados do manifesto e SHA fixado, uma revisão recomendada, PR com validação e curadoria humana, 16 critérios CUR, template funcional e curso Redes de Computadores, MIT para software/schemas/ferramentas e CC BY 4.0 para documentação pública RACS/conteúdos autorais/metadados originais do catálogo; versões independentes e preservadas. DES136–DES160 aceitas; RA-DOC-007 v1.0.0 aprovado integralmente. DP012 política definida, formalização e verificação de direitos pendentes.
+
 ## Decisões ainda a detalhar
 
-- Licença de software e conteúdos; permissões e criação futura dos repositórios planejados no ADR-0004.
+- Aplicação formal das licenças aprovadas (MIT e CC BY 4.0 por escopo), verificação de direitos de terceiros, permissões e criação futura dos repositórios planejados no ADR-0004.
 - Stack selecionada; versões exatas do modelo FSRS e das bibliotecas, compatibilidade e licenças pendentes de validação.
-- Contratos definitivos de conteúdo e catálogo, regras de identidade/compatibilidade semântica, atualização, limites, segurança e validação; estratégia aprovada em nível arquitetural, detalhes nos RA-DOC-007, RA-DOC-008 e RA-DOC-011.
+- Contratos de engenharia de conteúdo e catálogo aprovados em RA-DOC-007; schemas executáveis, regras operacionais, limites, segurança, chaves físicas e testes ainda pendentes (RA-DOC-008/011 e incrementos).
 - Cronograma detalhado, disponibilidade, ambiente de referência para métricas e orçamento validado.
 - DP001 (seleção do MVP) resolvida pelo RA-DOC-004. Correção após confirmação de cada questão aprovada no MVP; detalhes de sessão e persistência no RA-DOC-005 e etapas posteriores.
 - Pendências do RA-DOC-005, seção 15: identidade e versões, atualização, filas para conteúdo removido, ordenação, elegibilidade de XP, retomada de sessões, abrangência e consistência de backups/exclusão, curadoria e licenciamento.
@@ -89,10 +92,12 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os seis documentos aprovados (RA-DOC-003–006 v1.1.0), RA-DOC-007 v0.7.0 e os ADRs pertinentes. Retome M0.7.7 — Catálogo oficial, modelo de autoria e consolidação: contrato, identidade e snapshot, curadoria, licenciamento, template, governança, consistência e aprovação integral do RA-DOC-007; depois M0.8. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-007, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
+Leia os sete documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007 v1.0.0) e os ADRs pertinentes. Retome M0.8 — Modelagem de Dados, iniciando M0.8.1 (modelo conceitual); depois identidades/chaves, biblioteca/cache, progresso/sessões/tentativas, FSRS/revisões, XP, modelo físico IndexedDB/Dexie, backup/migrações/consistência e consolidação/dicionário. Preserve as decisões da RACS. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-007, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
 
 ## Estado do GitHub
 
 Repositório oficial: https://github.com/RepoAcademy/repoacademy-web (público, branch main). Organização RepoAcademy criada pelo idealizador. TAP e Visão do Produto versionados no commit `62f258cc1456ca505a02e6c51f5527e4df06a2a7`. Estrutura documental inicial registrada neste repositório. SRS v1.0.0 aprovado em 05/12/2026 e incluído no versionamento documental. Escopo do MVP v1.0.0 aprovado em 05/12/2026 e incluído no versionamento documental. Casos de Uso v1.0.0 aprovados em 05/12/2026 e incluídos no versionamento documental. Arquitetura v1.0.0 aprovada integralmente em 06/12/2026, com 40 ADRs. Nenhuma implementação ou release do software nesta fase.
 
 Revisão aprovada em 06/12/2026: RA-DOC-003–006 v1.1.0, ADR-0041 (41 ADRs aceitos), RA-DOC-007 v0.6.0 (109 DES). Contagens de requisitos e entregas preservadas; incorporação YouTube incluída no RF013/MVP04. Sem testes ou implementação.
+
+RA-DOC-007 v1.0.0 aprovado em 06/12/2026 (160 DES); planejamento documental 7/14. Próxima etapa M0.8. Não há RACS normativa executável publicada nem software implementado.

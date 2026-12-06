@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-007 |
-| Versão documental | 0.7.0 |
+| Versão documental | 1.0.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.7.1–M0.7.6 aprovados |
+| Estado | Aprovado integralmente pelo idealizador em 06/12/2026 |
 | Referências | RA-DOC-001/002 v1.0.0; RA-DOC-003–006 v1.1.0; ADR-0004–0011, ADR-0023–0025, ADR-0029–0030, ADR-0034–0036, ADR-0041 |
 
 ## 1. Objetivo
@@ -42,8 +42,9 @@ Consolidar as decisões de engenharia para a RepoAcademy Content Specification (
 | Aula → Atividade | 0:N |
 | Atividade → Questão | 1:N |
 | Aula → Flashcard | 0:N |
+| Aula → Vídeo externo | 0:N (YouTube; ADR-0041) |
 
-Trilha é uma sequência recomendada de cursos, com objetivos; curso é unidade educacional; módulo agrupa aulas; aula é unidade fundamental de aprendizagem. Cursos podem existir sem trilha e participar de múltiplas trilhas locais. Trilhas entre repositórios não integram o MVP. Cada aula deve conter pelo menos um recurso educacional válido (teoria, atividade ou flashcards). Aulas obrigatórias participam do denominador de progresso; opcionais não bloqueiam a navegação. O progresso e XP não devem ser duplicados pelo compartilhamento de cursos entre trilhas.
+Trilha é uma sequência recomendada de cursos, com objetivos; curso é unidade educacional; módulo agrupa aulas; aula é unidade fundamental de aprendizagem. Cursos podem existir sem trilha e participar de múltiplas trilhas locais. Trilhas entre repositórios não integram o MVP. Cada aula deve conter pelo menos um recurso educacional válido (teoria, atividade, flashcards ou vídeo autorizado; seção 2.11). Aulas obrigatórias participam do denominador de progresso; opcionais não bloqueiam a navegação. O progresso e XP não devem ser duplicados pelo compartilhamento de cursos entre trilhas.
 
 ```mermaid
 flowchart TD
@@ -92,7 +93,7 @@ JSON UTF-8 para estruturas, metadados, questões e flashcards; Markdown UTF-8 pa
 
 ### 2.5. Artefatos
 
-Especificação Markdown, JSON Schemas versionados e exemplos válidos/inválidos no futuro repoacademy-spec. Organização de referência: specification/, schemas/v1/, examples/ (minimal-course, complete-course, invalid-content), README, CHANGELOG e CONTRIBUTING; licenciamento pendente de governança. RA-DOC-007 registra decisões; contrato público terá fonte normativa única, evitando duplicação divergente.
+Especificação Markdown, JSON Schemas versionados e exemplos válidos/inválidos no futuro repoacademy-spec. Organização de referência: specification/, schemas/v1.0.0/, examples/ (minimal-course, complete-course, invalid-content), README, CHANGELOG e CONTRIBUTING; licenciamento conforme seção 2.13. RA-DOC-007 registra decisões; contrato público terá fonte normativa única, evitando duplicação divergente.
 
 ### 2.6. Decisões aprovadas
 
@@ -139,6 +140,8 @@ Arquivo obrigatório repoacademy.json na raiz. JSON UTF-8. Campos aprovados:
 | prerequisites | array | Opcional |
 | cover | string | Opcional; caminho de imagem autorizada |
 | homepage | string | Opcional; endereço da página oficial |
+| assets | string | Opcional; obrigatório quando houver imagens utilizadas (seção 2.10) |
+| $schema | string | Opcional; autoria, sem seleção dinâmica (seção 2.12) |
 
 Referências estruturais possuem id e path. O exemplo anterior usa authors com name e url opcional; detalhes de tipos internos, cardinalidades e restrições serão consolidados nos schemas. Exemplo ilustrativo, não licença oficial:
 
@@ -157,7 +160,7 @@ Referências estruturais possuem id e path. O exemplo anterior usa authors com n
 }
 ```
 
-Declaração SPDX não prova titularidade ou autorização de uso. Licenças próprias, aceitas na curadoria e política de atribuição continuam pendentes. Dificuldade é informativa, não bloqueio. Interface inicial pt-BR não restringe idiomas dos conteúdos.
+Declaração SPDX não prova titularidade ou autorização de uso. Licenças próprias e política de curadoria aprovadas na seção 2.13; formalização das licenças e verificação de direitos pendentes. Dificuldade é informativa, não bloqueio. Interface inicial pt-BR não restringe idiomas dos conteúdos.
 
 ### Identidades e referências
 
@@ -242,9 +245,9 @@ Identifier conforme seção 2.7; Title, Description, Objective e Prerequisite s�
 | Trail | id, title, description, objectives (string[]), courses (Identifier[]) | prerequisites, difficulty, tags, cover |
 | Course | id, title, description, objectives (string[]), modules (EntityReference[]) | prerequisites, difficulty, tags, cover |
 | Module | id, title, lessons (EntityReference[]) | description, objectives, prerequisites |
-| Lesson | id, revision, title, required | description, objectives, prerequisites, estimatedMinutes; content (ResourcePath), activities (EntityReference[]), flashcards (ResourcePath), sujeitos à exigência condicional |
+| Lesson | id, revision, title, required | description, objectives, prerequisites, estimatedMinutes; content (ResourcePath), activities (EntityReference[]), flashcards (ResourcePath), videos (VideoResource[]), sujeitos à exigência condicional (seção 2.11) |
 
-Cada aula contém ao menos um recurso educacional válido e não vazio (teoria, atividade ou coleção de flashcards). Permitir várias atividades e uma coleção de cartões por aula; não exigir arquivos vazios. O contrato interno de atividades e cartões será definido em M0.7.4. Campos textuais seguem tipos compartilhados. Campos não obrigatórios podem ser omitidos. Arrays de hierarquia representam ordem educacional; não exigir campo order.
+Cada aula contém ao menos um recurso educacional válido e não vazio (teoria, atividade, coleção de flashcards ou referência de vídeo autorizada; seção 2.11). Permitir várias atividades e uma coleção de cartões por aula; não exigir arquivos vazios. O contrato interno de atividades e cartões será definido em M0.7.4. Campos textuais seguem tipos compartilhados. Campos não obrigatórios podem ser omitidos. Arrays de hierarquia representam ordem educacional; não exigir campo order.
 
 ### Regras de consistência
 
@@ -496,7 +499,7 @@ Referências de arquivos nos JSON e em Markdown resolvidas a partir da raiz da r
 
 ### Inventário e imagens
 
-Campo assets (ResourcePath) opcional no manifesto, obrigatório quando houver imagens utilizadas, inclusive capas. Inventário JSON com array images; cada item path e mediaType (image/png, image/jpeg ou image/webp), attribution quando aplicável, com author/license quando exigidos, source HTTPS quando aplicável e title opcional. Toda imagem usada deve estar declarada; não inventariar JSON/Markdown já referenciados nem arquivos auxiliares não utilizados. Atribuição geral não elimina obrigações de terceiros; permitir consulta na interface. Política de licenciamento pendente.
+Campo assets (ResourcePath) opcional no manifesto, obrigatório quando houver imagens utilizadas, inclusive capas. Inventário JSON com array images; cada item path e mediaType (image/png, image/jpeg ou image/webp), attribution quando aplicável, com author/license quando exigidos, source HTTPS quando aplicável e title opcional. Toda imagem usada deve estar declarada; não inventariar JSON/Markdown já referenciados nem arquivos auxiliares não utilizados. Atribuição geral não elimina obrigações de terceiros; permitir consulta na interface. Política de licenciamento conforme seção 2.13.
 
 Imagens estáticas somente PNG, JPEG e WebP, obtidas pelo adaptador da revisão fixada, verificadas quanto a formato, bytes, dimensões e animação antes do uso; cache e URL de objeto local, liberada quando desnecessária. Não carregar URLs arbitrárias de imagens, SVG de terceiros, GIF ou AVIF. Imagens informativas exigem alt não vazio; diagramas complexos descrição complementar; capas decorativas tratadas pela interface.
 
@@ -548,7 +551,7 @@ Obter e validar todo Markdown teórico declarado, JSON estrutural/educacional e 
 | DES094 | Obter e validar Markdown na importação |
 | DES095 | Carregamento seletivo de imagens sem comprometer validade |
 
-### Solicitação de mudança — vídeo externo (pendente de aprovação do desenho técnico)
+### Histórico da solicitação de mudança — vídeo externo (resolvida na seção 2.11)
 
 O idealizador solicitou reprodução incorporada de vídeos referenciados, sem hospedar os vídeos no GitHub. Avaliar contrato declarativo de mídia, componente controlado com provedores e origens permitidos, acionamento explícito, fallback para link externo, permissões e disponibilidade sem login, privacidade, acessibilidade e ausência de cache do vídeo. YouTube, Google Drive e OneDrive são provedores solicitados; suporte efetivo depende de PoC. Não há autorização para HTML/iframe arbitrário ou credenciais privadas. O RA-DOC-004 MVP04, RF013, ADR-0011, ADR-0034 e ADR-0035 devem ser reconciliados por mudança explícita antes de aprovação técnica. CSP e política de referrer precisam ser avaliadas (YouTube requer identificação da origem). Nenhum ADR aprovado foi alterado; nenhuma implementação realizada.
 
@@ -736,7 +739,127 @@ Suíte versionada conformance/valid e conformance/invalid (incluindo resultados 
 
 Rastreabilidade: RF008–RF013, RF077–RF081; RN001–RN006, RN009; RNF006–RNF007, RNF022–RNF025, RNF030, RNF046; UC003, UC015–UC018, MVP04/MVP14; ADR-0009, ADR-0029, ADR-0036, ADR-0041. Nenhum schema executável, CLI, pacote ou teste implementado.
 
-## 3. Blocos restantes
+## 2.13. M0.7.7 — Catálogo oficial, autoria e consolidação (aprovado em 06/12/2026)
+
+### Catálogo oficial
+
+Repositório repoacademy-catalog separado, catalog.json único no MVP, README, LICENSE, CONTRIBUTING, CURATION, CHANGELOG, modelo de PR e workflow de validação planejados. Catálogo referencia conteúdos; não hospeda cópias dos cursos. Schema próprio, independente da RACS, a formalizar em catalog.schema.json com tipos compartilhados quando pertinentes.
+
+| Entidade | Campos obrigatórios | Campos opcionais |
+|---|---|---|
+| Catalog | catalogSchemaVersion (SemVer), updatedAt (UTC), entries (CatalogEntry[]) | — |
+| CatalogEntry | source (SourceReference), contentId, schemaVersion, contentVersion, title, description, language, authors, license, reviewedAt (UTC) | difficulty, tags, cover, objectives, prerequisites |
+| SourceReference | provider (github), repositoryId (string), owner, repository, commitSha (SHA completo) | — |
+
+Metadados são projeção do manifesto do snapshot aprovado; não fonte independente de verdade. CI verifica identidade, versão e correspondência dos metadados, inclusive campos opcionais quando presentes. Uma revisão recomendada por identidade contextualizada de conteúdo, histórico no Git. Entrada oficial não dispensa validação técnica no cliente. Catálogo consumido em runtime de origem oficial controlada, validado antes de substituir cache; manter última versão válida em falha ou incompatibilidade, indicar possível desatualização e indisponibilidade se não houver cache. Atualização ou remoção de entrada não substitui conteúdo da biblioteca nem apaga histórico; remoção emergencial não garante revogação de cópias offline.
+
+Exemplo ilustrativo (não registro real):
+```json
+{
+  "catalogSchemaVersion": "1.0.0",
+  "updatedAt": "2026-12-06T15:00:00Z",
+  "entries": [
+    {
+      "source": {
+        "provider": "github",
+        "repositoryId": "123456789",
+        "owner": "RepoAcademy",
+        "repository": "course-computer-networks",
+        "commitSha": "<commit-sha-completo>"
+      },
+      "contentId": "computer-networks",
+      "schemaVersion": "1.0.0",
+      "contentVersion": "1.0.0",
+      "title": "Redes de Computadores",
+      "description": "Formação em fundamentos de redes.",
+      "language": "pt-BR",
+      "authors": [{"name": "RepoAcademy"}],
+      "license": "CC-BY-4.0",
+      "reviewedAt": "2026-12-06T15:00:00Z"
+    }
+  ]
+}
+```
+
+### Curadoria
+
+Produtor publica repositório, valida, submete PR no catálogo; CI controlada verifica dados e revisão fixada sem executar scripts/workflows/instaladores dos candidatos; mantenedor revisa e decide, merge somente após aprovação. Conteúdo oficial distinto do independente na descoberta; indicação não certifica qualidade acadêmica nem segurança absoluta. Importação direta continua independente, não implica inclusão.
+
+| ID | Critério | Natureza |
+|---|---|---|
+| CUR001 | Repositório público e acessível | Obrigatório |
+| CUR002 | Especificação suportada | Obrigatório |
+| CUR003 | Validação técnica concluída com sucesso | Obrigatório |
+| CUR004 | Identidade e versão verificadas | Obrigatório |
+| CUR005 | Autoria identificada | Obrigatório |
+| CUR006 | Licenciamento adequado | Obrigatório |
+| CUR007 | Ausência de conteúdo executável não autorizado | Obrigatório |
+| CUR008 | Objetivos educacionais coerentes | Obrigatório |
+| CUR009 | Correção conceitual | Obrigatório |
+| CUR010 | Gabaritos consistentes | Obrigatório |
+| CUR011 | Flashcards pedagogicamente adequados quando existentes | Obrigatório |
+| CUR012 | Acessibilidade dos recursos | Obrigatório |
+| CUR013 | Organização e clareza | Obrigatório |
+| CUR014 | Referências bibliográficas quando pertinentes | Recomendado |
+| CUR015 | Transcrições ou alternativas textuais para vídeos | Recomendado |
+| CUR016 | Vídeos autorizados e reproduzíveis quando existentes | Obrigatório |
+
+### Licenciamento aprovado (DP012)
+
+| Artefato próprio | Licença escolhida |
+|---|---|
+| Software repoacademy-web | MIT |
+| Documentação pública da RACS | CC BY 4.0 |
+| JSON Schemas | MIT |
+| Validador e ferramentas de autoria | MIT |
+| Estrutura técnica do template | MIT |
+| Conteúdos educacionais de exemplo | CC BY 4.0 |
+| Curso autoral de Redes de Computadores | CC BY 4.0 |
+| Metadados originais do catálogo | CC BY 4.0 |
+
+Escolha de política aprovada; aplicação formal dos textos de licença, escopo de arquivos e verificação de titularidade/compatibilidade ainda pendentes na criação/publicação autorizada. Não relicenciar materiais de terceiros; preservar atribuições e obrigações específicas. Catálogo aceita após revisão CC-BY-4.0, CC-BY-SA-4.0 (respeitar condições), CC0-1.0 e MIT/Apache-2.0 quando apropriadas aos recursos. NC/ND para avaliação individual futura; sem licença ou todos os direitos reservados não incluir sem autorização adequada, conforme política aprovada. Declaração SPDX não comprova direitos. Incorporação de vídeo requer autorização e condições do provedor; licença do curso não se estende ao vídeo. Separar licença do software e documentação/conteúdo onde coexistirem; não afirmar concessão de licença antes de formalizar a aplicação.
+
+### Template e autoria
+
+repoacademy-template será GitHub Template Repository, exemplo mínimo funcional e validável, manifesto na raiz, curso/módulo/aula de exemplo, Markdown, atividade e flashcards, README, licença(s), instruções, workflow de validação controlado e configuração VS Code opcional. Autor cria repositório do template, personaliza manifesto, organiza unidades, escreve materiais, inclui atividades/cartões/vídeos opcionais, valida e corrige, publica, testa importação e solicita curadoria se desejar. Não criar editor visual no MVP. Primeiro curso oficial course-computer-networks, recorte candidato de fundamentos, aplicação (HTTP/DNS), transporte (TCP/UDP), rede (IPv4/roteamento), enlace (Ethernet/MAC); extensão pedagógica ainda não definida. Segundo repositório mínimo independente, preferencialmente outro domínio, para demonstrar interpretação sem alteração da aplicação.
+
+### Governança e consolidação
+
+Versões independentes de aplicação, RACS, validador, template, schema do catálogo, conteúdo, schema físico IndexedDB e backup. Mudanças: proposta, análise de compatibilidade, aprovação, alteração do contrato, testes de conformidade e publicação versionada. Preservar artefatos normativos de versões publicadas; sem mudanças silenciosas. RA-DOC-007 estabelece linha de base documental; futura RACS v1.0.0 normativa exige schemas completos, regras, exemplos, testes, validador reproduzível, catálogo e template funcionais, sem confundir aprovação documental com lançamento. Consolidar a leitura dos contratos: assets e $schema opcionais nos escopos aprovados, vídeos válidos como recurso de aula, caminhos Markdown relativos à raiz, versão suportada explícita, revisão semântica, metadados de catálogo verificados, limites experimentais sujeitos à PoC e direitos de terceiros preservados. SHA fixa referência local ao vídeo, não seus bytes. Não alterar escopo ou arquitetura fora das aprovações existentes.
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DES136 | Catálogo único catalog.json inicialmente |
+| DES137 | Schema do catálogo com versão independente |
+| DES138 | Campos de CatalogEntry |
+| DES139 | Referências oficiais por identidade de origem e SHA |
+| DES140 | Projeção de metadados no catálogo |
+| DES141 | Correspondência de metadados com manifesto |
+| DES142 | Uma revisão recomendada por conteúdo |
+| DES143 | Preservação de biblioteca e histórico |
+| DES144 | Último catálogo válido em falhas |
+| DES145 | Submissão por Pull Request |
+| DES146 | Validação automatizada e revisão humana |
+| DES147 | Critérios CUR001–CUR016 |
+| DES148 | Sem execução de código dos candidatos |
+| DES149 | Distinguir oficial de independente |
+| DES150 | MIT para software, schemas e ferramentas próprias |
+| DES151 | CC BY 4.0 para documentação e conteúdos educacionais autorais |
+| DES152 | Política de licenças aceitas |
+| DES153 | Preservar licenças e atribuições de terceiros |
+| DES154 | GitHub Template Repository |
+| DES155 | Modelo mínimo funcional e validável |
+| DES156 | Fluxo de autoria e validação |
+| DES157 | Redes de Computadores primeiro curso oficial |
+| DES158 | Versionamentos independentes |
+| DES159 | Preservar versões publicadas |
+| DES160 | Consolidação e aprovação integral do RA-DOC-007 |
+
+Rastreabilidade: RF002, RF004–RF005, RF077–RF081; RN001–RN009; RNF006–RNF007, RNF043–RNF046; MVP02/MVP14, UC002/UC003/UC015–UC018, DUC008, AMVP002/AMVP018; ADR-0004, ADR-0008–0010, ADR-0038, ADR-0041; DP012. Aprovação integral do RA-DOC-007 pelo idealizador em 06/12/2026; 160 DES aprovadas, sem execução de PoC ou publicação do contrato executável.
+
+## 3. Estado dos blocos
 
 | Bloco | Estado |
 |---|---|
@@ -746,9 +869,9 @@ Rastreabilidade: RF008–RF013, RF077–RF081; RN001–RN006, RN009; RNF006–RN
 | M0.7.4 Questões, atividades e flashcards | Aprovado; DES053–DES071 |
 | M0.7.5 Markdown, imagens, links e recursos | Aprovado; DES072–DES109, YouTube inicial |
 | M0.7.6 JSON Schemas, validação e compatibilidade | Aprovado; DES110–DES135 |
-| M0.7.7 Catálogo oficial, modelo de autoria e consolidação | Próximo |
+| M0.7.7 Catálogo oficial, modelo de autoria e consolidação | Aprovado; DES136–DES160 |
 
-Campos e tipos do manifesto, escopos de identidade e regras de versionamento aprovados; contratos de trilhas, cursos, módulos e aulas também aprovados; contratos de atividades, questões e cartões também aprovados; restrições internas, chaves físicas, gramática de caminhos, compatibilidade operacional, licença, limites e validação ainda requerem detalhamento. Nenhum teste de viabilidade executado.
+Linha de base de engenharia aprovada integralmente. Permanecem pendentes schemas completos, gramáticas e restrições operacionais exatas, suíte de conformidade executável, validador/CLI, catálogo e template funcionais, formalização das licenças, curso de referência, PoC, chaves físicas (RA-DOC-008), validação de limites, segurança e publicação normativa. Nenhum teste de viabilidade executado.
 
 ## 4. Histórico
 
@@ -761,3 +884,4 @@ Campos e tipos do manifesto, escopos de identidade e regras de versionamento apr
 | 0.5.0 | 06/12/2026 | Markdown e recursos aprovados com ressalva (DES072–DES095, DES092 parcial); registrada solicitação de reprodução incorporada de vídeos externos. |
 | 0.6.0 | 06/12/2026 | Ressalva resolvida: YouTube no MVP, DES096–DES109 aprovadas; ADR-0041 e documentos correlatos revisados. |
 | 0.7.0 | 06/12/2026 | Estratégia de schemas, validação e compatibilidade aprovada (DES110–DES135); avanço para catálogo, autoria e consolidação. |
+| 1.0.0 | 06/12/2026 | Catálogo, autoria, licenciamento e consolidação aprovados (DES136–DES160); aprovação integral do RA-DOC-007 e avanço para modelagem de dados. |

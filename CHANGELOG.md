@@ -39,4 +39,6 @@
 
 - Estratégia de JSON Schemas, validação e compatibilidade (M0.7.6) aprovada em 06/12/2026: DES110–DES135 registrados no RA-DOC-007 v0.7.0; 20 cenários de conformidade propostos para execução futura. Próxima etapa: catálogo, autoria e consolidação. Nenhum schema ou teste executado.
 
+- Especificação de Conteúdos (RA-DOC-007 v1.0.0) aprovada integralmente em 06/12/2026: catálogo, autoria, curadoria, licenciamento e consolidação (DES136–DES160); 160 decisões registradas. Política de licenças aprovada, aplicação formal pendente. Avanço para modelagem de dados. Sem schemas executáveis, novos repositórios, PoC ou implementação.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
