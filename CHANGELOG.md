@@ -27,4 +27,6 @@
 
 - Fundamentos da RACS (M0.7.1) aprovados em 06/12/2026: DES001–DES014 registrados no RA-DOC-007 v0.1.0. Próxima etapa: manifesto, identidade e versionamento. Nenhum schema ou repositório adicional criado.
 
+- Manifestos, identidades e versionamento da RACS (M0.7.2) aprovados em 06/12/2026: DES015–DES033 registrados no RA-DOC-007 v0.2.0. Próxima etapa: contratos de cursos, módulos, aulas e trilhas. Implementação e validação pendentes.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
