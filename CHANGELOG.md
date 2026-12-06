@@ -47,4 +47,6 @@
 
 - Biblioteca e cache (M0.8.3) aprovados em 06/12/2026: DDM063–DDM098 registrados no RA-DOC-008 v0.3.0. Próximo bloco: progresso, sessões e tentativas. Nenhuma implementação ou teste realizado.
 
+- Progresso, sessões e tentativas (M0.8.4) aprovados em 06/12/2026: DDM099–DDM131 registrados no RA-DOC-008 v0.4.0. Próximo bloco: flashcards, FSRS e revisões. Nenhuma implementação ou teste realizado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

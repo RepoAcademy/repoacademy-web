@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-008 |
-| Versão documental | 0.3.0 |
+| Versão documental | 0.4.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.8.1–M0.8.3 aprovados |
+| Estado | Em elaboração; M0.8.1–M0.8.4 aprovados |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007 v1.0.0; ADR-0007, 0010, 0012–0025 |
 
 ## 1. Objetivo
@@ -383,6 +383,130 @@ Configurações (RF075): estimativas de armazenamento com distinção entre dado
 
 Rastreabilidade: RF005–015, RF065–070, RF075; RN001–009, RN039–046; RNF020–021, RNF024, RNF029–036; UC002–005, UC011–014, DUC001–003; ADR-0007, ADR-0010, ADR-0013–0014, ADR-0018–0019, ADR-0022, ADR-0036; RA-DOC-007. Limites, proteção entre abas, consumo físico e revalidação dependem da PoC; nenhum teste ou implementação realizado.
 
+## 2.10. M0.8.4 — Progresso, sessões e tentativas (aprovado em 06/12/2026)
+
+### Contratos lógicos
+
+| Entidade | Campos |
+|---|---|
+| LessonProgress | snapshotKey, courseId, lessonId (chave composta), lessonRevision, status (in-progress/completed), startedAt, lastAccessedAt, completedAt (se concluída), recordVersion |
+| StudyPosition | snapshotKey, courseId (chave composta), lessonId, updatedAt, recordVersion |
+| QuizSession | sessionId (UUID v4), snapshotKey, courseId, lessonId, activityId, status (in-progress/completed/abandoned), questions (lista fixada QuestionReference[]), currentQuestionId, draftAnswers (DraftAnswer[]), startedAt, updatedAt, completedAt/abandonedAt condicionais, recordVersion |
+| QuestionReference | questionId, revision, type (multiple-choice/true-false) |
+| DraftAnswer | questionId, answer (Answer) |
+| QuestionAttempt | attemptId (UUID v4), sessionId, questionId, questionRevision, questionType, selectedAnswer, correctAnswer, isCorrect, confirmedAt, hintUsed (boolean) |
+
+Campos obrigatórios salvo condição expressa; representação física pendente. Answer é união discriminada: {type: "multiple-choice", optionId: Identifier} ou {type: "true-false", value: boolean}. Contexto da tentativa obtido pela sessão; possível duplicação para índices somente após avaliação física. Sessão mantém também controle temporário de IDs de questões com dica consultada antes da confirmação, mesmo sem seleção; nome e representação física a definir.
+
+### Aula e posição
+
+Ausência de registro = aula não iniciada. Primeiro acesso válido cria progresso em andamento; revisita atualiza último acesso sem desfazer conclusão. Conclusão explícita de aula válida/disponível em inclusão ativa, com identidade/revisão verificadas; não exige vídeo assistido, questões, acertos ou avaliações de cartões. Não implementar reversão individual da conclusão inicialmente; reconsultar livremente. XP elegível inclusive em aula opcional, conforme identidade lógica e política já aprovada. Operação de conclusão idempotente e atômica com XP.
+
+StudyPosition por curso/snapshot, atualizada após abertura válida de aula (inclusive concluída); não por dashboard, falha de abertura, revisão global ou posição de vídeo. Progresso de acesso e posição em uma transação quando ambos necessários; falha permite apresentar material válido com aviso de posição não salva. Retomar última posição é diferente de recomendar próxima aula obrigatória não concluída; sem posição recomendar primeira aula, permitir seleção alternativa se indisponível, não recomendar removidos nem migrar posição entre snapshots. Sem rastrear tempo ou rolagem.
+
+### Questionários
+
+Uma sessão em andamento por atividade/snapshot; atividades distintas podem ter sessões simultâneas. Nova resolução recebe UUID; oferecer retomar ou abandonar explicitamente a anterior antes de iniciar nova. Fechar navegador/interromper não abandona. Lista ordenada de questionId/revision/type fixada na criação; não alterar silenciosamente. Permitir navegar entre questões, consultar resposta/explicação já confirmada e recuperar seleção não confirmada; não modificar resposta confirmada. Rascunho por questão não confirmada, limitado à lista; modificar substitui somente rascunho correspondente; remover atomicamente após confirmação. Dica consultada antes de confirmar registrada em hintUsed, sem penalização nem novo indicador MVP.
+
+Confirmar uma resposta: preparar definição válida fora da transação; verificar geração, inclusão ativa e versão da inclusão, sessão em andamento e versão esperada, pertencimento, tipo/valor da resposta e gabarito da revisão fixada. Persistir tentativa independente e atualizar sessão/remover rascunho em transação. Unicidade (sessionId, questionId); reenvio equivalente recupera resultado persistido sem nova escrita, conflitante rejeitado. Feedback e explicação após commit, falha não declara salvo. Tentativa histórica não editável por aprendizagem normal; preservar resposta, gabarito, isCorrect, revisão, instante e dica, sem copiar enunciados, alternativas completas ou imagens. Sem reclassificação silenciosa por novo gabarito.
+
+Finalização normal explícita somente com todas as questões confirmadas; completedAt registrado. Sessão com tudo confirmado mas sem finalizar continua retomável para encerramento. Abandono explícito encerra como abandoned, descarta rascunhos e mantém tentativas confirmadas; sessão terminal somente consulta, repetição cria outra. Datas/estados coerentes; controles concorrentes transacionais, sem depender de notificação ou botão. Verificar versão de LibraryEntry além de active para detectar remoção seguida de readição.
+
+### Indicadores derivados
+
+Resultado da sessão: total da lista fixada, confirmadas/corretas/incorretas das tentativas válidas, não confirmadas por diferença; progresso da resolução = confirmadas/total * 100, taxa de acertos = corretas/confirmadas * 100; sem confirmadas = não disponível. Tentativas de sessões interrompidas/abandonadas contam se confirmadas e válidas; rascunhos não contam. Sem penalizar dica. Não persistir percentuais, pontuação agregada ou totais canônicos redundantes.
+
+Progresso por módulo, curso, trilha e conteúdo/snapshot: 100 * aulas obrigatórias concluídas / aulas obrigatórias totais, contar unidade uma vez no escopo; não média simples. Aulas opcionais não entram no denominador. Sem obrigatórias conhecidas = não aplicável; estrutura ausente/denominador desconhecido = não disponível (pode informar quantidade de conclusões registradas); zero somente quando denominador conhecido positivo e numerador zero. Desempenho = 100 * corretas / tentativas válidas confirmadas no escopo declarado, inclui todas resoluções, não média simples nem última tentativa apenas. Escopos específicos por snapshot, atividade ou sessão; dashboard global inicial usa tentativas de conteúdos ativos, inclusive versões distintas se ativas, sem confundir resoluções. Histórico de removidos preservado; total XP deriva de todos os eventos preservados, não apenas ativos. Dashboard usa biblioteca, progresso, posição, sessões, tentativas, estados de cartões e eventos XP; não certifica domínio.
+
+Backup inclui referências, progresso, posições, sessões (inclusive rascunhos e controles de dica aplicáveis) e tentativas; exclui cache, estado temporário da interface e indicadores derivados. Verificar relações internas, lista de questões, tipos, revisão e coerência de resultado. Ausência de origem não invalida histórico internamente válido nem permite certificar autenticidade do gabarito remoto.
+
+### Invariantes adicionais
+
+| ID | Invariante |
+|---|---|
+| INV024 | Acesso à aula concluída não desfaz conclusão |
+| INV025 | Conclusão exige ação explícita e aula válida |
+| INV026 | Posição pertence ao curso/snapshot |
+| INV027 | Uma sessão em andamento por atividade/snapshot |
+| INV028 | Sequência de questões fixa na sessão |
+| INV029 | Rascunhos não integram desempenho |
+| INV030 | Questão confirmada não modificável |
+| INV031 | Confirmação e remoção do rascunho atômicas |
+| INV032 | Tentativa usa gabarito da revisão estudada |
+| INV033 | Abandono preserva tentativas confirmadas |
+| INV034 | Sessão concluída tem todas as questões confirmadas |
+| INV035 | Agregações respeitam denominadores reais |
+| INV036 | Denominador desconhecido não produz percentual fictício |
+| INV037 | Operação desatualizada não sobrescreve estado confirmado |
+
+### Cenários planejados
+
+| ID | Cenário/resultado esperado |
+|---|---|
+| TDM035 | Importar 100 aulas — sem registros vazios |
+| TDM036 | Primeiro acesso — progresso e posição |
+| TDM037 | Revisitar concluída — manter conclusão |
+| TDM038 | Concluir sem exercícios — permitir |
+| TDM039 | Navegar fora de ordem — permitir |
+| TDM040 | Reabrir — recuperar posição |
+| TDM041 | Interromper questionário — preservar sessão |
+| TDM042 | Abrir atividade com sessão — oferecer retomada |
+| TDM043 | Selecionar sem confirmar — preservar rascunho |
+| TDM044 | Alterar antes de confirmar — permitir |
+| TDM045 | Alterar resposta confirmada — rejeitar |
+| TDM046 | Confirmar com dica — sem penalização |
+| TDM047 | Abandonar parcial — preservar tentativas |
+| TDM048 | Finalizar incompleto — impedir |
+| TDM049 | Repetir atividade — nova sessão |
+| TDM050 | Agregar módulos desiguais — proporção real |
+| TDM051 | Sem aulas obrigatórias — não aplicável |
+| TDM052 | Sem tentativas — não disponível |
+| TDM053 | Estrutura indisponível — sem denominador fictício |
+| TDM054 | Novo gabarito em outro snapshot — preservar histórico |
+| TDM055 | Duas abas confirmam — uma tentativa |
+| TDM056 | Remover e readicionar durante operação — rejeitar obsoleta |
+| TDM057 | Falha na confirmação — não declarar sucesso |
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DDM099 | Atributos de LessonProgress |
+| DDM100 | Ausência de registro para aula não iniciada |
+| DDM101 | Conclusão explícita independente de exercícios |
+| DDM102 | Sem reversão individual da conclusão inicialmente |
+| DDM103 | Atributos de StudyPosition |
+| DDM104 | Atualizar posição após abertura válida |
+| DDM105 | Progresso inicial e posição atômicos quando aplicável |
+| DDM106 | Separar última posição de próxima recomendação |
+| DDM107 | Atributos de QuizSession |
+| DDM108 | Fixar referências e sequência de questões |
+| DDM109 | Estados in-progress, completed e abandoned |
+| DDM110 | Uma sessão em andamento por atividade/snapshot |
+| DDM111 | Rascunhos dentro da sessão |
+| DDM112 | Excluir rascunhos após confirmação ou abandono |
+| DDM113 | Atributos de QuestionAttempt |
+| DDM114 | Respostas com tipos discriminados |
+| DDM115 | Preservar gabarito e resultado original |
+| DDM116 | Sem cópia integral de questões por tentativa |
+| DDM117 | Registrar consulta de dica sem penalização |
+| DDM118 | Confirmação e atualização de sessão atômicas |
+| DDM119 | Navegação e consulta de questões confirmadas |
+| DDM120 | Todas as respostas confirmadas para finalização normal |
+| DDM121 | Preservar tentativas de sessões abandonadas |
+| DDM122 | Resultados derivados das tentativas |
+| DDM123 | Progresso agregado por unidades obrigatórias |
+| DDM124 | Distinguir zero, não aplicável e não disponível |
+| DDM125 | Desempenho por todas as tentativas válidas do escopo |
+| DDM126 | Indicadores específicos por snapshot |
+| DDM127 | Conteúdos ativos no desempenho global inicial |
+| DDM128 | Dashboard derivado dos registros canônicos |
+| DDM129 | Verificar versões da sessão e inclusão em concorrência |
+| DDM130 | Sessões, rascunhos e tentativas no backup |
+| DDM131 | Sem agregações persistidas sem necessidade demonstrada |
+
+Rastreabilidade: RF019–031, RF048–052, RF059, RF064–070; RN010–023, RN032–035; UC005–007, UC010–012; DUC004–005; ADR-0014, ADR-0019, ADR-0023–0025; MVP05–06, MVP09–12. Nenhuma implementação ou teste realizado.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -390,8 +514,8 @@ Rastreabilidade: RF005–015, RF065–070, RF075; RN001–009, RN039–046; RNF0
 | M0.8.1 Modelo conceitual | Aprovado; DDM001–DDM027 |
 | M0.8.2 Identidades, chaves e relacionamentos | Aprovado; DDM028–DDM062 |
 | M0.8.3 Biblioteca e cache | Aprovado; DDM063–DDM098 |
-| M0.8.4 Progresso, sessões e tentativas | Próximo |
-| M0.8.5 Flashcards, FSRS e revisões | Pendente |
+| M0.8.4 Progresso, sessões e tentativas | Aprovado; DDM099–DDM131 |
+| M0.8.5 Flashcards, FSRS e revisões | Próximo |
 | M0.8.6 Gamificação e XP | Pendente |
 | M0.8.7 Modelo físico IndexedDB/Dexie | Pendente |
 | M0.8.8 Backups, migrações e consistência | Pendente |
@@ -404,3 +528,4 @@ Rastreabilidade: RF005–015, RF065–070, RF075; RN001–009, RN039–046; RNF0
 | 0.1.0 | 06/12/2026 | Modelo conceitual aprovado (DDM001–DDM027); início do RA-DOC-008. |
 | 0.2.0 | 06/12/2026 | Identidades, chaves e relacionamentos aprovados (DDM028–DDM062); 12 invariantes e 17 cenários planejados. |
 | 0.3.0 | 06/12/2026 | Biblioteca e cache aprovados (DDM063–DDM098); 23 invariantes e 34 cenários planejados. |
+| 0.4.0 | 06/12/2026 | Progresso, sessões e tentativas aprovados (DDM099–DDM131); 37 invariantes e 57 cenários planejados. |

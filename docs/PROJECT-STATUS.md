@@ -25,11 +25,12 @@ Atualização: 06/12/2026
 - M0.7.5: Markdown, imagens, links e recursos aprovados integralmente em 06/12/2026 (DES072–DES109); YouTube inicial no MVP; Drive e OneDrive exploratórios, adoção condicionada. ADR-0041 aceito. RA-DOC-003–006 v1.1.0 aprovados nesta revisão.
 - M0.7.6: JSON Schemas, validação e compatibilidade aprovados em 06/12/2026 (DES110–DES135).
 - M0.7.7: Catálogo, autoria, licenciamento e consolidação aprovados em 06/12/2026 (DES136–DES160); 160 DES aceitas.
-- M0.8: Modelagem de Dados (RA-DOC-008 v0.3.0) em elaboração.
+- M0.8: Modelagem de Dados (RA-DOC-008 v0.4.0) em elaboração.
 - M0.8.1: Modelo conceitual aprovado em 06/12/2026 (DDM001–DDM027).
 - M0.8.2: Identidades, chaves e relacionamentos aprovados em 06/12/2026 (DDM028–DDM062).
 - M0.8.3: Biblioteca e cache aprovados em 06/12/2026 (DDM063–DDM098).
-- M0.8.4: Progresso, sessões e tentativas — próxima etapa.
+- M0.8.4: Progresso, sessões e tentativas aprovados em 06/12/2026 (DDM099–DDM131).
+- M0.8.5: Flashcards, FSRS e revisões — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -87,6 +88,8 @@ Atualização: 06/12/2026
 
 - Biblioteca e cache: referências duráveis, remoção lógica e suspensão sem alterar agendamento, staging limitado, importação transacional, catálogo 24 h, cache-first, versionamento de validação, teto experimental 200 MiB e limiar de quota 80%, descarte por contexto/LRU, sem descarte individual, continuidade parcial sem rede e backup sem cache. DDM063–DDM098 aceitas; 23 invariantes e 34 cenários planejados.
 
+- Aprendizagem: progresso esparso por aula e posição por curso/snapshot, conclusão explícita sem reversão individual, sessão única em andamento por atividade/snapshot, lista fixada e rascunhos, confirmação atômica, gabarito histórico e dica sem penalização, abandono preserva tentativas, agregações derivadas, desempenho global de ativos e controle concorrente por geração/versões. DDM099–DDM131 aceitas; 37 invariantes e 57 cenários planejados.
+
 ## Decisões ainda a detalhar
 
 - Aplicação formal das licenças aprovadas (MIT e CC BY 4.0 por escopo), verificação de direitos de terceiros, permissões e criação futura dos repositórios planejados no ADR-0004.
@@ -102,7 +105,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os sete documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007 v1.0.0) e os ADRs pertinentes. Leia também RA-DOC-008 v0.3.0. Retome M0.8.4 — Progresso, sessões e tentativas; depois FSRS/revisões, XP, modelo físico IndexedDB/Dexie, backup/migrações/consistência e consolidação/dicionário. Preserve as decisões da RACS. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-008, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
+Leia os sete documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007 v1.0.0) e os ADRs pertinentes. Leia também RA-DOC-008 v0.4.0. Retome M0.8.5 — Flashcards, FSRS e revisões; depois XP, modelo físico IndexedDB/Dexie, backup/migrações/consistência e consolidação/dicionário. Preserve as decisões da RACS. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-008, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
 
 ## Estado do GitHub
 
