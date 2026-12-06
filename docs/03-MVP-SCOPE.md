@@ -5,12 +5,12 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-004 |
-| Versão | 1.0.0 |
-| Data | 05/12/2026 |
-| Status | Aprovado em 05/12/2026 |
+| Versão | 1.1.0 |
+| Data | 06/12/2026 |
+| Status | Revisão aprovada em 06/12/2026 |
 | Fase | M0.4 — Definição do Escopo do MVP |
 | Arquivo | docs/03-MVP-SCOPE.md |
-| Referências | RA-DOC-001, RA-DOC-002 e RA-DOC-003 — v1.0.0 |
+| Referências | RA-DOC-001/002 v1.0.0; RA-DOC-003 v1.1.0 |
 
 ## 2. Objetivo
 
@@ -112,7 +112,7 @@ Requisitos: RF008–RF013, RF015.
 - Tratamento de erros;
 - Reutilização básica de conteúdos armazenados.
 
-A primeira especificação deverá suportar textos, imagens, links, exemplos de código, questões e flashcards.
+A primeira especificação deverá suportar textos, imagens, links, exemplos de código, questões, flashcards e videoaulas externas incorporadas. Mudança aprovada em 06/12/2026: YouTube é o único provedor inicial obrigatório; Google Drive e OneDrive ficam condicionados à PoC e posterior aprovação. Sem hospedagem própria, autoplay, download/cache de vídeo, autenticação obrigatória ou rastreamento de tempo. Player controlado após ação explícita, link alternativo, isolamento e fallback; conclusão de aula continua explícita. Permitir aula apenas com vídeos válidos. Referências: RF013/CA007 revisados, ADR-0041, DES096–DES109.
 
 Não será permitida a execução arbitrária de JavaScript proveniente dos conteúdos.
 
@@ -482,7 +482,7 @@ O esforço será dimensionado após a arquitetura e a decomposição das entrega
 | AMVP013 | Eventos duplicados não geram recompensas duplicadas. |
 | AMVP014 | Um backup válido permite restaurar os dados em outro perfil de navegador. |
 | AMVP015 | Backups inválidos não alteram os dados existentes. |
-| AMVP016 | Conteúdos externos não conseguem executar scripts arbitrários na aplicação. |
+| AMVP016 | Conteúdos externos não conseguem executar scripts arbitrários na aplicação; player YouTube controlado por provedor autorizado e ação explícita não permite frames arbitrários, nem envia dados de aprendizagem. |
 | AMVP017 | Os fluxos essenciais são utilizáveis em dispositivos móveis e computadores. |
 | AMVP018 | A especificação e as instruções de criação de conteúdos estão documentadas. |
 | AMVP019 | Os fluxos críticos possuem testes automatizados executados com sucesso. |
@@ -601,8 +601,8 @@ O MVP somente poderá ser considerado concluído quando:
 |---|---|
 | Responsável | Idealizador do RepoAcademy |
 | Status | Aprovado integralmente |
-| Versão aprovada | 1.0.0 |
-| Data da aprovação | 05/12/2026 |
+| Versão aprovada | 1.1.0 |
+| Data da aprovação | 06/12/2026 |
 
 ### Registro das dez decisões aprovadas
 
@@ -625,3 +625,4 @@ A aprovação preserva as condições de validação, os refinamentos e as decis
 |---|---|---|
 | 0.1.0 | 05/12/2026 | Elaboração da proposta inicial do escopo do MVP. |
 | 1.0.0 | 05/12/2026 | Aprovação integral pelo idealizador, registro das dez decisões e atualização do controle documental. |
+| 1.1.0 | 06/12/2026 | Mudança de escopo aprovada: vídeo incorporado YouTube em MVP04, com restrições e critérios RF013/CA007/AMVP016; contagem de RF e entregas preservada. |

@@ -5,9 +5,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-003 |
-| Versão | 1.0.0 |
-| Data | 05/12/2026 |
-| Status | Aprovado em 05/12/2026 |
+| Versão | 1.1.0 |
+| Data | 06/12/2026 |
+| Status | Revisão aprovada em 06/12/2026 |
 | Fase | M0.3 — Engenharia de Requisitos |
 | Arquivo | docs/02-PRODUCT-REQUIREMENTS.md |
 | Referência | RA-DOC-001 v1.0.0 |
@@ -107,7 +107,7 @@ Uma eventual exclusão de requisito necessário a um critério de sucesso aprova
 | RF010 | Verificar a compatibilidade da versão da especificação. | M |
 | RF011 | Identificar e comunicar erros de carregamento, validação e incompatibilidade. | M |
 | RF012 | Carregar e interpretar cursos, módulos, aulas, atividades e flashcards. | M |
-| RF013 | Apresentar materiais teóricos, textos, imagens, links e exemplos de código nos formatos autorizados. | M |
+| RF013 | Apresentar materiais teóricos, textos, imagens, links, exemplos de código e videoaulas externas incorporadas nos formatos e provedores autorizados. | M |
 | RF014 | Identificar e disponibilizar atualizações de conteúdos educacionais. | S |
 | RF015 | Reutilizar conteúdos previamente armazenados quando possível, reduzindo requisições externas. | S |
 
@@ -434,7 +434,7 @@ Os critérios abaixo representam cenários de aceitação de alto nível. Os cas
 | CA004 | RF009–RF011 | Um manifesto inválido é rejeitado com indicação do problema. |
 | CA005 | RF010 | Um schema não suportado gera uma mensagem de incompatibilidade. |
 | CA006 | RF006, RF007 | Um conteúdo pode ser adicionado e removido da biblioteca, mantendo seu histórico. |
-| CA007 | RF013 | Uma aula com texto, imagem e exemplo de código é apresentada corretamente. |
+| CA007 | RF013 | Uma aula com texto, imagem e exemplo de código é apresentada corretamente; uma videoaula YouTube autorizada pode ser reproduzida na aplicação após ação explícita, com alternativa de abertura externa e tratamento de indisponibilidade, sem alterar progresso automaticamente. |
 | CA008 | RF014 | Uma atualização compatível é identificada e o histórico associado aos IDs preservados continua disponível. |
 | CA009 | RF016–RF018 | O estudante visualiza uma trilha e navega por suas unidades. |
 | CA010 | RF019, RF048–RF050 | Ao concluir uma aula, o progresso correspondente é atualizado sem duplicação. |
@@ -570,8 +570,8 @@ Mudanças relevantes deverão seguir o processo de controle de alterações esta
 |---|---|
 | Responsável pela aprovação | Idealizador do RepoAcademy |
 | Status | Aprovado |
-| Versão aprovada | 1.0.0 |
-| Data da aprovação | 05/12/2026 |
+| Versão aprovada | 1.1.0 |
+| Data da aprovação | 06/12/2026 |
 
 ## 16. Histórico de revisões
 
@@ -579,3 +579,4 @@ Mudanças relevantes deverão seguir o processo de controle de alterações esta
 |---|---|---|
 | 0.1.0 | 05/12/2026 | Elaboração da proposta inicial de requisitos funcionais, não funcionais, regras de negócio e critérios de aceitação. |
 | 1.0.0 | 05/12/2026 | Aprovação pelo idealizador e atualização do controle documental. |
+| 1.1.0 | 06/12/2026 | Refinamento aprovado de RF013 e CA007: videoaulas externas com YouTube inicial; demais provedores em avaliação. Mantidos IDs, prioridades e demais requisitos. |

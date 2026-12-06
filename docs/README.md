@@ -4,11 +4,11 @@
 |---|---|---|---|
 | RA-DOC-001 | Termo de Abertura | [00-PROJECT-CHARTER.md](00-PROJECT-CHARTER.md) | Aprovado 1.0.0 |
 | RA-DOC-002 | Visão do Produto | [01-PRODUCT-VISION.md](01-PRODUCT-VISION.md) | Aprovado 1.0.0 |
-| RA-DOC-003 | Engenharia de Requisitos | [02-PRODUCT-REQUIREMENTS.md](02-PRODUCT-REQUIREMENTS.md) | Aprovado 1.0.0 |
-| RA-DOC-004 | Escopo do MVP | [03-MVP-SCOPE.md](03-MVP-SCOPE.md) | Aprovado 1.0.0 |
-| RA-DOC-005 | Casos de Uso | [04-USE-CASES.md](04-USE-CASES.md) | Aprovado 1.0.0 |
-| RA-DOC-006 | Arquitetura de Software | [05-SOFTWARE-ARCHITECTURE.md](05-SOFTWARE-ARCHITECTURE.md) | Aprovado 1.0.0 |
-| RA-DOC-007 | Especificação de Conteúdos | [06-CONTENT-SPECIFICATION.md](06-CONTENT-SPECIFICATION.md) | Em elaboração 0.5.0; M0.7.5 com ressalva sobre vídeos |
+| RA-DOC-003 | Engenharia de Requisitos | [02-PRODUCT-REQUIREMENTS.md](02-PRODUCT-REQUIREMENTS.md) | Aprovado 1.1.0 |
+| RA-DOC-004 | Escopo do MVP | [03-MVP-SCOPE.md](03-MVP-SCOPE.md) | Aprovado 1.1.0 |
+| RA-DOC-005 | Casos de Uso | [04-USE-CASES.md](04-USE-CASES.md) | Aprovado 1.1.0 |
+| RA-DOC-006 | Arquitetura de Software | [05-SOFTWARE-ARCHITECTURE.md](05-SOFTWARE-ARCHITECTURE.md) | Aprovado 1.1.0 |
+| RA-DOC-007 | Especificação de Conteúdos | [06-CONTENT-SPECIFICATION.md](06-CONTENT-SPECIFICATION.md) | Em elaboração 0.6.0; M0.7.1–M0.7.5 aprovados |
 | RA-DOC-008 | Modelagem de Dados | 07-DATA-MODEL.md | Pendente |
 | RA-DOC-009 | Design UI/UX | 08-UI-UX-DESIGN.md | Pendente |
 | RA-DOC-010 | Estratégia de Testes | 09-TEST-STRATEGY.md | Pendente |

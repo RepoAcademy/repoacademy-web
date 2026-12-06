@@ -5,12 +5,12 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-005 |
-| Versão | 1.0.0 |
-| Data | 05/12/2026 |
-| Status | Aprovado em 05/12/2026 |
+| Versão | 1.1.0 |
+| Data | 06/12/2026 |
+| Status | Revisão aprovada em 06/12/2026 |
 | Fase | M0.5 — Casos de Uso |
 | Arquivo | docs/04-USE-CASES.md |
-| Referências | RA-DOC-001 a RA-DOC-004, v1.0.0 |
+| Referências | RA-DOC-001/002 v1.0.0; RA-DOC-003/004 v1.1.0 |
 
 ## 2. Objetivo
 
@@ -261,10 +261,11 @@ Em qualquer exceção, o sistema deverá preservar o estado anteriormente válid
 - FA01 — Retomada: abrir a última posição registrada.
 - FA02 — Aula fora da sequência recomendada: permitir o acesso.
 - FA03 — Aula anteriormente concluída: permitir nova consulta.
+- FA04 — Videoaula YouTube: apresentar metadados e aviso; carregar player autorizado somente por ação explícita, oferecer link externo seguro; reprodução não conclui aula nem gera XP.
 
 **Exceções:**
 
-- EX01 — Material indisponível: informar a falha e permitir nova tentativa.
+- EX01 — Material indisponível: informar a falha e permitir nova tentativa; para vídeo, oferecer link original e preservar os demais recursos.
 - EX02 — Recurso não autorizado: impedir sua execução ou utilização insegura.
 - EX03 — Falha de persistência: informar que a posição atual não foi salva.
 
@@ -895,7 +896,7 @@ Os casos de uso não determinam tecnologias auxiliares, componentes, APIs intern
 |---|---|
 | Responsável | Idealizador do RepoAcademy |
 | Status | Aprovado integralmente, incluindo DUC001–DUC008 |
-| Versão aprovada | 1.0.0 |
+| Versão aprovada | 1.1.0 |
 | Data | 05/12/2026 |
 
 ## 17. Histórico de revisões
@@ -904,3 +905,4 @@ Os casos de uso não determinam tecnologias auxiliares, componentes, APIs intern
 |---|---|---|
 | 0.1.0 | 05/12/2026 | Elaboração dos 18 casos de uso, condições transversais, cenários integrados e rastreabilidade do MVP. |
 | 1.0.0 | 05/12/2026 | Aprovação integral pelo idealizador, registro dos oito refinamentos e correção documental dos diagramas de atores e limites do sistema. |
+| 1.1.0 | 06/12/2026 | Refinamento de UC005 para videoaulas YouTube; UC003 valida referência declarativa sem conexão automática ao provedor, conforme ADR-0041. Mantidos 18 UC. |

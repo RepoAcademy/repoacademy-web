@@ -3,10 +3,10 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-007 |
-| Versão documental | 0.5.0 |
+| Versão documental | 0.6.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.7.1–M0.7.4 aprovados; M0.7.5 com ressalva sobre vídeos |
-| Referências | RA-DOC-001–006 v1.0.0; ADR-0004–0011, ADR-0023–0025, ADR-0029–0030, ADR-0034–0036 |
+| Estado | Em elaboração; M0.7.1–M0.7.5 aprovados |
+| Referências | RA-DOC-001/002 v1.0.0; RA-DOC-003–006 v1.1.0; ADR-0004–0011, ADR-0023–0025, ADR-0029–0030, ADR-0034–0036, ADR-0041 |
 
 ## 1. Objetivo
 
@@ -543,7 +543,7 @@ Obter e validar todo Markdown teórico declarado, JSON estrutural/educacional e 
 | DES089 | Links externos HTTPS válidos |
 | DES090 | Sem acesso automático a destinos externos arbitrários |
 | DES091 | Proteções de navegação externa |
-| DES092 | Parcial: PDFs e áudios por links externos; links de vídeo como alternativa, não como única modalidade. Incorporação de vídeo solicitada pelo idealizador, proposta de mudança pendente. |
+| DES092 | Refinada e aprovada: PDFs e áudios por links externos; vídeo YouTube incorporado com link alternativo, conforme DES096–DES109. |
 | DES093 | Diretrizes de acessibilidade de autoria |
 | DES094 | Obter e validar Markdown na importação |
 | DES095 | Carregamento seletivo de imagens sem comprometer validade |
@@ -554,6 +554,66 @@ O idealizador solicitou reprodução incorporada de vídeos referenciados, sem h
 
 Rastreabilidade: RF013, RN001, RN009, RNF006, RNF022–RNF027, RNF030; MVP04, UC003, UC005; ADR-0010–0011, ADR-0030, ADR-0034–0036; DP011.
 
+## 2.11. Complemento M0.7.5 — Vídeos externos (aprovado em 06/12/2026)
+
+A solicitação registrada na seção 2.10 foi aprovada pelo idealizador com YouTube como provedor inicial do MVP. A ressalva DES092 está resolvida; esta seção prevalece sobre as formulações anteriores de pendência e sobre a enumeração anterior dos recursos de aula. RA-DOC-003–006 v1.1.0 e ADR-0041 formalizam a mudança.
+
+### Contrato VideoResource
+
+Campo opcional videos (array VideoResource) em Lesson; IDs únicos na aula, ordem do array. Quando declarado, contém ao menos um vídeo. Ao menos um recurso educacional válido dentre content, activities, flashcards e videos. O único provider reconhecido no MVP é youtube; google-drive e onedrive são candidatos a extensões posteriores, não valores válidos iniciais. A gramática final de URL e limites por aula serão definidos em M0.7.6.
+
+| Campo | Tipo | Presença |
+|---|---|---|
+| id | Identifier | Obrigatório |
+| title | String | Obrigatório |
+| provider | Enum (youtube inicialmente) | Obrigatório |
+| url | URL HTTPS autorizada | Obrigatório |
+| description | String | Opcional |
+| durationSeconds | Inteiro positivo | Opcional, informativo |
+| startSeconds | Inteiro não negativo | Opcional, se suportado |
+| transcript | ResourcePath Markdown | Opcional |
+
+Exemplo ilustrativo (ID real deve existir e permitir incorporação):
+
+```json
+{
+  "id": "tcp-introduction",
+  "revision": 1,
+  "title": "Introdução ao TCP",
+  "required": true,
+  "videos": [
+    {
+      "id": "tcp-video",
+      "title": "Videoaula sobre TCP",
+      "provider": "youtube",
+      "url": "https://www.youtube.com/watch?v=VIDEO_ID",
+      "transcript": "lessons/tcp/transcript.md"
+    }
+  ]
+}
+```
+
+Transcrição declarada é recurso local, validado na importação. Aulas só com vídeo são permitidas, com recomendação de material acessível complementar. Validar estrutura, provedor, URL e referências locais antes da importação; não acessar provedor automaticamente. Validade da referência não prova disponibilidade/reprodução remota. Curadoria e PoC verificam vídeos autorizados; falhas posteriores são tratadas no player. SHA fixa referência, não mídia. Aplicação não armazena vídeo, não mede tempo assistido nem conclui aula por reprodução. Player oficial construído pelo adaptador após ação explícita, aviso de privacidade, link alternativo sempre visível, sem autoplay nem credenciais. Não aceitar iframe ou HTML arbitrário. Limitar CSP e política de referrer segundo ADR-0041; demais provedores não habilitados. Legendas, tela cheia e velocidade conforme suporte; título acessível e transcrição recomendada.
+
+| ID | Decisão aprovada |
+|---|---|
+| DES096 | Videoaulas externas incorporadas |
+| DES097 | Campo videos na aula |
+| DES098 | Múltiplos vídeos por aula |
+| DES099 | Aulas exclusivamente compostas por vídeos válidos |
+| DES100 | Adaptador por provedor, somente YouTube inicialmente |
+| DES101 | YouTube no MVP; Drive e OneDrive experimentais, adoção posterior condicionada |
+| DES102 | Transcrição Markdown opcional |
+| DES103 | Player após ação explícita |
+| DES104 | Sem hospedagem ou cache de arquivo de vídeo |
+| DES105 | Link externo como alternativa |
+| DES106 | Conclusão independente da reprodução |
+| DES107 | Revisar CSP e segurança conforme ADR-0041 |
+| DES108 | Dados de aprendizagem independentes do provedor |
+| DES109 | Experimentos de vídeo na PoC |
+
+POC-VID01/02 YouTube público/não listado; 03 Drive; 04 OneDrive pessoal; 05 OneDrive institucional; 06 mobile; 07 privado/indisponível; 08 CSP e isolamento; 09 ausência de conexão prévia; 10 ausência de login obrigatório. 03–05 são exploratórios, sem compromisso de adoção no MVP. Rastreabilidade: RF013, CA007, MVP04, UC003/005, AMVP016, ADR-0041. Nenhum teste realizado.
+
 ## 3. Blocos restantes
 
 | Bloco | Estado |
@@ -562,8 +622,8 @@ Rastreabilidade: RF013, RN001, RN009, RNF006, RNF022–RNF027, RNF030; MVP04, UC
 | M0.7.2 Manifestos, identidades e versionamento | Aprovado; DES015–DES033 |
 | M0.7.3 Contratos de cursos, módulos, aulas e trilhas | Aprovado; DES034–DES052 |
 | M0.7.4 Questões, atividades e flashcards | Aprovado; DES053–DES071 |
-| M0.7.5 Markdown, imagens, links e recursos | Aprovação com ressalva; DES092 parcial, incorporação de vídeo em análise |
-| M0.7.6 JSON Schemas, validação e compatibilidade | Pendente |
+| M0.7.5 Markdown, imagens, links e recursos | Aprovado; DES072–DES109, YouTube inicial |
+| M0.7.6 JSON Schemas, validação e compatibilidade | Próximo |
 | M0.7.7 Catálogo oficial, modelo de autoria e consolidação | Pendente |
 
 Campos e tipos do manifesto, escopos de identidade e regras de versionamento aprovados; contratos de trilhas, cursos, módulos e aulas também aprovados; contratos de atividades, questões e cartões também aprovados; restrições internas, chaves físicas, gramática de caminhos, compatibilidade operacional, licença, limites e validação ainda requerem detalhamento. Nenhum teste de viabilidade executado.
@@ -577,3 +637,4 @@ Campos e tipos do manifesto, escopos de identidade e regras de versionamento apr
 | 0.3.0 | 06/12/2026 | Contratos educacionais aprovados (DES034–DES052); corrigida duplicação editorial que interrompia a expressão regular dos IDs, sem alteração da regra. |
 | 0.4.0 | 06/12/2026 | Questões, atividades e flashcards aprovados (DES053–DES071); avanço para Markdown e recursos. |
 | 0.5.0 | 06/12/2026 | Markdown e recursos aprovados com ressalva (DES072–DES095, DES092 parcial); registrada solicitação de reprodução incorporada de vídeos externos. |
+| 0.6.0 | 06/12/2026 | Ressalva resolvida: YouTube no MVP, DES096–DES109 aprovadas; ADR-0041 e documentos correlatos revisados. |

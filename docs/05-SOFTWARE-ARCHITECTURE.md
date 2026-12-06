@@ -3,10 +3,10 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-006 |
-| Versão | 1.0.0 |
+| Versão | 1.1.0 |
 | Data | 06/12/2026 |
 | Estado | Aprovado integralmente pelo idealizador em 06/12/2026 |
-| Referências | RA-DOC-001 a RA-DOC-005, v1.0.0 |
+| Referências | RA-DOC-001/002 v1.0.0; RA-DOC-003–005 v1.1.0 |
 
 ## 1. Objetivo e restrições
 
@@ -423,6 +423,10 @@ Relacionar estes grupos aos POC-CE01–10, TAL001–14 e futuros testes, sem ass
 
 DP001 resolvida no MVP; DP005, DP007, DP008 (MVP), DP010 definidas arquiteturalmente; DP016 definida no MVP e ADR-0023. DP002–004, DP006, DP009 e DP011 possuem direcionamento aprovado, mas detalhamento pendente de especificação, modelagem e segurança; DP012 governança; DP013 estratégia de testes; DP014–015 adiadas conforme escopo. Versões exatas de dependências, parâmetros operacionais, identidade, limites, domínio e evidências continuam pendentes.
 
+## 3.10. Revisão arquitetural aprovada — vídeos externos
+
+[ADR-0041](adr/ADR-0041-external-video-playback.md) introduz exceção estrita ao bloqueio geral de frames (ADR-0011, ADR-0034, ADR-0035). Aprovada em 06/12/2026 para MVP04/RF013: apenas YouTube inicialmente, Google Drive/OneDrive exploratórios e condicionados a aprovação posterior. Sem backend, autenticação própria ou dependências obrigatórias adicionais. Content Engine valida referência declarativa; apresentação usa adaptador YouTube e player controlado por ação explícita; não executar HTML do autor. CSP frame-src restrito e referrer específico a validar; demais controles preservados. Link externo de fallback sempre disponível. Dados individuais não são transmitidos ao provedor; vídeo não integra cache/backup. O provedor pode receber dados técnicos e de reprodução. SHA fixa referência e não bytes externos. HVA10/POC-VID01–10: validar reprodução, falhas, privacidade, acessibilidade e CSP; experimentos Drive/OneDrive não obrigatórios para MVP. Nenhuma implantação ou teste realizado.
+
 ## 4. Estado dos blocos
 
 | Bloco | Estado |
@@ -449,3 +453,4 @@ O contrato definitivo dos manifestos, refinamentos de distribuição, cache e se
 | 0.6.0 | 06/12/2026 | Stack tecnológica aprovada (ADR-0026–0033); avanço para segurança, qualidade e infraestrutura. |
 | 0.7.0 | 06/12/2026 | Segurança, qualidade e infraestrutura aprovadas (ADR-0034–0040); proposta de consolidação, vistas, fluxos, rastreabilidade e hipóteses. |
 | 1.0.0 | 06/12/2026 | Aprovação integral da arquitetura pelo idealizador, preservando os 40 ADRs, as hipóteses técnicas e pendências. Avanço para RA-DOC-007. |
+| 1.1.0 | 06/12/2026 | ADR-0041 aprovado: incorporação controlada de YouTube no MVP, refinando ADR-0011/0034/0035; demais provedores condicionados à PoC. |

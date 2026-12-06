@@ -44,5 +44,6 @@ Decisões aceitas são vinculantes para o escopo correspondente; propostas ainda
 | ADR-0038 | [Segurança da cadeia de dependências, repositórios e CI](ADR-0038-supply-chain-security.md) | Aceito | 06/12/2026 |
 | ADR-0039 | [Infraestrutura, ambientes e publicação](ADR-0039-deployment-environments.md) | Aceito | 06/12/2026 |
 | ADR-0040 | [Quality Gates e validação arquitetural](ADR-0040-quality-gates.md) | Aceito | 06/12/2026 |
+| ADR-0041 | [Reprodução controlada de conteúdos audiovisuais externos](ADR-0041-external-video-playback.md) | Aceito | 06/12/2026 |
 
 Documento de consolidação: [RA-DOC-006](../05-SOFTWARE-ARCHITECTURE.md).

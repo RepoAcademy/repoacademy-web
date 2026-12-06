@@ -35,4 +35,6 @@
 
 - Markdown, imagens, links e recursos (M0.7.5) aprovados com ressalva em 06/12/2026: DES072–DES095 (DES092 parcial), RA-DOC-007 v0.5.0. Registrada solicitação de reprodução incorporada de vídeos externos; proposta técnica pendente, sem implementação ou alteração dos ADRs aprovados.
 
+- Vídeo externo aprovado para o MVP em 06/12/2026: YouTube inicial, Drive/OneDrive exploratórios. ADR-0041, RA-DOC-003–006 v1.1.0 e RA-DOC-007 v0.6.0 (DES096–DES109) registrados; ressalva DES092 resolvida. Próxima etapa: schemas e validação. Nenhuma implementação ou teste.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
