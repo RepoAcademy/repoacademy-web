@@ -17,7 +17,9 @@ Atualização: 06/12/2026
 - M0.6.5: Stack tecnológica aprovada em 06/12/2026 (ADR-0026–ADR-0033; DST001–DST017).
 - M0.6.6: Segurança, qualidade e infraestrutura aprovadas em 06/12/2026 (ADR-0034–ADR-0040; DSQ001–DSQ020).
 - M0.6.7: Consolidação aprovada em 06/12/2026; 40 ADRs aceitos, vistas conceituais C4, 14 entregas MVP e 46 RNF mapeados documentalmente, nove hipóteses de viabilidade pendentes.
-- M0.7: Especificação Pública de Conteúdos (RA-DOC-007) — próxima etapa.
+- M0.7: Especificação Pública de Conteúdos (RA-DOC-007 v0.1.0) em elaboração.
+- M0.7.1: Fundamentos, hierarquia e estrutura aprovados em 06/12/2026 (DES001–DES014).
+- M0.7.2: Manifestos, identidades e versionamento — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -55,6 +57,8 @@ Atualização: 06/12/2026
 
 - Segurança e infraestrutura: defesa em profundidade, imagens autorizadas sem SVG externo, CSP restritiva e cabeçalhos, limites experimentais, minimização de dados sem telemetria, backups não criptografados com aviso, cadeia de dependências e CI seguros, proteção de main, ambientes Vercel e promoção explícita, origem estável, WCAG 2.2 AA como referência e Quality Gates. ADR-0034–0040 aceitos. DP011 parcialmente definido; validação e detalhes pendentes.
 
+- RACS: um ou mais cursos por repositório, trilhas opcionais de cursos locais reutilizáveis, hierarquia curso/módulo/aula, teoria/atividades/flashcards associados às aulas, aulas obrigatórias/opcionais, repoacademy.json na raiz, descoberta declarativa, formatos aprovados e contrato público independente. DES001–DES014 aceitos; contrato definitivo pendente.
+
 ## Decisões ainda a detalhar
 
 - Licença de software e conteúdos; permissões e criação futura dos repositórios planejados no ADR-0004.
@@ -70,7 +74,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os seis documentos aprovados e os ADRs pertinentes. Retome M0.7 — RA-DOC-007 Especificação de Conteúdos: proponha estrutura de repositório, hierarquia, manifesto, identidades e versões; depois contratos de módulos, aulas, questões e flashcards, recursos, schemas, validação, catálogo e modelo de autoria. Distinguir contrato normativo de exemplos e limites experimentais. Submeter à aprovação antes de versionar o documento definitivo. Preserve escopo e restrições; não inicie implementação. Atualize SAD, ADRs, índice e estado após cada aprovação.
+Leia os seis documentos aprovados, RA-DOC-007 v0.1.0 e os ADRs pertinentes. Retome M0.7.2 — Manifestos, identidades e versionamento: proponha campos, tipos, escopos, identidade de origem e educacional, versões e compatibilidade; depois contratos de módulos, aulas, questões e flashcards, recursos, schemas, validação, catálogo e modelo de autoria. Distinguir contrato normativo de exemplos e limites experimentais. Submeter decisões à aprovação, atualizar RA-DOC-007, índice, estado e histórico após cada aprovação. Preserve escopo e restrições; não inicie implementação.
 
 ## Estado do GitHub
 

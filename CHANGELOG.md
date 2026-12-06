@@ -25,4 +25,6 @@
 
 - Arquitetura de Software (RA-DOC-006 v1.0.0) aprovada integralmente em 06/12/2026: 40 ADRs aceitos, vistas e matrizes documentais consolidadas; hipóteses de viabilidade pendentes. Próxima etapa: especificação pública de conteúdos.
 
+- Fundamentos da RACS (M0.7.1) aprovados em 06/12/2026: DES001–DES014 registrados no RA-DOC-007 v0.1.0. Próxima etapa: manifesto, identidade e versionamento. Nenhum schema ou repositório adicional criado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
