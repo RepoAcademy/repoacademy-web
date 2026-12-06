@@ -7,8 +7,9 @@ Atualização: 05/12/2026
 - M0.2: Visão do Produto aprovada pelo idealizador (27/11/2026).
 - M0.3: Engenharia de Requisitos (RA-DOC-003 v1.0.0) aprovada pelo idealizador (05/12/2026).
 - M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026).
-- Progresso documental: 4/14 documentos aprovados.
-- M0.5: Casos de Uso — próxima etapa.
+- M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026).
+- Progresso documental: 5/14 documentos aprovados.
+- M0.6: Arquitetura de Software — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -29,6 +30,8 @@ Atualização: 05/12/2026
 - MVP: 65 RF selecionados, 16 RF adiados, 14 entregas funcionais e 20 critérios de aceitação específicos; 40 RNF obrigatórios e seis objetivos técnicos Should Have. Todos os RF Must Have do SRS foram mantidos.
 - Exercícios com correção após confirmação de cada questão; estatísticas básicas no dashboard; gamificação inicialmente limitada a XP (10 pela primeira conclusão de aula e 5 por revisão programada elegível, sem duplicação; valores sujeitos à validação).
 - Curso de referência: introdução a Redes de Computadores, com conteúdo autoral/licenciado; segundo repositório mínimo para testar independência da aplicação; validação exploratória com três a cinco voluntários.
+- Casos de uso: 18 UC, 10 condições transversais, 12 cenários integrados e oito refinamentos DUC001–DUC008 aprovados; referências aos 65 RF selecionados e aos 20 AMVP verificadas documentalmente.
+- Importação idempotente por identidade e versão; versões distintas não substituem automaticamente conteúdo; remoção preserva histórico e readição compatível; conclusão de aula explícita; tentativas confirmadas sobrevivem à interrupção; primeiro estudo de cartão não recebe automaticamente XP de revisão; oferecer exportação antes de restauração ou exclusão; curadoria externa pelo mantenedor.
 
 ## Decisões ainda a detalhar
 
@@ -36,7 +39,8 @@ Atualização: 05/12/2026
 - Vite, FSRS/ts-fsrs e demais bibliotecas candidatas: justificar na arquitetura/ADRs.
 - Contrato dos conteúdos, IDs estáveis, política de atualização, validação e segurança.
 - Cronograma detalhado, disponibilidade, ambiente de referência para métricas e orçamento validado.
-- Refinamento dos fluxos, critérios de aceitação, política de atualização de conteúdos, elegibilidade de XP e demais decisões técnicas pendentes do SRS; DP001 (seleção do MVP) resolvida pelo RA-DOC-004.
+- DP001 (seleção do MVP) resolvida pelo RA-DOC-004. Correção após confirmação de cada questão aprovada no MVP; detalhes de sessão e persistência no RA-DOC-005 e etapas posteriores.
+- Pendências do RA-DOC-005, seção 15: identidade e versões, atualização, filas para conteúdo removido, ordenação, elegibilidade de XP, retomada de sessões, abrangência e consistência de backups/exclusão, curadoria e licenciamento.
 
 ## Roadmap macro
 
@@ -44,8 +48,8 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os quatro documentos aprovados e produza a proposta RA-DOC-005 — Casos de Uso (`docs/04-USE-CASES.md`). Modele os atores e fluxos do MVP, precondições, fluxos principais e alternativos, exceções, pós-condições e rastreabilidade com RF, RN, CA e AMVP. Não inicie implementação nesta etapa. Atualize o índice e este arquivo após aprovação.
+Leia os cinco documentos aprovados e produza a proposta RA-DOC-006 — Arquitetura de Software (`docs/05-SOFTWARE-ARCHITECTURE.md`). Avalie estilo arquitetural, organização modular, distribuição e validação de conteúdos, renderização segura, persistência, estado, repetição espaçada, testes e integrações futuras. Compare alternativas e trade-offs e proponha ADRs para decisões relevantes. Preserve escopo e restrições; não inicie implementação nesta etapa. Atualize o índice e este arquivo após aprovação.
 
 ## Estado do GitHub
 
-Repositório oficial: https://github.com/RepoAcademy/repoacademy-web (público, branch main). Organização RepoAcademy criada pelo idealizador. TAP e Visão do Produto versionados no commit `62f258cc1456ca505a02e6c51f5527e4df06a2a7`. Estrutura documental inicial registrada neste repositório. SRS v1.0.0 aprovado em 05/12/2026 e incluído no versionamento documental. Escopo do MVP v1.0.0 aprovado em 05/12/2026 e incluído no versionamento documental. Nenhuma implementação ou release do software nesta fase.
+Repositório oficial: https://github.com/RepoAcademy/repoacademy-web (público, branch main). Organização RepoAcademy criada pelo idealizador. TAP e Visão do Produto versionados no commit `62f258cc1456ca505a02e6c51f5527e4df06a2a7`. Estrutura documental inicial registrada neste repositório. SRS v1.0.0 aprovado em 05/12/2026 e incluído no versionamento documental. Escopo do MVP v1.0.0 aprovado em 05/12/2026 e incluído no versionamento documental. Casos de Uso v1.0.0 aprovados em 05/12/2026 e incluídos no versionamento documental. Nenhuma implementação ou release do software nesta fase.

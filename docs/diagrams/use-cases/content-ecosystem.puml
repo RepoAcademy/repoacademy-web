@@ -1,0 +1,27 @@
+@startuml
+left to right direction
+title RepoAcademy — Processos do ecossistema de conteúdos
+actor "AT03 Produtor de conteúdo" as Producer
+actor "AT04 Mantenedor" as Maintainer
+actor "AT05 GitHub" as GitHub
+rectangle "Ecossistema de conteúdos — limite conceitual" {
+  usecase "UC015 Consultar especificação e modelo" as UC015
+  usecase "UC016 Validar repositório" as UC016
+  usecase "UC017 Publicar conteúdo educacional" as UC017
+  usecase "UC018 Realizar curadoria do catálogo" as UC018
+}
+Producer -- UC015
+Producer -- UC016
+Producer -- UC017
+Producer -- UC018 : candidato
+Maintainer -- UC015
+Maintainer -- UC016
+Maintainer -- UC018
+UC016 -- GitHub : origem remota
+UC017 -- GitHub
+UC018 -- GitHub
+note bottom of UC018
+  Curadoria externa à aplicação.
+  Sem acesso privilegiado aos dados do estudante.
+end note
+@enduml
