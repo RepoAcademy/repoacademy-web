@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-006 |
-| Versão | 0.4.0 |
+| Versão | 0.5.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.6.1–M0.6.3 aprovados |
+| Estado | Em elaboração; M0.6.1–M0.6.4 aprovados |
 | Referências | RA-DOC-001 a RA-DOC-005, v1.0.0 |
 
 ## 1. Objetivo e restrições
@@ -177,6 +177,47 @@ flowchart TD
 
 Coleções e contratos de dados apresentados na discussão são conceituais; RA-DOC-008 detalhará chaves, índices, formatos, migrações e limites. DP006 e DP009 definidos em nível arquitetural, não encerrados em detalhe. Validar transações abortadas, idempotência, concorrência, migração, quota e backup em navegadores reais. Nenhum teste executado.
 
+## 3.6. M0.6.4 — Algoritmos e regras de aprendizagem (aprovado)
+
+DAL001–DAL018 aprovadas pelo idealizador em 06/12/2026.
+
+| ADR | Decisão | DAL |
+|---|---|---|
+| [ADR-0020](adr/ADR-0020-spaced-repetition-algorithm.md) | FSRS e ts-fsrs | DAL001–DAL002, DAL004–DAL005 |
+| [ADR-0021](adr/ADR-0021-scheduler-boundary.md) | Contrato, configuração e versionamento do agendador | DAL003, DAL006–DAL007, DAL018 |
+| [ADR-0022](adr/ADR-0022-review-queues.md) | Estados dos cartões e filas de revisão | DAL008–DAL011 |
+| [ADR-0023](adr/ADR-0023-assessment-engine.md) | Correção e histórico de exercícios | DAL012–DAL013 |
+| [ADR-0024](adr/ADR-0024-learning-metrics.md) | Cálculo de progresso e desempenho | DAL014–DAL015 |
+| [ADR-0025](adr/ADR-0025-xp-eligibility.md) | Elegibilidade de XP e eventos de aprendizagem | DAL016–DAL017 |
+
+- FSRS via ts-fsrs, retenção desejada inicial de 90%, parâmetros padrão e sem otimizador individual. Meta estimada, não garantia.
+- Scheduler Port com relógio controlável, versões de biblioteca/modelo/configuração/estado identificadas; avaliações Errei, Difícil, Bom, Fácil.
+- Novos, pendentes (data <= agora) e futuros; sessões separadas, recomendação de revisar primeiro, ordenação por vencimento ou sequência educacional, desempate por ID. Remoção suspende fila sem excluir histórico.
+- Exercícios de resposta única e verdadeiro/falso, correção após confirmação e tentativas preservadas com versão de origem.
+- Progresso = aulas obrigatórias concluídas / aulas obrigatórias do escopo × 100; desempenho = tentativas corretas / válidas × 100. Denominadores vazios: não aplicável ou não disponível, respectivamente.
+- XP: 10 na primeira conclusão; 5 em revisão regular elegível inclusive Errei. Sem XP no primeiro estudo, etapas curtas de aprendizagem/reaprendizagem ou repetição de evento. Transações e unicidade conforme ADR-0014.
+
+### Cenários de teste propostos
+
+| ID | Cenário |
+|---|---|
+| TAL001 | Correção de múltipla escolha |
+| TAL002 | Correção de verdadeiro/falso |
+| TAL003 | Preservação de tentativas |
+| TAL004 | Progresso agregado por unidades |
+| TAL005 | Desempenho sem tentativas |
+| TAL006 | Primeira avaliação de cartão |
+| TAL007 | Quatro classificações |
+| TAL008 | Vencimento no instante exato |
+| TAL009 | Histórico e estado persistidos |
+| TAL010 | Suspensão e recuperação de revisões |
+| TAL011 | XP sem duplicação |
+| TAL012 | Sem XP em reaprendizagem curta |
+| TAL013 | Agendamento com relógio/configuração controlados |
+| TAL014 | Compatibilidade após restauração |
+
+Versão exata do modelo, parâmetros operacionais e formato persistido sujeitos à validação e detalhamento. Nenhum teste ou implementação executado.
+
 ## 4. Blocos restantes
 
 | Bloco | Estado |
@@ -184,12 +225,12 @@ Coleções e contratos de dados apresentados na discussão são conceituais; RA-
 | M0.6.1 Fundamentos | Aprovado; ADR-0001–0004 |
 | M0.6.2 Motor de conteúdos e GitHub | Aprovado; ADR-0005–0011 |
 | M0.6.3 Persistência, consistência e estado | Aprovado; ADR-0012–0019 |
-| M0.6.4 Algoritmos e regras de aprendizagem | Próximo |
-| M0.6.5 Stack tecnológica e bibliotecas | Pendente |
+| M0.6.4 Algoritmos e regras de aprendizagem | Aprovado; ADR-0020–0025 |
+| M0.6.5 Stack tecnológica e bibliotecas | Próximo |
 | M0.6.6 Segurança, qualidade e infraestrutura | Pendente |
 | M0.6.7 Consolidação e ADRs | Pendente |
 
-O contrato definitivo dos manifestos, refinamentos de distribuição, cache e segurança, algoritmo de revisão, persistência e migrações, bibliotecas, licenças e políticas de segurança permanecem pendentes. Não foram realizados testes de viabilidade, implementação ou criação dos demais repositórios.
+O contrato definitivo dos manifestos, refinamentos de distribuição, cache e segurança, versão e configuração operacional do algoritmo de revisão, modelo físico de persistência e migrações, demais bibliotecas, licenças e políticas de segurança permanecem pendentes. Não foram realizados testes de viabilidade, implementação ou criação dos demais repositórios.
 
 ## 5. Histórico
 
@@ -199,3 +240,4 @@ O contrato definitivo dos manifestos, refinamentos de distribuição, cache e se
 | 0.2.0 | 06/12/2026 | Registro da estratégia inicial REST + Raw e fronteira de adaptadores (ADR-0005); demais decisões do motor pendentes. |
 | 0.3.0 | 06/12/2026 | Aprovação das demais decisões do motor de conteúdos (ADR-0006–0011), registro dos experimentos previstos e avanço para persistência. |
 | 0.4.0 | 06/12/2026 | Persistência, consistência e estado aprovados (ADR-0012–0019); avanço para algoritmos de aprendizagem. |
+| 0.5.0 | 06/12/2026 | Algoritmos e regras de aprendizagem aprovados (ADR-0020–0025); avanço para stack tecnológica. |

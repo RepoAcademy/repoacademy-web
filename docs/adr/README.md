@@ -23,5 +23,11 @@ Decisões aceitas são vinculantes para o escopo correspondente; propostas ainda
 | ADR-0017 | [Versionamento e migrações locais](ADR-0017-local-schema-migrations.md) | Aceito | 06/12/2026 |
 | ADR-0018 | [Backup lógico e restauração](ADR-0018-logical-backup.md) | Aceito | 06/12/2026 |
 | ADR-0019 | [Concorrência entre abas e proteção do armazenamento](ADR-0019-storage-concurrency.md) | Aceito | 06/12/2026 |
+| ADR-0020 | [FSRS e ts-fsrs](ADR-0020-spaced-repetition-algorithm.md) | Aceito | 06/12/2026 |
+| ADR-0021 | [Contrato, configuração e versionamento do agendador](ADR-0021-scheduler-boundary.md) | Aceito | 06/12/2026 |
+| ADR-0022 | [Estados dos cartões e filas de revisão](ADR-0022-review-queues.md) | Aceito | 06/12/2026 |
+| ADR-0023 | [Correção e histórico de exercícios](ADR-0023-assessment-engine.md) | Aceito | 06/12/2026 |
+| ADR-0024 | [Cálculo de progresso e desempenho](ADR-0024-learning-metrics.md) | Aceito | 06/12/2026 |
+| ADR-0025 | [Elegibilidade de XP e eventos de aprendizagem](ADR-0025-xp-eligibility.md) | Aceito | 06/12/2026 |
 
 Documento de consolidação: [RA-DOC-006](../05-SOFTWARE-ARCHITECTURE.md).

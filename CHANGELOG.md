@@ -17,4 +17,6 @@
 
 - Persistência, consistência e estado (M0.6.3) aprovados em 06/12/2026; ADR-0012–0019 aceitos e SAD v0.4.0 atualizado. Próximo bloco: algoritmos e regras de aprendizagem. Implementação e validação pendentes.
 
+- Algoritmos e regras de aprendizagem (M0.6.4) aprovados em 06/12/2026; ADR-0020–0025 aceitos e SAD v0.5.0 atualizado. Próximo bloco: stack tecnológica. Implementação e validação pendentes.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
