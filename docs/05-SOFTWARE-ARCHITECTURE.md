@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-006 |
-| Versão | 0.2.0 |
+| Versão | 0.3.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.6.1 aprovado e M0.6.2 parcialmente aprovado |
+| Estado | Em elaboração; M0.6.1 e M0.6.2 aprovados |
 | Referências | RA-DOC-001 a RA-DOC-005, v1.0.0 |
 
 ## 1. Objetivo e restrições
@@ -84,7 +84,7 @@ Separações internas domain/application/infrastructure/presentation e testes se
 
 Não criar um repositório por módulo interno. Novos conteúdos compatíveis não devem exigir alteração no código da aplicação.
 
-## 3.4. M0.6.2 — Motor de conteúdos (aprovação parcial)
+## 3.4. M0.6.2 — Motor de conteúdos (aprovado)
 
 [ADR-0005 — Distribuição de conteúdos via REST e Raw com adaptadores](adr/ADR-0005-content-distribution.md) aceito em 06/12/2026.
 
@@ -92,21 +92,67 @@ Não criar um repositório por módulo interno. Novos conteúdos compatíveis n�
 - O Content Engine acessa conteúdos por uma porta definida a partir de suas necessidades. O adaptador GitHub REST + Raw será a única implementação inicial de produção; validação e interpretação independem do transporte.
 - ZIP e Releases serão comparados na PoC, sem compromisso de suporte no MVP. Trees pode complementar a inspeção; demais mecanismos são alternativas, não funcionalidades aprovadas.
 - Não implementar adaptadores especulativos ou fallback automático. Validar CORS, limites, desempenho e tratamento de falhas na PoC.
-- DCE001 aceito com o refinamento da fronteira de adaptadores. DCE002–DCE012 e ADR-0006–0011 permanecem propostas pendentes. DP010 parcialmente resolvida; política de cache ainda pendente.
+- DCE001 aceito com o refinamento da fronteira de adaptadores. DCE002–DCE012 aceitos em 06/12/2026. DP010 definida em nível arquitetural; refinamentos e validação técnica pendentes.
+
+| ADR | Decisão | DCE |
+|---|---|---|
+| [ADR-0006](adr/ADR-0006-declarative-content.md) | Formatos declarativos e manifesto | DCE002–DCE003 |
+| [ADR-0007](adr/ADR-0007-content-identity-versioning.md) | Identidade estável e versionamento de conteúdos | DCE004–DCE006 |
+| [ADR-0008](adr/ADR-0008-official-catalog.md) | Catálogo independente e curadoria | DCE007 |
+| [ADR-0009](adr/ADR-0009-shared-content-validation.md) | JSON Schema e validação compartilhada | DCE008–DCE009 |
+| [ADR-0010](adr/ADR-0010-content-cache.md) | Cache de conteúdos e carregamento controlado | DCE010–DCE011 |
+| [ADR-0011](adr/ADR-0011-safe-content-rendering.md) | Renderização declarativa e segura | DCE012 |
+
+### Fluxo lógico aprovado
+
+```mermaid
+flowchart TD
+  A[Catálogo oficial ou origem indicada] --> B[Content Source Port]
+  B --> C[GitHub REST + Raw]
+  C --> D[Manifesto e recursos da revisão fixada]
+  D --> E[Validação estrutural e semântica compartilhada]
+  E --> F[Modelo educacional validado]
+  F --> G[Cache de conteúdo]
+  F --> H[Renderização segura e módulos de aprendizagem]
+  H --> I[(Dados individuais separados)]
+```
+
+- Formatos: Markdown para teoria, JSON para dados estruturados, manifesto como ponto de entrada; schema público Draft 2020-12. Estrutura e campos definitivos no RA-DOC-007.
+- Identidade: origem contextualizada, IDs educacionais independentes de caminho, versão de schema, versão de conteúdo e SHA completo. Não substituir automaticamente versões diferentes; preservar histórico.
+- Catálogo: repositório independente, referências aprovadas, submissão por PR, validação automatizada e curadoria humana. Importação independente não inclui automaticamente no catálogo.
+- Cache: recursos imutáveis com cache-first e catálogo mutável com reconsulta; dados do estudante separados logicamente. Carregamento seletivo com validação obrigatória de importação e de cada recurso antes de usar.
+- Renderização: conteúdo declarativo, sem código executável, HTML/CSS arbitrário, MDX ou componentes fornecidos pelo autor.
+
+### Experimentos previstos na PoC
+
+| ID | Experimento |
+|---|---|
+| POC-CE01 | Consultar repositório público sem autenticação |
+| POC-CE02 | Resolver referência para commit específico |
+| POC-CE03 | Obter Raw no navegador e verificar CORS |
+| POC-CE04 | Validar manifestos válidos e inválidos |
+| POC-CE05 | Renderizar aula Markdown |
+| POC-CE06 | Bloquear conteúdo executável não autorizado |
+| POC-CE07 | Armazenar e recuperar conteúdo no IndexedDB |
+| POC-CE08 | Reutilizar cache sem requisições redundantes |
+| POC-CE09 | Importar segundo repositório independente |
+| POC-CE10 | Tratar indisponibilidade e restrições de requisição |
+
+Complementar com a comparação delimitada de ZIP e Releases prevista no ADR-0005. Nenhum experimento realizado. Ajv e react-markdown permanecem candidatos; escolha de bibliotecas pendente.
 
 ## 4. Blocos restantes
 
 | Bloco | Estado |
 |---|---|
 | M0.6.1 Fundamentos | Aprovado; ADR-0001–0004 |
-| M0.6.2 Motor de conteúdos e GitHub | Parcialmente aprovado; ADR-0005 |
-| M0.6.3 Persistência, consistência e estado | Pendente |
+| M0.6.2 Motor de conteúdos e GitHub | Aprovado; ADR-0005–0011 |
+| M0.6.3 Persistência, consistência e estado | Próximo |
 | M0.6.4 Algoritmos e regras de aprendizagem | Pendente |
 | M0.6.5 Stack tecnológica e bibliotecas | Pendente |
 | M0.6.6 Segurança, qualidade e infraestrutura | Pendente |
 | M0.6.7 Consolidação e ADRs | Pendente |
 
-O formato definitivo dos manifestos, refinamentos de distribuição e política de cache, algoritmo de revisão, persistência e migrações, bibliotecas, licenças e políticas de segurança permanecem pendentes. Não foram realizados testes de viabilidade, implementação ou criação dos demais repositórios.
+O contrato definitivo dos manifestos, refinamentos de distribuição, cache e segurança, algoritmo de revisão, persistência e migrações, bibliotecas, licenças e políticas de segurança permanecem pendentes. Não foram realizados testes de viabilidade, implementação ou criação dos demais repositórios.
 
 ## 5. Histórico
 
@@ -114,3 +160,4 @@ O formato definitivo dos manifestos, refinamentos de distribuição e política 
 |---|---|---|
 | 0.1.0 | 06/12/2026 | Registro dos fundamentos aprovados e início da consolidação do SAD. |
 | 0.2.0 | 06/12/2026 | Registro da estratégia inicial REST + Raw e fronteira de adaptadores (ADR-0005); demais decisões do motor pendentes. |
+| 0.3.0 | 06/12/2026 | Aprovação das demais decisões do motor de conteúdos (ADR-0006–0011), registro dos experimentos previstos e avanço para persistência. |

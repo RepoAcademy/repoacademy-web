@@ -9,9 +9,10 @@ Atualização: 06/12/2026
 - M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026).
 - M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026).
 - Progresso documental: 5/14 documentos aprovados.
-- M0.6: Arquitetura de Software em elaboração (RA-DOC-006 v0.2.0).
+- M0.6: Arquitetura de Software em elaboração (RA-DOC-006 v0.3.0).
 - M0.6.1: Fundamentos aprovados em 06/12/2026 (ADR-0001–ADR-0004).
-- M0.6.2: Motor de conteúdos em discussão; distribuição inicial REST + Raw com adaptadores aprovada em 06/12/2026 (ADR-0005); demais decisões pendentes.
+- M0.6.2: Motor de conteúdos aprovado em 06/12/2026 (ADR-0005–ADR-0011; DCE001–DCE012).
+- M0.6.3: Persistência, consistência e gerenciamento de estado — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -37,13 +38,15 @@ Atualização: 06/12/2026
 
 - Arquitetura aprovada parcialmente: monólito modular client-side, organização híbrida por domínios, separação de responsabilidades com portas/adaptadores proporcionais, ecossistema de repositórios independentes. Consulte [ADRs](adr/README.md) e [RA-DOC-006](05-SOFTWARE-ARCHITECTURE.md).
 
-- Distribuição inicial: REST + Raw, por uma porta de acesso a conteúdos; apenas o adaptador inicial será implementado em produção no MVP. ZIP e Releases serão avaliados na PoC, sem compromisso de suporte. ADR-0005 aceito; DP010 parcialmente resolvida, cache pendente.
+- Distribuição inicial: REST + Raw, por uma porta de acesso a conteúdos; apenas o adaptador inicial será implementado em produção no MVP. ZIP e Releases serão avaliados na PoC, sem compromisso de suporte. ADR-0005 aceito. DP010 definida em nível arquitetural pelos ADR-0005 e ADR-0010; refinamentos e viabilidade pendentes.
+
+- Motor de conteúdos: Markdown + JSON com manifesto; identidade estável independente de caminhos e snapshot fixado por SHA; catálogo externo curado por PR; JSON Schema 2020-12 e validação semântica compartilhada; cache lógico separado com carregamento controlado; renderização declarativa sem código executável. ADR-0006–0011 aceitos.
 
 ## Decisões ainda a detalhar
 
 - Licença de software e conteúdos; permissões e criação futura dos repositórios planejados no ADR-0004.
 - Vite, FSRS/ts-fsrs e demais bibliotecas candidatas: justificar na arquitetura/ADRs.
-- Contrato dos conteúdos, IDs estáveis, política de atualização, validação e segurança.
+- Contratos definitivos de conteúdo e catálogo, regras de identidade/compatibilidade semântica, atualização, limites, segurança e validação; estratégia aprovada em nível arquitetural, detalhes nos RA-DOC-007, RA-DOC-008 e RA-DOC-011.
 - Cronograma detalhado, disponibilidade, ambiente de referência para métricas e orçamento validado.
 - DP001 (seleção do MVP) resolvida pelo RA-DOC-004. Correção após confirmação de cada questão aprovada no MVP; detalhes de sessão e persistência no RA-DOC-005 e etapas posteriores.
 - Pendências do RA-DOC-005, seção 15: identidade e versões, atualização, filas para conteúdo removido, ordenação, elegibilidade de XP, retomada de sessões, abrangência e consistência de backups/exclusão, curadoria e licenciamento.
@@ -54,7 +57,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os cinco documentos aprovados, o RA-DOC-006 em elaboração e os ADR-0001–0005 aceitos. Retome M0.6.2 — Motor de conteúdos: a distribuição inicial e a fronteira de adaptadores estão aprovadas. Concluir a discussão e solicitar aprovação das demais propostas DCE002–DCE012 (ADR-0006–0011), incluindo formatos, manifesto, identidade/versionamento, curadoria, validação, cache e renderização segura. Depois prossiga pelos blocos restantes de arquitetura. Preserve escopo e restrições; não inicie implementação. Atualize SAD, ADRs, índice e estado após cada aprovação.
+Leia os cinco documentos aprovados, o RA-DOC-006 em elaboração e os ADR-0001–0011 aceitos. Retome M0.6.3 — Persistência, consistência e gerenciamento de estado: compare IndexedDB nativo e Dexie, separação de cache e dados individuais, transações, idempotência, migrações, consistência entre IndexedDB e LocalStorage, backups, múltiplas abas e React Context/Zustand. Apresente propostas para aprovação. Depois prossiga pelos blocos restantes de arquitetura. Preserve escopo e restrições; não inicie implementação. Atualize SAD, ADRs, índice e estado após cada aprovação.
 
 ## Estado do GitHub
 

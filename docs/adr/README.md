@@ -9,5 +9,11 @@ Decisões aceitas são vinculantes para o escopo correspondente; propostas ainda
 | ADR-0003 | [Fronteiras de dependência e separação de responsabilidades](ADR-0003-dependency-boundaries.md) | Aceito | 06/12/2026 |
 | ADR-0004 | [Separação dos repositórios do ecossistema](ADR-0004-repository-organization.md) | Aceito | 06/12/2026 |
 | ADR-0005 | [Distribuição de conteúdos via REST e Raw com adaptadores](ADR-0005-content-distribution.md) | Aceito | 06/12/2026 |
+| ADR-0006 | [Formatos declarativos e manifesto](ADR-0006-declarative-content.md) | Aceito | 06/12/2026 |
+| ADR-0007 | [Identidade estável e versionamento de conteúdos](ADR-0007-content-identity-versioning.md) | Aceito | 06/12/2026 |
+| ADR-0008 | [Catálogo independente e curadoria](ADR-0008-official-catalog.md) | Aceito | 06/12/2026 |
+| ADR-0009 | [JSON Schema e validação compartilhada](ADR-0009-shared-content-validation.md) | Aceito | 06/12/2026 |
+| ADR-0010 | [Cache de conteúdos e carregamento controlado](ADR-0010-content-cache.md) | Aceito | 06/12/2026 |
+| ADR-0011 | [Renderização declarativa e segura](ADR-0011-safe-content-rendering.md) | Aceito | 06/12/2026 |
 
 Documento de consolidação: [RA-DOC-006](../05-SOFTWARE-ARCHITECTURE.md).

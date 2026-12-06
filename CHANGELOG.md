@@ -13,4 +13,6 @@
 
 - Estratégia inicial de distribuição REST + Raw com adaptadores aprovada em 06/12/2026 (ADR-0005); SAD v0.2.0, M0.6.2 parcialmente aprovado. ZIP e Releases candidatos à PoC, não ao escopo obrigatório do MVP.
 
+- Motor de conteúdos (M0.6.2) aprovado integralmente em 06/12/2026; ADR-0006–0011 aceitos e SAD v0.3.0 atualizado. Próximo bloco: persistência, consistência e estado. PoC e implementação pendentes.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
