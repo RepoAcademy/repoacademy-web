@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-009 |
-| Versão documental | 0.5.0 |
+| Versão documental | 0.6.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.9.1–M0.9.5 aprovados |
+| Estado | Em elaboração; M0.9.1–M0.9.6 aprovados |
 | Referências | RA-DOC-001/002/007/008 v1.0.0; RA-DOC-003–006 v1.1.0; ADR-0027/0040/0041 |
 
 ## 1. Objetivo
@@ -591,6 +591,120 @@ Abertura válida atualiza progresso/posição conforme RA-DOC-008; falha de grav
 
 Rastreabilidade: UC005–006, MVP04–05/09–11, RF012–022/048–049/059, RN010–016, RNF010–034 conforme aplicabilidade, DES034–052/072–109, DDM101–106/123–128, ADR-0010/0011/0024/0025/0034/0035/0040/0041. Nenhuma interface, player, protótipo funcional ou teste executado.
 
+## 2.12. M0.9.6 — Experiência de resolução de exercícios (aprovado em 06/12/2026)
+
+### Interfaces
+
+| ID | Interface | Rota | UC/RF |
+|---|---|---|---|
+| UI011 | Apresentação e início da atividade | RUX018 | UC007; RF023–031 |
+| UI012 | Resolução do questionário | RUX020 | UC007; RF023–029 |
+| UI013 | Resultado e consulta das tentativas | RUX021 | UC007; RF029–031/052 |
+
+MVP: múltipla escolha de resposta única e verdadeiro/falso, correção imediata, dicas/explicações do autor, rascunhos, retomada, resultados e repetição. Sem simulados personalizados, prática direcionada por estatísticas, discursivas, IA, cronômetro ou correção somente ao final. Não ampliar escopo.
+
+### Apresentação, retomada e layout
+
+UI011: retorno à aula, título/descrição/objetivos, quantidade e tipos de questões, dificuldade e estimativa do autor quando declaradas; informar correção após confirmar, interrupção permitida e imutabilidade da resposta confirmada. Sem inventar metadados. Histórico na própria atividade, sessão em andamento destacada; retomar existente, consultar histórico, abandonar explicitamente para começar nova, ou voltar sem encerrar. Uma sessão aberta por atividade/snapshot.
+
+UI012: FocusLayout, uma questão por vez, cabeçalho com saída e contexto, barra de confirmadas/total, QuestionCard central, mapa lateral desktop/painel expansível mobile, navegação anterior/próxima e confirmação destacada. Controles fixos não encobrem conteúdo/foco; rolagem própria do mapa quando necessário (limite RACS). QuestionCard usa enunciado, opções, dica e explicação conforme perfil Markdown seguro, imagens autorizadas, código somente leitura, posição na lista fixa, dificuldade editorial opcional. Sem conteúdo executável. Toda área de alternativa interativa com semântica RadioGroup e teclado; letras visuais pela posição, correção por optionId; verdadeiro/falso por booleano. Seleção exclusiva, alterável antes de confirmar, não corrigir ao selecionar.
+
+### Rascunhos, dicas e correção
+
+Persistir rascunhos automaticamente na QuizSession; indicar salvamento quando necessário, falha explícita e possibilidade de tentar novamente. Recuperar somente o efetivamente persistido; não duplicar em LocalStorage. Durante confirmação impedir interação conflitante, sem confiar no bloqueio visual como garantia. Dicas opcionais sob ação explícita, revelar sem penalidade; controle revealedHintQuestionIds antes da confirmação, hintUsed no registro confirmado. Sem dicas geradas por IA ou pontuação diferenciada.
+
+Confirmar resposta válida conforme definição/revisão fixada, atualizar sessão/remover rascunho e persistir tentativa atomicamente; feedback apenas após commit. Resposta correta/incorreta, identificação de seleção e gabarito, explicação quando fornecida; sem modal obrigatório ou justificativa inventada. Linguagem objetiva e formativa, sem declarar domínio. Não revelar gabarito de pendentes antes da confirmação. Após falha, manter seleção quando possível, informar não salva, permitir recuperação segura.
+
+### Navegação, progresso e encerramento
+
+Ordem declarada fixada na criação, sem embaralhamento inicial. Anterior/próxima e mapa permitem navegar/pular, recuperar rascunho e consultar confirmadas somente leitura. Estado atual independente de pendente, rascunho, correto ou incorreto; texto/ícone além da cor, nomes acessíveis. Progresso = confirmadas/total; desempenho = corretas/confirmadas, não confundir. Pular não é errar. Na última questão com pendências, listar números e orientar revisão; finalizar explicitamente apenas todas confirmadas. Sessão 100% confirmada sem finalizar continua retomável.
+
+Sair/fechar preserva sessão e rascunhos persistidos, sem confirmação destrutiva normal; avisar se seleção ainda não salva puder ser perdida. Abandonar explicitamente com confirmação: descartar rascunhos, preservar tentativas, encerrar sem retomada; permitir nova sessão. Finalizar preserva tentativas e leva ao resultado. Nenhuma conclusão automática de aula ou XP por exercícios.
+
+### Resultado e histórico
+
+UI013: estado, título, total fixado, confirmadas/corretas/incorretas/não confirmadas e taxa de acertos derivada, lista de questões, consultar e repetir/voltar à aula. Abandonada claramente identificada como parcial, não confirmadas não são erros, sem confirmadas = desempenho não disponível. Consulta individual das confirmadas em painel expansível ou diálogo acessível, somente leitura, enunciado/opções/explicação se recursos originais válidos disponíveis, seleção e gabarito históricos. Não revelar automaticamente gabarito de questões não confirmadas abandonadas.
+
+Histórico na UI011 por atividade/snapshot, mais recentes primeiro, data/estado/confirmadas/total/desempenho, sessão aberta separada, sem exclusão individual inicial; repetir cria UUID e tentativas independentes, não sobrescreve resultados. Se origem indisponível, preservar e apresentar IDs, respostas/gabarito registrados, resultado e contagens; explicar que textos, imagens e explicações originais podem faltar; nunca substituir pelo conteúdo de outro snapshot. Client-side não garante sigilo absoluto contra inspeção técnica.
+
+### Concorrência, falhas e acessibilidade
+
+Verificar geração, inclusão ativa e versão, sessão/recordVersion, identidade/revisão/gabarito e unicidade dentro da transação. Reenvio equivalente recupera resultado sem duplicação, conflito obsoleto rejeitado, atualizar UI e avisar mudança em outra aba. Questão/gabarito inválido, recurso indispensável indisponível, remoção durante resolução, mudança de geração/restauração, sessão ausente e falha de persistência recebem estado/ação contextual; não apagar tentativas anteriores nem confirmar indevidamente. Consultas reativas auxiliam, não substituem transação. Teclado, semântica RadioGroup, área de toque, foco visível/retorno em diálogos, feedback anunciado, enunciado semântico, alt, mapa acessível, ampliação/refluxo e controles não obstrutivos. Sem atalhos globais de tecla única inicialmente.
+
+### Cenários planejados
+
+| ID | Cenário/resultado esperado |
+|---|---|
+| TUX082 | Apresentação — compreender regras |
+| TUX083 | Múltipla escolha — selecionar uma alternativa |
+| TUX084 | Verdadeiro/falso — resposta válida |
+| TUX085 | Área inteira da alternativa — selecionar |
+| TUX086 | Alterar antes de confirmar — permitir |
+| TUX087 | Dica — revelar sem penalizar |
+| TUX088 | Correta — feedback após persistência |
+| TUX089 | Incorreta — gabarito e explicação disponível |
+| TUX090 | Revisitar confirmada — somente consulta |
+| TUX091 | Pular — preservar pendência |
+| TUX092 | Reabrir — recuperar sessão e rascunho persistido |
+| TUX093 | Mapa — identificar estados |
+| TUX094 | Finalizar incompleta — orientar pendências |
+| TUX095 | Finalizar completa — resultado |
+| TUX096 | Sair — preservar sessão |
+| TUX097 | Abandonar — preservar confirmadas e descartar rascunhos |
+| TUX098 | Abandonada — interpretar resultado parcial |
+| TUX099 | Repetir — sessão independente |
+| TUX100 | Histórico sem origem — preservar resultados |
+| TUX101 | Duas abas — sem sobrescrita ou duplicação |
+| TUX102 | Falha de persistência — sem confirmação indevida |
+| TUX103 | Smartphone — conforto e legibilidade |
+| TUX104 | Teclado — acesso integral |
+| TUX105 | Sem tentativas — desempenho não disponível |
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DUX152 | Interfaces UI011–UI013 |
+| DUX153 | Informações e regras antes do início |
+| DUX154 | Priorizar retomada de sessão existente |
+| DUX155 | FocusLayout para questionários |
+| DUX156 | Uma questão por vez |
+| DUX157 | Mapa lateral desktop/painel expansível mobile |
+| DUX158 | Markdown seguro |
+| DUX159 | Área inteira da alternativa interativa |
+| DUX160 | Letras visuais independentes dos IDs |
+| DUX161 | Apresentação verdadeiro/falso |
+| DUX162 | Distinguir seleção e confirmação |
+| DUX163 | Preservar rascunhos automaticamente |
+| DUX164 | Comunicar falhas de persistência da seleção |
+| DUX165 | Dicas por ação explícita |
+| DUX166 | Sem penalização por dicas |
+| DUX167 | Correção imediata após persistência |
+| DUX168 | Feedback diretamente na questão |
+| DUX169 | Linguagem objetiva e formativa |
+| DUX170 | Navegação livre entre questões |
+| DUX171 | Ordem fixada das questões |
+| DUX172 | Consulta somente leitura das confirmadas |
+| DUX173 | Distinguir estados no mapa |
+| DUX174 | Progresso por confirmadas |
+| DUX175 | Orientar revisão de pendências |
+| DUX176 | Finalização explícita |
+| DUX177 | Distinguir saída e abandono |
+| DUX178 | Confirmação de abandono |
+| DUX179 | Resultado consolidado |
+| DUX180 | Resultados parciais de abandonadas |
+| DUX181 | Consulta individual de respostas históricas |
+| DUX182 | Histórico de resoluções na atividade |
+| DUX183 | Novas resoluções independentes |
+| DUX184 | Sem XP por exercícios |
+| DUX185 | Preservar resultados sem conteúdo original |
+| DUX186 | Comunicar alterações concorrentes |
+| DUX187 | Estados específicos de erro |
+| DUX188 | Acessibilidade sem atalhos globais desnecessários |
+| DUX189 | 24 cenários adicionais de avaliação |
+
+Rastreabilidade: UC007, MVP06/09/11, RF021/023–031/052/065–066/070, RN017–021/023, RNF010–016/034, DES053–062/067–070, DDM107–122/129–131/271, ADR-0014/0019/0023/0024/0040. Nenhum componente, protótipo funcional ou teste executado.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -600,8 +714,8 @@ Rastreabilidade: UC005–006, MVP04–05/09–11, RF012–022/048–049/059, RN0
 | M0.9.3 Identidade visual e design system | Aprovado; DUX055–DUX090 |
 | M0.9.4 Dashboard, catálogo e biblioteca | Aprovado; DUX091–DUX120 |
 | M0.9.5 Ambiente de aprendizagem e videoaulas | Aprovado; DUX121–DUX151 |
-| M0.9.6 Experiência de resolução de exercícios | Próximo |
-| M0.9.7 Flashcards e repetição espaçada | Pendente |
+| M0.9.6 Experiência de resolução de exercícios | Aprovado; DUX152–DUX189 |
+| M0.9.7 Flashcards e repetição espaçada | Próximo |
 | M0.9.8 Configurações, backups e estados de exceção | Pendente |
 | M0.9.9 Wireframes, protótipos e consolidação | Pendente |
 
@@ -614,3 +728,4 @@ Rastreabilidade: UC005–006, MVP04–05/09–11, RF012–022/048–049/059, RN0
 | 0.3.0 | 06/12/2026 | M0.9.3 aprovado: DUX055–DUX090, 44 CMP, 43 TUX planejadas no total. |
 | 0.4.0 | 06/12/2026 | M0.9.4 aprovado: DUX091–DUX120, UI001–UI009, 61 TUX planejadas no total. |
 | 0.5.0 | 06/12/2026 | M0.9.5 aprovado: DUX121–DUX151, UI010, 81 TUX planejadas no total. |
+| 0.6.0 | 06/12/2026 | M0.9.6 aprovado: DUX152–DUX189, UI011–UI013, 105 TUX planejadas no total. |

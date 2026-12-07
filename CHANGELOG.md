@@ -69,4 +69,6 @@
 
 - Ambiente de aprendizagem e videoaulas (M0.9.5) aprovados em 06/12/2026: RA-DOC-009 v0.5.0, DUX121–DUX151, UI010 e 81 TUX planejadas. Próximo bloco: experiência de resolução de exercícios. Nenhum protótipo, implementação ou teste realizado.
 
+- Experiência de resolução de exercícios (M0.9.6) aprovada em 06/12/2026: RA-DOC-009 v0.6.0, DUX152–DUX189, UI011–UI013 e 105 TUX planejadas. Próximo bloco: flashcards e repetição espaçada. Nenhum protótipo, implementação ou teste realizado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
