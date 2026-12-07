@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-009 |
-| Versão documental | 0.7.0 |
+| Versão documental | 0.8.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.9.1–M0.9.7 aprovados |
+| Estado | Em elaboração; M0.9.1–M0.9.8 aprovados |
 | Referências | RA-DOC-001/002/007/008 v1.0.0; RA-DOC-003–006 v1.1.0; ADR-0027/0040/0041 |
 
 ## 1. Objetivo
@@ -814,6 +814,121 @@ Validar definição, frente/verso e recursos indispensáveis, estado/revisão/co
 
 Rastreabilidade: UC008–009, MVP07–08/10–11, RF034–039/041–046/059/064, RN024–035/037, RNF010–016/034, DES063–071, DDM132–189, ADR-0019/0020–0022/0025/0040. Nenhum agendador, componente, protótipo funcional ou teste executado.
 
+## 2.14. M0.9.8 — Configurações, backups e estados de exceção (aprovado em 06/12/2026)
+
+| ID | Interface | Rota | UC/RF |
+|---|---|---|---|
+| UI017 | Configurações gerais e aparência | RUX008 | UC014; RF072–076 |
+| UI018 | Gerenciamento do armazenamento | RUX009 | UC014; RF070/075 |
+| UI019 | Backup e restauração | RUX010 | UC011–012; RF067–070 |
+| UI020 | Gerenciamento dos dados individuais | RUX011 | UC013; RF071 |
+| UI021 | Documentação e ajuda | RUX012 | UC001/014–018; RF076 |
+| UI022 | Página não encontrada | RUX013 | RNF015 |
+| UI023 | Recuperação de falhas críticas | Estado global | RF070; RNF034–036 |
+
+### Configurações e armazenamento (UI017–018)
+
+Categorias aparência, armazenamento, backup/restauração, dados e sobre; desktop navegação secundária quando útil, mobile lista. Tema claro/escuro/sistema aplicado imediatamente, padrão sistema, LocalStorage repoacademy:device-preferences:v1, falha permite uso temporário com aviso, restauração preserva tema. Sem controles fictícios de funcionalidades futuras. Informar dados neste navegador/origem, sem conta ou sincronização, sem telemetria de aprendizagem/publicidade própria, serviços GitHub/Vercel e vídeo explícito podem receber metadados técnicos. Não afirmar anonimato ou ausência absoluta de tráfego externo.
+
+Distinguir uso/quota estimados da origem (quando API disponível), tamanho lógico do cache e representação exportável, tamanho efetivo do arquivo; não somar estimativas como distribuição física exata, não inventar valores. Persistência concedida/não concedida/não suportada/consulta falhou; solicitar quando apropriado, sem garantia contra exclusão pelo usuário ou perda do dispositivo. Limites experimentais: cache 200 MiB, quota estimada 80%, RABF 50 MiB, orientação acima de 70%, aviso acima de 85%, limitação quando arquivo excede teto. Limpar cache não reduz histórico exportável. Limpeza independente e confirmação: materiais poderão precisar de nova obtenção, preservar biblioteca, progresso, tentativas, estados/logs FSRS, XP, tema; proteger recursos em uso, comunicar escopo efetivamente removido e dependência da origem.
+
+### Backup e restauração (UI019)
+
+Destacar exportação e seleção de arquivo. RABF lógico JSON versionado: referências/biblioteca, progresso/posição, sessões/rascunhos/tentativas, estados/configuração/logs FSRS, XP, preferências portáveis quando existirem; excluir cache, vídeo, tema do dispositivo e controles locais. Leitura consistente, serialização e validação do próprio arquivo, inclusive vazio. Informar disponibilização, nome/tamanho e última exportação conhecida, não garantir que download foi salvo; avisar ausência de criptografia própria, guardar com segurança. Avaliar lembrete discreto local quando houver dados e nenhuma exportação conhecida ou mais de 30 dias; frequência e descarte a avaliar, sem push/email/upload/background.
+
+Selecionar arquivo não modifica dados. Validar localmente VBK001–006, sem rede, somente valid prossegue; informar etapas sem percentuais fictícios; cancelar preparação preserva dados. Prévia comparativa por critérios equivalentes: nome, data declarada, versões RABF/aplicação, ativos, aulas concluídas, tentativas, cartões estudados, avaliações e XP; sem certificar autenticidade. Explicitar substituição integral, perda potencial de atividades posteriores e caso de backup vazio; oferecer exportação atual sem obrigar. Sem mesclagem, seletividade ou resolução de conflitos entre dispositivos. Confirmar explicitamente; verificar dataGenerationId/dataRevision, atualizar prévia e reconfirmar se mudaram; transação única conforme RA-DOC-008. Sucesso somente após commit, atualizar indicadores, materiais podem precisar de obtenção; origem indisponível não invalida histórico interno. Falha comunica estado efetivamente conhecido, sem falsa garantia de preservação se indeterminado. Diagnósticos RABF com resumo/ação e detalhes expansíveis sem conteúdo pessoal desnecessário.
+
+### Dados individuais (UI020)
+
+Separar remoção de biblioteca, limpeza de cache, substituição por backup e exclusão integral. Seção destrutiva distinta, listar referências/biblioteca, progresso/posição, sessões/tentativas, estados/configurações/logs FSRS, XP e preferências portáveis removidos; preservar tema, cache em operação separada. Oferecer exportação, explicar recuperação por backup compatível, AlertDialog acessível com foco inicial seguro, confirmação explícita sem frase digitada inicialmente. Prévia protegida por geração/revisão, reconfirmar mudanças, excluir atomicamente, nova geração, atualizar dashboard/biblioteca/filas/XP pelo estado efetivo após commit, invalidar operações antigas. Cancelamento/falha não equivale a sucesso. Sem exclusão seletiva inicial.
+
+### Recuperação, ajuda e estados globais (UI021–023)
+
+Recuperação independente da inicialização normal: banco indisponível, upgrade bloqueado, migração falha, schema incompatível, leitura ou quota. Orientar fechar/atualizar outras abas, tentar novamente quando seguro, detalhes técnicos e guia; exportação emergencial somente se leitura/interpretação possível; sem reset automático, downgrade ou promessa de recuperação. Suspender escritas incompatíveis. Falhas locais não bloqueiam toda a plataforma desnecessariamente. Skeleton/carregando, spinner com texto, vazio legítimo, alert/errorstate contextual, toast/inline para sucesso, AlertDialog para destrutivas, aviso de desatualização/parcial. Cache pode permitir consulta com app aberta, exportação/validação/restauração locais quando armazenamento acessível, sem garantir reabertura offline, sem Service Worker inicial.
+
+Documentação e ajuda: sobre, versão real, guia de estudante/backup, RACS/autoria, GitHub oficial, licenciamento efetivo e reportar problema sem expor dados; política pública de privacidade pendente. Rota inexistente oferece dashboard/explorar/home sem redirecionamento inesperado; não confundir com unidade indisponível. Acessibilidade: tema semântico, seletor de arquivo convencional (não apenas drag/drop), etapas textuais, tabela com cabeçalhos e adaptação mobile, foco/retorno e cancelar em diálogos, contraste, teclado, anúncios, 360 px e refluxo aplicável.
+
+### Cenários planejados
+
+| ID | Cenário/resultado esperado |
+|---|---|
+| TUX133 | Alterar tema — aplicar/persistir |
+| TUX134 | Falha ao salvar tema — avisar |
+| TUX135 | Armazenamento — distinguir aprendizagem/cache |
+| TUX136 | Quota indisponível — sem valores fictícios |
+| TUX137 | Solicitar persistência — resultado real |
+| TUX138 | Limpar cache — preservar individuais |
+| TUX139 | Cancelar limpeza — preservar |
+| TUX140 | Exportar vazio — válido |
+| TUX141 | Exportar histórico — disponibilização |
+| TUX142 | Falha exportação — sem sucesso |
+| TUX143 | Lembrete — compreender |
+| TUX144 | Backup compatível — prévia |
+| TUX145 | Inválido — rejeitar sem alteração |
+| TUX146 | Versão incompatível — explicar |
+| TUX147 | Cancelar restauração — preservar |
+| TUX148 | Exportar antes — permitir |
+| TUX149 | Restaurar válido — atualizar indicadores |
+| TUX150 | Mudança após prévia — reconfirmar |
+| TUX151 | Falha restauração — sem sucesso parcial |
+| TUX152 | Origem indisponível — preservar histórico |
+| TUX153 | Excluir — compreender consequências |
+| TUX154 | Cancelar exclusão — preservar |
+| TUX155 | Excluir integralmente — atualizar |
+| TUX156 | Migração bloqueada — orientação |
+| TUX157 | Banco indisponível — recuperação |
+| TUX158 | Rota inexistente — destinos válidos |
+| TUX159 | Restaurar mobile — legibilidade |
+| TUX160 | Configurações teclado — acesso/foco |
+| TUX161 | Limite backup — compreender risco |
+| TUX162 | Restaurar sem rede — validação local quando possível |
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DUX226 | Interfaces UI017–UI023 |
+| DUX227 | Configurações por categorias |
+| DUX228 | Aplicar tema imediatamente |
+| DUX229 | Comunicar falha de persistência de preferência |
+| DUX230 | Explicar armazenamento local e ausência de sincronização |
+| DUX231 | Comunicar implicações de serviços externos |
+| DUX232 | Separar dados individuais e cache |
+| DUX233 | Estimativas aproximadas |
+| DUX234 | Comunicar proteção de armazenamento |
+| DUX235 | Distinguir quota e limite de backup |
+| DUX236 | Limpeza independente de cache |
+| DUX237 | Informar consequências da limpeza |
+| DUX238 | Central de backup/restauração |
+| DUX239 | Informar dados incluídos/excluídos |
+| DUX240 | Confirmar disponibilização sem garantir armazenamento seguro |
+| DUX241 | Avisar ausência de criptografia própria |
+| DUX242 | Avaliar lembrete local de 30 dias |
+| DUX243 | Restauração em etapas |
+| DUX244 | Validação sem percentuais fictícios |
+| DUX245 | Somente restauração integralmente validada |
+| DUX246 | Prévia comparativa |
+| DUX247 | Oferecer exportação anterior |
+| DUX248 | Comunicar substituição integral |
+| DUX249 | Reconfirmar após mudança concorrente |
+| DUX250 | Sucesso só após commit |
+| DUX251 | Separar restauração e disponibilidade de materiais |
+| DUX252 | Diagnósticos por divulgação progressiva |
+| DUX253 | Separar destrutivas de rotineiras |
+| DUX254 | Informar escopo de exclusão |
+| DUX255 | Confirmação destrutiva acessível |
+| DUX256 | Atualizar UI pelo estado efetivo após exclusão |
+| DUX257 | Interface de recuperação crítica |
+| DUX258 | Comunicar bloqueios e falhas de migração |
+| DUX259 | Estados globais de carregamento/erro |
+| DUX260 | Sem promessa de offline completo |
+| DUX261 | Documentação e ajuda oficial |
+| DUX262 | Página contextual de rota inexistente |
+| DUX263 | Acessibilidade no gerenciamento |
+| DUX264 | 30 cenários adicionais |
+
+Rastreabilidade: UC011–014, MVP11–13, RF065–076, RN039–046, RNF010–016/027–036, DDM210–212/223–265/278, ADR-0013/0017–0019/0037/0040. Limites, proteção de armazenamento e recuperação dependem de PoCs. Nenhuma implementação ou teste executado.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -825,8 +940,8 @@ Rastreabilidade: UC008–009, MVP07–08/10–11, RF034–039/041–046/059/064,
 | M0.9.5 Ambiente de aprendizagem e videoaulas | Aprovado; DUX121–DUX151 |
 | M0.9.6 Experiência de resolução de exercícios | Aprovado; DUX152–DUX189 |
 | M0.9.7 Flashcards e repetição espaçada | Aprovado; DUX190–DUX225 |
-| M0.9.8 Configurações, backups e estados de exceção | Próximo |
-| M0.9.9 Wireframes, protótipos e consolidação | Pendente |
+| M0.9.8 Configurações, backups e estados de exceção | Aprovado; DUX226–DUX264 |
+| M0.9.9 Wireframes, protótipos e consolidação | Próximo |
 
 ## 4. Histórico
 
@@ -839,3 +954,4 @@ Rastreabilidade: UC008–009, MVP07–08/10–11, RF034–039/041–046/059/064,
 | 0.5.0 | 06/12/2026 | M0.9.5 aprovado: DUX121–DUX151, UI010, 81 TUX planejadas no total. |
 | 0.6.0 | 06/12/2026 | M0.9.6 aprovado: DUX152–DUX189, UI011–UI013, 105 TUX planejadas no total. |
 | 0.7.0 | 06/12/2026 | M0.9.7 aprovado: DUX190–DUX225, UI014–UI016, 132 TUX planejadas no total. |
+| 0.8.0 | 06/12/2026 | M0.9.8 aprovado: DUX226–DUX264, UI017–UI023, 162 TUX planejadas no total. |

@@ -73,4 +73,6 @@
 
 - Flashcards e repetição espaçada (M0.9.7) aprovados em 06/12/2026: RA-DOC-009 v0.7.0, DUX190–DUX225, UI014–UI016 e 132 TUX planejadas. Próximo bloco: configurações, backups e estados de exceção. Nenhum protótipo, implementação ou teste realizado.
 
+- Configurações, backups e estados de exceção (M0.9.8) aprovados em 06/12/2026: RA-DOC-009 v0.8.0, DUX226–DUX264, UI017–UI023 e 162 TUX planejadas. Próximo bloco: wireframes, protótipos e consolidação. Nenhuma implementação ou teste realizado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

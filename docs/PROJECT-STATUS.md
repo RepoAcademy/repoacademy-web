@@ -35,7 +35,7 @@ Atualização: 06/12/2026
 - M0.8.7: Modelo físico IndexedDB/Dexie aprovado em 06/12/2026 (DDM190–DDM222).
 - M0.8.8: Backups, migrações e consistência aprovados em 06/12/2026 (DDM223–DDM265).
 - M0.8.9: Consolidação e dicionário aprovados em 06/12/2026 (DDM266–DDM281).
-- M0.9: Design UI/UX (RA-DOC-009 v0.7.0) em elaboração.
+- M0.9: Design UI/UX (RA-DOC-009 v0.8.0) em elaboração.
 - M0.9.1: Princípios de UX e experiência educacional aprovados em 06/12/2026 (PUX001–PUX016, DUX001–DUX022, TUX001–TUX015 planejadas).
 - M0.9.2: Arquitetura da informação e navegação aprovadas em 06/12/2026 (DUX023–DUX054, RUX001–RUX022, TUX016–TUX029 planejadas).
 - M0.9.3: Identidade visual e design system aprovados em 06/12/2026 (DUX055–DUX090, CMP001–CMP044, TUX030–TUX043 planejadas).
@@ -43,7 +43,8 @@ Atualização: 06/12/2026
 - M0.9.5: Ambiente de aprendizagem e videoaulas aprovados em 06/12/2026 (DUX121–DUX151, UI010, TUX062–TUX081 planejadas).
 - M0.9.6: Experiência de resolução de exercícios aprovada em 06/12/2026 (DUX152–DUX189, UI011–UI013, TUX082–TUX105 planejadas).
 - M0.9.7: Flashcards e repetição espaçada aprovados em 06/12/2026 (DUX190–DUX225, UI014–UI016, TUX106–TUX132 planejadas).
-- M0.9.8: Configurações, backups e estados de exceção — próxima etapa.
+- M0.9.8: Configurações, backups e estados de exceção aprovados em 06/12/2026 (DUX226–DUX264, UI017–UI023, TUX133–TUX162 planejadas).
+- M0.9.9: Wireframes, protótipos e consolidação — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -127,6 +128,8 @@ Atualização: 06/12/2026
 
 - Flashcards/revisões: FocusLayout, revelação explícita, avaliações diretas, agenda após commit, filas dinâmicas, resumo temporário, XP elegível e concorrência. DUX209 delimita escopo contextual sem ampliar RF040; DUX190–DUX225 aceitas; 16 UI e 132 TUX planejadas. FSRS e protótipos pendentes.
 
+- Configurações: tema, privacidade, estimativas, cache independente, RABF com prévia e reconfirmação, exclusão integral confirmada, recuperação sem reset automático, ajuda e exceções. DUX226–DUX264 aceitas; 23 UI e 162 TUX planejadas; validação técnica pendente.
+
 ## Decisões ainda a detalhar
 
 - Aplicação formal das licenças aprovadas (MIT e CC BY 4.0 por escopo), verificação de direitos de terceiros, permissões e criação futura dos repositórios planejados no ADR-0004.
@@ -142,7 +145,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os oito documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007/008 v1.0.0) e ADRs pertinentes. Leia RA-DOC-009 v0.7.0. Retome M0.9.8 — Configurações, backups e estados de exceção; depois wireframes/protótipos/consolidação. Submeter decisões à aprovação, atualizar RA-DOC-009, índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
+Leia os oito documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007/008 v1.0.0) e ADRs pertinentes. Leia RA-DOC-009 v0.8.0. Retome M0.9.9 — Wireframes, protótipos e consolidação; depois M0.10 — Estratégia de Testes após aprovação integral. Submeter decisões à aprovação, atualizar RA-DOC-009, índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
 
 ## Estado do GitHub
 
