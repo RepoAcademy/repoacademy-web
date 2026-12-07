@@ -63,4 +63,6 @@
 
 - Arquitetura da informação e navegação (M0.9.2) aprovadas em 06/12/2026: RA-DOC-009 v0.2.0, DUX023–DUX054, 22 RUX e 29 TUX planejadas. Próximo bloco: identidade visual e design system. Nenhum protótipo, implementação ou teste realizado.
 
+- Identidade visual e Design System (M0.9.3) aprovados em 06/12/2026: RA-DOC-009 v0.3.0, DUX055–DUX090, 44 CMP candidatas e 43 TUX planejadas. Próximo bloco: dashboard, catálogo e biblioteca. Nenhum protótipo, implementação ou teste realizado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

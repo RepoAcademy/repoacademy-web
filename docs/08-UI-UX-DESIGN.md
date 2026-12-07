@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-009 |
-| Versão documental | 0.2.0 |
+| Versão documental | 0.3.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.9.1–M0.9.2 aprovados |
+| Estado | Em elaboração; M0.9.1–M0.9.3 aprovados |
 | Referências | RA-DOC-001/002/007/008 v1.0.0; RA-DOC-003–006 v1.1.0; ADR-0027/0040/0041 |
 
 ## 1. Objetivo
@@ -221,14 +221,183 @@ Distinguir rota inexistente, parâmetro inválido, conteúdo desconhecido/removi
 
 Rastreabilidade: UC001–014, UC015–018 por documentação/ferramentas externas; RF001–022/076, RNF010–016/039, MVP áreas funcionais, ADR-0027/0040, RACS DES020–033/045, RA-DOC-008 v1.0.0. Nenhuma rota, componente, protótipo funcional ou teste implementado.
 
+## 2.9. M0.9.3 — Identidade visual e design system (aprovado em 06/12/2026)
+
+### Marca e fundamentos
+
+Direção Modern Technical Learning: minimalista, tecnológica, educacional, profissional e acolhedora. Superfícies neutras, azul primário, violeta para XP, bordas moderadas, sombras discretas, gradientes somente institucionais quando úteis, animações funcionais. Sem neon, glassmorphism excessivo ou celebrações que disputem atenção. Logotipo candidato combina livro aberto e nós conectados, sem imitar GitHub ou sugerir vínculo oficial; símbolo + nome, símbolo isolado/favicon, monocromáticas claras/escuras e uso institucional. Slogan aprovado: Open repositories. Structured learning. Arte definitiva pendente.
+
+### Tokens de cor candidatos
+
+| Token | Claro | Escuro |
+|---|---|---|
+| background | #F8FAFC | #0F172A |
+| surface | #FFFFFF | #111827 |
+| surface-muted | #F1F5F9 | #1E293B |
+| text-primary | #0F172A | #E2E8F0 |
+| text-secondary | #475569 | #94A3B8 |
+| border | #CBD5E1 | #334155 |
+| border-control | #64748B | #94A3B8 |
+| primary | #1D4ED8 | #93C5FD |
+| primary-hover | #1E40AF | #BFDBFE |
+| on-primary | #FFFFFF | #0F172A |
+| focus | #1D4ED8 | #93C5FD |
+| xp | #6D28D9 | #C4B5FD |
+
+| Feedback | Texto claro | Fundo claro | Texto escuro | Fundo escuro |
+|---|---|---|---|---|
+| success | #166534 | #DCFCE7 | #86EFAC | #14532D |
+| error | #991B1B | #FEE2E2 | #FCA5A5 | #7F1D1D |
+| warning | #92400E | #FEF3C7 | #FCD34D | #451A03 |
+| xp | #6D28D9 | #F5F3FF | #C4B5FD | #2E1065 |
+
+Separadores decorativos não substituem bordas necessárias de controles. Verde conclusão/sucesso, vermelho erro, âmbar atenção/revisão pendente, azul ação/em andamento, violeta XP. Ícone/texto além da cor. Razões matemáticas preliminares recalculadas a partir dos valores aprovados (WCAG luminância relativa):
+
+| Par | Claro | Escuro |
+|---|---|---|
+| text-primary/surface | 17.85:1 | 14.39:1 |
+| text-secondary/background | 7.24:1 | 6.96:1 |
+| on-primary/primary | 6.70:1 | 9.90:1 |
+| success texto/fundo | 6.49:1 | 6.49:1 |
+| error texto/fundo | 6.80:1 | 5.28:1 |
+| warning texto/fundo | 6.37:1 | 10.39:1 |
+| xp texto/fundo | 6.48:1 | 8.25:1 |
+
+Meta WCAG 2.2 AA: 4,5:1 texto normal, 3:1 texto grande e contraste não textual aplicável. Testar todos os estados, foco, composição e controles reais; não declarar conformidade. Tema light/dark/system, padrão system, LocalStorage repoacademy:device-preferences:v1, acompanhar mudança do sistema quando selecionado, fallback inválido, falha avisa não persistência, backup não substitui preferência local. Evitar flash de tema respeitando CSP.
+
+### Tipografia, espaçamento e adaptação
+
+Fontes nativas: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; código ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace. Sem fontes externas obrigatórias; eventual fonte própria hospedada com licença verificada. Escala xs/sm/base/lg/xl/2xl/3xl/4xl/5xl = 12/14/16/18/20/24/30/36/48 px de referência em rem; pesos 400/500/600/700; altura de linha títulos 1,2–1,3, interface/código 1,5, conteúdo 1,6–1,7. Texto educacional 16–18 px, largura aproximadamente 70ch, alinhamento à esquerda, links distinguíveis e sublinhados quando apropriado. Tabelas/código com rolagem própria acessível quando necessária, imagens proporcionais, respeitar RACS.
+
+Espaçamento: space-0/1/2/3/4/5/6/8/10/12/16 = 0/4/8/12/16/20/24/32/40/48/64 px; ícone/rótulo 8, relacionados 8–12, campos 12–16, cartões 16–24, seções 24–48, margem mobile 16 e desktop 24–32. Radius none/sm/md/lg/xl/full = 0/4/8/12/16 px/circular. Elevação 0 comum, 1 destaque, 2 menu/popover, 3 diálogo; sombras discretas. Breakpoints sm/md/lg/xl/2xl = 640/768/1024/1280/1536 px candidatos, adaptar conforme componentes; fluxos 360 px e refluxo equivalente 320 px conforme critérios WCAG aplicáveis. Mobile barra inferior, desktop sidebar, grades adaptativas 1–2/2–4, estrutura de curso expansível/lateral. Iconografia linear 24 px, compacta 16–20, traço aprox. 2, SVG confiável da aplicação, cor semântica; Lucide candidata, não adotada; não flexibilizar RACS para SVG externo.
+
+### Componentes candidatos
+
+| ID | Componente | Categoria |
+|---|---|---|
+| CMP001 | Button | Básico |
+| CMP002 | IconButton | Básico |
+| CMP003 | Link | Básico |
+| CMP004 | Card | Básico |
+| CMP005 | Badge | Básico |
+| CMP006 | Input | Básico |
+| CMP007 | Select | Básico |
+| CMP008 | Checkbox | Básico |
+| CMP009 | RadioGroup | Básico |
+| CMP010 | ProgressBar | Básico |
+| CMP011 | Separator | Básico |
+| CMP012 | Dialog | Interação/feedback |
+| CMP013 | AlertDialog | Interação/feedback |
+| CMP014 | Drawer | Interação/feedback |
+| CMP015 | Accordion | Interação/feedback |
+| CMP016 | Tabs | Interação/feedback |
+| CMP017 | Tooltip | Interação/feedback |
+| CMP018 | Alert | Interação/feedback |
+| CMP019 | Toast | Interação/feedback |
+| CMP020 | Skeleton | Interação/feedback |
+| CMP021 | Spinner | Interação/feedback |
+| CMP022 | EmptyState | Interação/feedback |
+| CMP023 | ErrorState | Interação/feedback |
+| CMP024 | Header | Navegação |
+| CMP025 | Sidebar | Navegação |
+| CMP026 | BottomNavigation | Navegação |
+| CMP027 | Breadcrumbs | Navegação |
+| CMP028 | ThemeSelector | Navegação |
+| CMP029 | CourseOutline | Navegação |
+| CMP030 | StudyNavigation | Navegação |
+| CMP031 | ContentCard | Educacional |
+| CMP032 | CourseCard | Educacional |
+| CMP033 | TrailCard | Educacional |
+| CMP034 | LessonItem | Educacional |
+| CMP035 | MarkdownContent | Educacional |
+| CMP036 | VideoPlayer | Educacional |
+| CMP037 | QuestionCard | Educacional |
+| CMP038 | AnswerOption | Educacional |
+| CMP039 | QuestionFeedback | Educacional |
+| CMP040 | Flashcard | Educacional |
+| CMP041 | ReviewRating | Educacional |
+| CMP042 | StatCard | Educacional |
+| CMP043 | XPIndicator | Educacional |
+| CMP044 | ReviewCounter | Educacional |
+
+Catálogo de responsabilidades, não backlog de criação antecipada. Button: primary/secondary/outline/ghost/destructive/icon; alturas candidatas 32/44/48 px, meta 44x44 nos controles móveis principais; default/hover/focus-visible/active/disabled/loading, rótulo acessível. Não confundir loading ou bloqueio de clique com idempotência. Cartões com título, descrição, metadados, progresso textual e ação quando pertinente, capa opcional. Alternativas com área inteira interativa e semântica RadioGroup, teclado, seleção distinta de confirmação. Flashcard frente sem resposta, revelar explicitamente, verso e ratings Errei/Difícil/Bom/Fácil (vermelho/âmbar/verde/azul complementares), dimensões/destaque equivalentes, sem incentivo visual a avaliação positiva. ProgressBar com proporção/denominador textual e nome acessível, não inventar valores ausentes.
+
+Feedback inline para questão/campo, toast para confirmação breve, alert para avisos importantes, dialog para interação contextual, alertdialog para confirmação destrutiva, errorstate para bloqueio de experiência; mensagens críticas persistentes, sucesso só após commit. Motion fast/normal/slow 100/200/300 ms, funcional, respeitar prefers-reduced-motion; sem flip ou celebração obrigatórios.
+
+### Implementação futura e governança
+
+ADR-0028: CSS Modules, CSS Custom Properties, HTML semântico, Radix seletivo para complexidade justificada; gráficos simples HTML/CSS/SVG inicialmente. Tokens primitivos/semânticos (ex. --color-primary, --space-4, --radius-md), tokens específicos só quando necessário. Temas por data-theme ou equivalente compatível com CSP. Estrutura candidata src/design-system/{tokens,themes,components,patterns}, componentes específicos nos módulos, assets/brand. Sem pacote/repositório independente, sem Storybook inicial. Reutilizar, documentar variantes, testar ambos temas, foco, teclado, nomes/estados acessíveis, leitores de tela, contraste, responsividade e movimento; dependências justificadas. Nenhum código, logotipo final ou protótipo renderizado executado.
+
+### Cenários planejados
+
+| ID | Cenário/resultado esperado |
+|---|---|
+| TUX030 | Alternar temas — legibilidade |
+| TUX031 | Mudar tema do sistema — acompanhar quando aplicável |
+| TUX032 | Teclado — foco visível |
+| TUX033 | Ampliar texto — acesso preservado |
+| TUX034 | 360 px — fluxos essenciais |
+| TUX035 | Refluxo 320 px equivalentes — critérios aplicáveis |
+| TUX036 | Feedback sem cor — compreensão |
+| TUX037 | Área completa de alternativa — interação confortável |
+| TUX038 | Movimento reduzido — reduzir animações |
+| TUX039 | Conteúdo sem capa — organização |
+| TUX040 | Quatro avaliações FSRS — compreensão |
+| TUX041 | Tabela/código extenso — navegação |
+| TUX042 | Diálogo por teclado — foco correto |
+| TUX043 | Falha de persistência — sem sucesso falso |
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DUX055 | Direção Modern Technical Learning |
+| DUX056 | Identidade minimalista, tecnológica e educacional |
+| DUX057 | Logotipo livro e nós conectados |
+| DUX058 | Preservar slogan institucional |
+| DUX059 | Azul primário |
+| DUX060 | Violeta para XP |
+| DUX061 | Paleta clara candidata |
+| DUX062 | Paleta escura candidata |
+| DUX063 | Cores semânticas de feedback |
+| DUX064 | Validar contraste de estados relevantes |
+| DUX065 | Tema do sistema padrão |
+| DUX066 | Fontes nativas inicialmente |
+| DUX067 | Escala tipográfica proposta |
+| DUX068 | Largura de leitura limitada |
+| DUX069 | Unidades relativas na tipografia |
+| DUX070 | Espaçamento baseado em quatro |
+| DUX071 | Arredondamentos e elevação |
+| DUX072 | Breakpoints candidatos |
+| DUX073 | Refluxo WCAG 2.2 |
+| DUX074 | Iconografia linear |
+| DUX075 | Avaliar biblioteca de ícones sem adoção automática |
+| DUX076 | Catálogo de 44 componentes candidatos |
+| DUX077 | Componentes incrementalmente |
+| DUX078 | Variantes e estados de botões |
+| DUX079 | Área inteira da alternativa interativa |
+| DUX080 | Avaliações FSRS com destaque equivalente |
+| DUX081 | Indicadores de progresso padronizados |
+| DUX082 | Feedback por contexto/severidade |
+| DUX083 | Animações curtas funcionais |
+| DUX084 | Respeitar movimento reduzido |
+| DUX085 | Design tokens semânticos |
+| DUX086 | CSS Modules e CSS Custom Properties |
+| DUX087 | Radix UI seletivamente |
+| DUX088 | Separar genéricos de domínio |
+| DUX089 | Design System no repositório principal |
+| DUX090 | 14 cenários adicionais de avaliação |
+
+Rastreabilidade: RNF010–021/039, RF072–074, ADR-0028/0040, DDM210–212, PUX001–016. Valores candidatos sujeitos à validação prática; contraste matemático não substitui testes.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
 |---|---|
 | M0.9.1 Princípios de UX e experiência educacional | Aprovado; DUX001–DUX022 |
 | M0.9.2 Arquitetura da informação e navegação | Aprovado; DUX023–DUX054 |
-| M0.9.3 Identidade visual e design system | Próximo |
-| M0.9.4 Dashboard, catálogo e biblioteca | Pendente |
+| M0.9.3 Identidade visual e design system | Aprovado; DUX055–DUX090 |
+| M0.9.4 Dashboard, catálogo e biblioteca | Próximo |
 | M0.9.5 Ambiente de aprendizagem e videoaulas | Pendente |
 | M0.9.6 Experiência de resolução de exercícios | Pendente |
 | M0.9.7 Flashcards e repetição espaçada | Pendente |
@@ -241,3 +410,4 @@ Rastreabilidade: UC001–014, UC015–018 por documentação/ferramentas externa
 |---|---|---|
 | 0.1.0 | 06/12/2026 | M0.9.1 aprovado: 16 PUX, 22 DUX e 15 TUX planejadas. |
 | 0.2.0 | 06/12/2026 | M0.9.2 aprovado: DUX023–DUX054, 22 RUX e 29 TUX planejadas no total. |
+| 0.3.0 | 06/12/2026 | M0.9.3 aprovado: DUX055–DUX090, 44 CMP, 43 TUX planejadas no total. |
