@@ -75,4 +75,6 @@
 
 - Configurações, backups e estados de exceção (M0.9.8) aprovados em 06/12/2026: RA-DOC-009 v0.8.0, DUX226–DUX264, UI017–UI023 e 162 TUX planejadas. Próximo bloco: wireframes, protótipos e consolidação. Nenhuma implementação ou teste realizado.
 
+- Refinamento de identidade visual (M0.9.9): escolha Aurora Liquid Glass nos temas claro e escuro aprovada em 06/12/2026, RA-DOC-009 v0.8.1. Protótipo local atualizado; consolidação visual e aprovação integral pendentes. Nenhuma implementação da aplicação.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

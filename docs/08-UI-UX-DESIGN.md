@@ -3,7 +3,7 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-009 |
-| Versão documental | 0.8.0 |
+| Versão documental | 0.8.1 |
 | Data | 06/12/2026 |
 | Estado | Em elaboração; M0.9.1–M0.9.8 aprovados |
 | Referências | RA-DOC-001/002/007/008 v1.0.0; RA-DOC-003–006 v1.1.0; ADR-0027/0040/0041 |
@@ -929,6 +929,17 @@ Documentação e ajuda: sobre, versão real, guia de estudante/backup, RACS/auto
 
 Rastreabilidade: UC011–014, MVP11–13, RF065–076, RN039–046, RNF010–016/027–036, DDM210–212/223–265/278, ADR-0013/0017–0019/0037/0040. Limites, proteção de armazenamento e recuperação dependem de PoCs. Nenhuma implementação ou teste executado.
 
+## 2.15. M0.9.9 — Refinamento da direção visual (escolha aprovada em 06/12/2026; consolidação pendente)
+
+Após comparar Frost Glass, Aurora Liquid Glass e Orbit, incluindo uma proposta intermediária híbrida, o responsável pelo produto escolheu exclusivamente **Aurora Liquid Glass nos temas claro e escuro**. A opção híbrida Aurora/Orbit fica superada. Este refinamento explícito complementa DUX055–064/085–088 e a seção 2.9: permite gradientes ambientais discretos na aplicação e translucidez controlada, em vez de restringir gradientes ao contexto institucional. Não autoriza glassmorphism excessivo, perda de contraste ou efeitos que disputem atenção com o estudo.
+
+- Um único Design System, dois temas e preferência system existente; mesmas 23 interfaces, rotas, componentes, regras de negócio e hierarquia informacional.
+- Vidro em navegação, cabeçalhos e destaques, com contornos, profundidade e gradientes azul/violeta; superfícies de leitura, alternativas, flashcards e diálogos estáveis, preservando legibilidade, foco, semântica e estados. Azul primário e violeta XP preservados; sem grade tecnológica ou geometria própria de Orbit.
+- Efeitos de blur, opacidade, raios e sombras são valores candidatos do protótipo, não garantia de conformidade ou desempenho. Prever alternativa opaca quando necessário, inclusive sem suporte ao filtro; respeitar preferências de movimento/transparência quando disponíveis. Validar contraste sobre composição real, teclado, refluxo e desempenho em navegadores suportados.
+- Protótipo HTML local atualizado para Aurora em ambos os temas: 138 verificações de renderização (23 interfaces × 3 viewports × 2 temas) no Chromium, sem erros JS ou overflow horizontal do contêiner detectados; troca de tema e navegação verificadas. Dados fictícios e operações simuladas; nenhuma validação da futura aplicação, WCAG formal ou medição de desempenho. Figma não atualizado nesta revisão. Artefatos visuais e aprovação integral do RA-DOC-009 continuam pendentes de consolidação/versionamento final.
+
+A escolha da direção visual é aprovada; DUX265–278 e TUX163–172 permanecem propostas para a aprovação integral, sem alterar os totais de DUX/TUX já aprovados. Nenhuma alteração no escopo, arquitetura, código ou deploy.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -941,7 +952,7 @@ Rastreabilidade: UC011–014, MVP11–13, RF065–076, RN039–046, RNF010–016
 | M0.9.6 Experiência de resolução de exercícios | Aprovado; DUX152–DUX189 |
 | M0.9.7 Flashcards e repetição espaçada | Aprovado; DUX190–DUX225 |
 | M0.9.8 Configurações, backups e estados de exceção | Aprovado; DUX226–DUX264 |
-| M0.9.9 Wireframes, protótipos e consolidação | Próximo |
+| M0.9.9 Wireframes, protótipos e consolidação | Direção Aurora aprovada; consolidação pendente |
 
 ## 4. Histórico
 
@@ -955,3 +966,4 @@ Rastreabilidade: UC011–014, MVP11–13, RF065–076, RN039–046, RNF010–016
 | 0.6.0 | 06/12/2026 | M0.9.6 aprovado: DUX152–DUX189, UI011–UI013, 105 TUX planejadas no total. |
 | 0.7.0 | 06/12/2026 | M0.9.7 aprovado: DUX190–DUX225, UI014–UI016, 132 TUX planejadas no total. |
 | 0.8.0 | 06/12/2026 | M0.9.8 aprovado: DUX226–DUX264, UI017–UI023, 162 TUX planejadas no total. |
+| 0.8.1 | 06/12/2026 | Escolha Aurora Liquid Glass nos dois temas; substitui proposta híbrida. M0.9.9 permanece aberto. |
