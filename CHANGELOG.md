@@ -79,4 +79,6 @@
 
 - RA-DOC-009 v1.0.0 aprovado em 06/12/2026: M0.9.9 concluído, 278 DUX, 172 TUX planejadas, 23 UI, 5 JUX. HTML Aurora e quatro SVGs versionados, capturas PNG pendentes de transferência. Próxima etapa M0.10 — Estratégia de Testes. Verificações do protótipo não constituem testes da aplicação.
 
+- Política de qualidade e estratégia geral (M0.10.1) aprovada em 06/12/2026: RA-DOC-010 v0.1.0, 12 PQT, 25 DTE e quatro QG candidatos. Próximo M0.10.2. Nenhum teste da aplicação implementado ou executado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

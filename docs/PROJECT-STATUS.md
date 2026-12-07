@@ -45,7 +45,9 @@ Atualização: 06/12/2026
 - M0.9.7: Flashcards e repetição espaçada aprovados em 06/12/2026 (DUX190–DUX225, UI014–UI016, TUX106–TUX132 planejadas).
 - M0.9.8: Configurações, backups e estados de exceção aprovados em 06/12/2026 (DUX226–DUX264, UI017–UI023, TUX133–TUX162 planejadas).
 - M0.9.9: Wireframes, protótipos e consolidação aprovados (DUX265–DUX278, TUX163–TUX172 planejadas, JUX001–JUX005); HTML Aurora e SVGs versionados em docs/ui-ux/.
-- M0.10: Estratégia de Testes (RA-DOC-010) — próxima etapa; iniciar M0.10.1 — Política de qualidade e estratégia geral.
+- M0.10: Estratégia de Testes (RA-DOC-010 v0.1.0) em elaboração.
+- M0.10.1: Política de qualidade e estratégia geral aprovada em 06/12/2026 (PQT001–PQT012, DTE001–DTE025, QG001–QG004 candidatos).
+- M0.10.2: Testes unitários e regras de negócio — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -133,6 +135,8 @@ Atualização: 06/12/2026
 
 - UI/UX aprovado: Aurora Liquid Glass em ambos os temas; HTML e quatro SVGs em docs/ui-ux/, 278 DUX, 172 TUX planejadas, 23 UI e 5 jornadas. Validar contraste, desempenho, acessibilidade, navegadores e usabilidade com participantes; PNGs locais pendentes de transferência, Figma anterior não sincronizado.
 
+- Estratégia de testes: 12 princípios, 25 decisões, níveis de teste, riscos, cobertura 80/70 como meta, fixtures, determinismo, gates, evidências e DoD. Nenhuma implementação de testes; próximos blocos detalham cenários.
+
 ## Decisões ainda a detalhar
 
 - Aplicação formal das licenças aprovadas (MIT e CC BY 4.0 por escopo), verificação de direitos de terceiros, permissões e criação futura dos repositórios planejados no ADR-0004.
@@ -148,7 +152,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os nove documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007–009 v1.0.0) e ADRs pertinentes. Retome M0.10.1 — Política de qualidade e estratégia geral (RA-DOC-010). Submeter decisões à aprovação, atualizar RA-DOC-010, índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
+Leia os nove documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007–009 v1.0.0) e ADRs pertinentes. Leia RA-DOC-010 v0.1.0. Retome M0.10.2 — Testes unitários e regras de negócio. Submeter decisões à aprovação, atualizar RA-DOC-010, índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
 
 ## Estado do GitHub
 
