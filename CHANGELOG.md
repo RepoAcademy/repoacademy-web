@@ -89,4 +89,6 @@
 
 - Testes do FSRS e gamificação (M0.10.5) aprovados em 07/12/2026: RA-DOC-010 v0.5.0, DTE088–DTE097, reutilização de TUN/TDM/INV/POC-DM. Próximo M0.10.6. Nenhum teste implementado/executado.
 
+- Testes End-to-End (M0.10.6) aprovados em 07/12/2026: RA-DOC-010 v0.6.0, DTE098–DTE109, reutilização de UC/AMVP/JUX/TUX. Próximo M0.10.7. Nenhum teste implementado/executado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

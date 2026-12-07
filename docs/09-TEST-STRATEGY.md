@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-010 |
-| Versão documental | 0.5.0 |
+| Versão documental | 0.6.0 |
 | Data | 07/12/2026 |
-| Estado | Em elaboração; M0.10.1–M0.10.5 aprovados |
+| Estado | Em elaboração; M0.10.1–M0.10.6 aprovados |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007–009 v1.0.0; ADR-0032/0033/0038/0040 |
 
 ## 1. Objetivo
@@ -531,6 +531,47 @@ Priorizar POC-DM03 (atomicidade), 04 (concorrência), 07 (serialização/reconst
 
 Versão, modelo, parâmetros concretos e resultados numéricos de referência pendentes de validação técnica. Nenhum teste, algoritmo ou integração implementado/executado.
 
+### 2.6. M0.10.6 — Testes End-to-End (aprovado em 07/12/2026)
+
+Referências: RA-DOC-004/005 v1.1.0, RA-DOC-009 v1.0.0, ADR-0032; 20 AMVP, 18 UC, 23 UI, 5 JUX e 172 TUX existentes. Playwright para fluxos completos pela perspectiva do estudante, integrando apresentação, casos de uso, domínio, infraestrutura e persistência. Selecionar jornadas por valor e risco; não reproduzir todas as combinações dos níveis inferiores.
+
+| Conjunto | Finalidade | Execução candidata |
+|---|---|---|
+| Smoke | Inicialização e disponibilidade de fluxos essenciais | CI e preview |
+| Critical | Jornadas críticas de aprendizagem e integridade | PRs e incrementos pertinentes |
+| Regression | Regressões de comportamentos implementados | Incrementos e releases |
+
+Condições obrigatórias de execução em M0.10.9. Seletores semânticos/acessíveis, comportamento observável, isolamento de contextos/dados, relógio e rede controláveis, aguardar condições em vez de tempos fixos, traces/screenshots em falha, investigar instabilidade sem mascarar com retries indiscriminados. Fixtures fictícias e respostas de rede controladas na suíte principal, complementadas por repositórios GitHub reais de referência. Avançar relógio para revisões sem espera real. Estrutura candidata incremental tests/e2e/{smoke,discovery,learning,assessment,review,portability,security,fixtures,helpers}.
+
+| Jornada | Verificações principais | Rastreabilidade |
+|---|---|---|
+| JUX001 Descoberta | Acesso sem autenticação, catálogo, importação válida/inválida, reimportação sem duplicação, segundo repositório sem mudança de código | UC001–UC004; AMVP001–AMVP004 |
+| JUX002 Aprendizagem | Navegação, material válido, conclusão explícita, progresso, 10 XP na primeira conclusão elegível, revisita sem duplicação, reabrir e retomar | UC005/006/010; AMVP005/011–013 |
+| JUX003 Prática | Gabarito não revelado antes de confirmar, correção após persistência, interrupção/retomada de sessão e rascunhos, resultado consistente, nova tentativa sem apagar histórico | UC007; AMVP006–007 |
+| JUX004 Retenção | Novo cartão avaliado/agendado, revelação sem efeito, vencimento, revisão regular elegível +5 XP, interrupção e reabertura preservam avaliações/agenda | UC008–009; AMVP008–011/013 |
+| JUX005 Portabilidade | Exportar backup, restaurar em outro perfil, rejeitar inválido, cancelar sem alteração, confirmar substituição, exclusão definitiva limitada ao escopo aprovado | UC011–014; AMVP014–015 |
+
+Fluxos complementares: remoção/readição com histórico; dashboard coerente; preferências de aparência persistidas; links diretos e rotas inválidas; impedir execução de conteúdo externo não autorizado; player controlado somente após interação explícita; recuperação sem sucesso falso; concorrência entre abas; responsividade desktop/mobile. UC015–UC018 também verificados por contratos, ferramentas de autoria e processos externos ao navegador.
+
+Matriz automatizada: Chromium principal, Firefox, WebKit e viewports móveis. RNF037: duas versões estáveis mais recentes de Chrome/Edge/Firefox/Safari na data de validação da release; WebKit não equivale a Safari real, emulação não substitui dispositivos físicos. Detalhar matriz em M0.10.7. Não executar operações destrutivas em dados reais.
+
+| ID | Decisão aprovada |
+|---|---|
+| DTE098 | Utilizar Playwright para testes End-to-End. |
+| DTE099 | Organizar a estratégia em conjuntos Smoke, Critical e Regression. |
+| DTE100 | Reutilizar as cinco jornadas JUX como referência principal. |
+| DTE101 | Rastrear jornadas aos casos de uso, critérios AMVP e cenários TUX existentes. |
+| DTE102 | Verificar comportamentos observáveis mediante seletores semânticos e acessíveis. |
+| DTE103 | Isolar contextos de navegador, armazenamento e fixtures entre testes. |
+| DTE104 | Utilizar relógio e comunicação externa controláveis para garantir reprodutibilidade. |
+| DTE105 | Complementar simulações com integrações reais de referência. |
+| DTE106 | Verificar persistência, recuperação e fluxos destrutivos de maneira controlada. |
+| DTE107 | Registrar evidências de falhas e investigar instabilidades sem mascará-las com retries. |
+| DTE108 | Preservar a matriz de compatibilidade RNF037, distinguindo emulação de validação real. |
+| DTE109 | Evitar duplicação indiscriminada de cenários já verificados em níveis inferiores. |
+
+Reutilizar UC, AMVP, JUX e TUX, sem novo catálogo redundante, ADR ou dependência. Conjuntos e estrutura de diretórios candidatos; matriz CI pendente de M0.10.9. Nenhum código/teste implementado ou executado.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -540,8 +581,8 @@ Versão, modelo, parâmetros concretos e resultados numéricos de referência pe
 | M0.10.3 Testes da especificação RACS e validação | Aprovado; DTE054–DTE075, CONF001–CONF020 reutilizados, TRC001–TRC054 e PRC001–PRC008 planejados |
 | M0.10.4 Testes de integração e persistência | Aprovado; DTE076–DTE087; TDM/INV/POC-DM reutilizados |
 | M0.10.5 Testes do FSRS e gamificação | Aprovado; DTE088–DTE097; TUN/TDM/INV/POC-DM reutilizados |
-| M0.10.6 Testes End-to-End | Próximo |
-| M0.10.7 Acessibilidade, usabilidade e compatibilidade | Pendente |
+| M0.10.6 Testes End-to-End | Aprovado; DTE098–DTE109; UC/AMVP/JUX/TUX reutilizados |
+| M0.10.7 Acessibilidade, usabilidade e compatibilidade | Próximo |
 | M0.10.8 Desempenho, resiliência e recuperação | Pendente |
 | M0.10.9 Automação, CI e Quality Gates | Pendente |
 | M0.10.10 Rastreabilidade e consolidação | Pendente |
@@ -555,3 +596,4 @@ Versão, modelo, parâmetros concretos e resultados numéricos de referência pe
 | 0.3.0 | 07/12/2026 | M0.10.3 aprovado; 22 DTE, 20 CONF reutilizados, 54 TRC e 8 PRC planejados; 75 DTE acumuladas. Nenhum teste executado. |
 | 0.4.0 | 07/12/2026 | M0.10.4 aprovado; 12 DTE, 158 TDM, 100 INV e 15 POC-DM reutilizados; 87 DTE acumuladas. Nenhum teste executado. |
 | 0.5.0 | 07/12/2026 | M0.10.5 aprovado; 10 DTE, reutilização de TUN/TDM/INV/POC-DM; 97 DTE acumuladas. Nenhum teste executado. |
+| 0.6.0 | 07/12/2026 | M0.10.6 aprovado; 12 DTE, reutilização de UC/AMVP/JUX/TUX; 109 DTE acumuladas. Nenhum teste executado. |
