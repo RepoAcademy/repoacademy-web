@@ -87,4 +87,6 @@
 
 - Testes de integração e persistência (M0.10.4) aprovados em 07/12/2026: RA-DOC-010 v0.4.0, DTE076–DTE087, reutilização de 158 TDM, 100 INV e 15 POC-DM. Próximo M0.10.5. Nenhum teste implementado/executado.
 
+- Testes do FSRS e gamificação (M0.10.5) aprovados em 07/12/2026: RA-DOC-010 v0.5.0, DTE088–DTE097, reutilização de TUN/TDM/INV/POC-DM. Próximo M0.10.6. Nenhum teste implementado/executado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

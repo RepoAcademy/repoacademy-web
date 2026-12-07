@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-010 |
-| Versão documental | 0.4.0 |
+| Versão documental | 0.5.0 |
 | Data | 07/12/2026 |
-| Estado | Em elaboração; M0.10.1–M0.10.4 aprovados |
+| Estado | Em elaboração; M0.10.1–M0.10.5 aprovados |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007–009 v1.0.0; ADR-0032/0033/0038/0040 |
 
 ## 1. Objetivo
@@ -506,6 +506,31 @@ RABF: exportar vazio/completo, restaurar em outro navegador, rejeitar inválido,
 
 Abordagem documental enxuta: reutilizar TDM/INV, TUN, ADRs e evidências por níveis; detalhar novos casos apenas quando necessário. Sequência de incrementos de implementação permanece candidata, sujeita à aprovação no roadmap. Nenhum teste, banco ou migração implementado/executado.
 
+### 2.5. M0.10.5 — Testes do FSRS e gamificação (aprovado em 07/12/2026)
+
+Referências: RA-DOC-008 v1.0.0; ADR-0014/0020/0021/0022/0025. Prioridade alta com integridade crítica. Testar uso correto de ts-fsrs pelo adaptador, não reimplementar o algoritmo. Unidade: regras e filas; contrato: entradas/saídas do Scheduler Port/Adapter; integração: estado, histórico e XP; E2E: jornada; PoC: viabilidade, configuração e comportamento. Preservar retenção desejada inicial 90% (não garantia de retenção real), parâmetros padrão do modelo selecionado, fuzzing inicialmente desabilitado, relógio controlável, sem otimização individual/configuração avançada no MVP. Fixar versão exata da biblioteca/modelo após PoC. Mapear Errei/Again, Difícil/Hard, Bom/Good, Fácil/Easy; resposta declarada incorreta exige Errei. Transições novo/aprendizagem/revisão/reaprendizagem conforme modelo/configuração. Não fixar intervalos numéricos antecipadamente.
+
+Reutilizar TUN062–TUN074, TDM058–TDM078 e INV038–INV052: importação sem estados artificiais, revelação sem mudança, primeira avaliação, quatro classificações, ciclo regular criado/consumido, Errei elegível, reaprendizagem sem XP, reenvio, concorrência, rollback, preservação após interrupção, filas, curso concluído, inconsistência temporal, restauração, configuração incompatível e cálculo reproduzível. Vencimento exato TDM017. Casos de referência após PoC: versão da biblioteca/modelo, configuração, estado anterior, instante, avaliação, estado/agendamento esperados; oráculos independentes ou resultados de referência verificados. Atualizações não alteram comportamento silenciosamente; validar regressões, compatibilidade e migração explícita quando pertinente.
+
+XP: primeira conclusão de aula lógica +10; revisão regular elegível +5, inclusive Errei; primeiro estudo, etapas curtas de aprendizagem/reaprendizagem, exercício, revelação e reenvio não geram XP. Reutilizar TUN075–TUN089, TDM079–TDM098 e INV053–INV064; preservar unicidade por identidade lógica/ciclo consumido, fluxo recompensável único por cartão lógico, aprendizagem normal sem XP equivalente em outros snapshots, histórico e valores de política anteriores após remoção/mudança; ledger canônico, soma dos eventos. Testar atomicidade de recompensa elegível com ação e concorrência; falha obrigatória aborta conjunto. Exemplo: concluir A (+10), consultar A (+0), concluir B (+10), primeiro estudo (+0), revisão regular elegível (+5), reenvio (+0), outro ciclo regular elegível (+5): total 30 XP. Sem antifraude complexo, níveis, ranking, conquistas ou streaks no MVP.
+
+Priorizar POC-DM03 (atomicidade), 04 (concorrência), 07 (serialização/reconstrução FSRS), 08 (ciclos regulares), 12 (backup extenso) e 15 (equivalência lógica), nos incrementos pertinentes. Sem novo ADR, dependência ou catálogo redundante.
+
+| ID | Decisão aprovada |
+|---|---|
+| DTE088 | Testar o contrato do agendador independentemente da interface e da persistência. |
+| DTE089 | Utilizar relógio, configuração e versão controlados nos testes FSRS. |
+| DTE090 | Criar casos de referência após fixar a versão e o modelo do agendador. |
+| DTE091 | Verificar regressões de agendamento em atualizações de dependências. |
+| DTE092 | Testar classificações, transições, ciclos regulares e filas de revisão. |
+| DTE093 | Verificar preservação de estados, configurações e histórico após restauração. |
+| DTE094 | Verificar elegibilidade, unicidade e valores das recompensas XP. |
+| DTE095 | Testar concorrência e atomicidade entre aprendizagem, avaliações e recompensas. |
+| DTE096 | Verificar o total de XP a partir dos eventos canônicos, preservando valores históricos. |
+| DTE097 | Reutilizar os cenários TUN, TDM, INV e POC-DM pertinentes, sem criar catálogo redundante. |
+
+Versão, modelo, parâmetros concretos e resultados numéricos de referência pendentes de validação técnica. Nenhum teste, algoritmo ou integração implementado/executado.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -514,8 +539,8 @@ Abordagem documental enxuta: reutilizar TDM/INV, TUN, ADRs e evidências por ní
 | M0.10.2 Testes unitários e regras de negócio | Aprovado; DTE026–DTE053, TUN001–TUN099 e PTU001–PTU012 planejados |
 | M0.10.3 Testes da especificação RACS e validação | Aprovado; DTE054–DTE075, CONF001–CONF020 reutilizados, TRC001–TRC054 e PRC001–PRC008 planejados |
 | M0.10.4 Testes de integração e persistência | Aprovado; DTE076–DTE087; TDM/INV/POC-DM reutilizados |
-| M0.10.5 Testes do FSRS e gamificação | Próximo |
-| M0.10.6 Testes End-to-End | Pendente |
+| M0.10.5 Testes do FSRS e gamificação | Aprovado; DTE088–DTE097; TUN/TDM/INV/POC-DM reutilizados |
+| M0.10.6 Testes End-to-End | Próximo |
 | M0.10.7 Acessibilidade, usabilidade e compatibilidade | Pendente |
 | M0.10.8 Desempenho, resiliência e recuperação | Pendente |
 | M0.10.9 Automação, CI e Quality Gates | Pendente |
@@ -529,3 +554,4 @@ Abordagem documental enxuta: reutilizar TDM/INV, TUN, ADRs e evidências por ní
 | 0.2.0 | 07/12/2026 | M0.10.2 aprovado; 28 DTE, 99 TUN e 12 PTU planejados; 53 DTE acumuladas. Nenhum teste implementado ou executado. |
 | 0.3.0 | 07/12/2026 | M0.10.3 aprovado; 22 DTE, 20 CONF reutilizados, 54 TRC e 8 PRC planejados; 75 DTE acumuladas. Nenhum teste executado. |
 | 0.4.0 | 07/12/2026 | M0.10.4 aprovado; 12 DTE, 158 TDM, 100 INV e 15 POC-DM reutilizados; 87 DTE acumuladas. Nenhum teste executado. |
+| 0.5.0 | 07/12/2026 | M0.10.5 aprovado; 10 DTE, reutilização de TUN/TDM/INV/POC-DM; 97 DTE acumuladas. Nenhum teste executado. |
