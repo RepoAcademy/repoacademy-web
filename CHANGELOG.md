@@ -71,4 +71,6 @@
 
 - Experiência de resolução de exercícios (M0.9.6) aprovada em 06/12/2026: RA-DOC-009 v0.6.0, DUX152–DUX189, UI011–UI013 e 105 TUX planejadas. Próximo bloco: flashcards e repetição espaçada. Nenhum protótipo, implementação ou teste realizado.
 
+- Flashcards e repetição espaçada (M0.9.7) aprovados em 06/12/2026: RA-DOC-009 v0.7.0, DUX190–DUX225, UI014–UI016 e 132 TUX planejadas. Próximo bloco: configurações, backups e estados de exceção. Nenhum protótipo, implementação ou teste realizado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

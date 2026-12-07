@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-009 |
-| Versão documental | 0.6.0 |
+| Versão documental | 0.7.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.9.1–M0.9.6 aprovados |
+| Estado | Em elaboração; M0.9.1–M0.9.7 aprovados |
 | Referências | RA-DOC-001/002/007/008 v1.0.0; RA-DOC-003–006 v1.1.0; ADR-0027/0040/0041 |
 
 ## 1. Objetivo
@@ -705,6 +705,115 @@ Verificar geração, inclusão ativa e versão, sessão/recordVersion, identidad
 
 Rastreabilidade: UC007, MVP06/09/11, RF021/023–031/052/065–066/070, RN017–021/023, RNF010–016/034, DES053–062/067–070, DDM107–122/129–131/271, ADR-0014/0019/0023/0024/0040. Nenhum componente, protótipo funcional ou teste executado.
 
+## 2.13. M0.9.7 — Flashcards e repetição espaçada (aprovado em 06/12/2026)
+
+### Interfaces
+
+| ID | Interface | Rota | UC/RF |
+|---|---|---|---|
+| UI014 | Estudo de novos flashcards | RUX019 | UC008; RF034–039 |
+| UI015 | Central de revisões | RUX007 | UC009; RF042–046 |
+| UI016 | Sessão de revisão programada | RUX022 | UC009; RF034–038/041–046/059 |
+
+Compartilhar Flashcard e ReviewRating, sem duplicar agendador. FSRS via adapter aprovado, versão exata e parâmetros efetivos sujeitos a PoC. Sem editor, configuração avançada, otimização individual, histórico detalhado de revisão na interface (RF047 postergado), metas, streaks ou push. Histórico persistido desde MVP. Novos = sem avaliação confirmada; pendentes = dueAt <= agora (incluindo etapas curtas); futuros = dueAt > agora. Estados internos learning/review/relearning não precisam dominar a interface.
+
+### Novos cartões e experiência de concentração
+
+UI014 apresenta contexto da aula, contagens derivadas de novos, vencidos, futuros e indisponíveis conforme definições e estados disponíveis; orientar tentativa de recordar antes de revelar e priorizar pendentes sem bloquear novos. Sem limite diário obrigatório. UI014/UI016 usam FocusLayout, um cartão por vez, saída acessível, contexto de origem/snapshot, contadores e ação revelar. Frente inicialmente sem verso (inclusive árvore de acessibilidade); após ação explícita, manter frente e resposta visíveis, Markdown seguro, sem rotação obrigatória. Abrir, revelar, encerrar ou prévia não alteram agenda. Client-side não garante sigilo técnico absoluto.
+
+ReviewRating: Errei/Again = não recordou corretamente; Difícil/Hard = recordou corretamente com dificuldade; Bom/Good = esforço razoável; Fácil/Easy = facilidade. Quatro opções com dimensões/destaque equivalentes, sem avaliação padrão, cor complementar, descrições textuais, desktop lado a lado quando couber/mobile 2 colunas, meta de toque 44px. Clique na classificação confirma diretamente; comunicar esse efeito. Desabilitar durante processamento, não substituir garantias transacionais. Sem desfazer no MVP. Mostrar próximo dueAt efetivamente persistido após commit, formatação local relativa/absoluta conforme contexto; não inventar intervalos. Prévia antes da avaliação somente se PoC validar cálculo real não mutante e invalidação por mudança de estado. Sem prometer retenção real de 90%.
+
+### Central e filas
+
+UI015 orientada à ação: disponíveis agora, iniciar, pendências indisponíveis, distribuição por conteúdo, próximos vencimentos e explicação breve. Estados distintos sem cartões estudados, sem vencidos, pendências indisponíveis e falha de leitura; declarar em dia somente se dados suficientes e nenhuma pendência efetiva. Contagens separadas para disponíveis, indisponíveis, incompatíveis e suspensos, sem zeros artificiais. Novos em ordem educacional; pendentes do vencimento mais antigo; futuros do mais próximo; desempate por identidade estável. Atualizar filas com relógio/avaliação/alterações de inclusão; não ordenar por XP nem antecipar cartões futuros. Etapas curtas reaparecem apenas quando vencidas.
+
+DUX209 delimita DUX046/144: novos por aula; revisões globais ou restritas ao contexto de conteúdo/curso/aula como subconjunto da fila já vencida e elegível, sem criar seleção arbitrária de cartões, filtros avançados por módulo, baralhos/sessões personalizadas ou prática antecipada. RF040 permanece postergado; não reivindicar sua implementação integral. Revisão contextual não altera estado, agendamento ou identidade. Próximos vencimentos: agrupamentos mutuamente exclusivos (restante de hoje, amanhã, demais dias no horizonte dos próximos 7 dias, depois), pelo calendário local e apenas futuros, sem misturar vencidos. Mostrar como agenda atual sujeita a novas avaliações, não previsão de carga garantida; sem calendário avançado/simulação.
+
+### Sessão, XP e continuidade
+
+UI016 apresenta origem e versão para distinguir snapshots. Fila dinâmica, não percentual rígido; contadores de avaliações confirmadas nesta sessão, cartões distintos, pendentes disponíveis e indisponíveis, XP concedido. Novos podem usar contagem de conjunto inicial explicitamente identificado. Não confundir distribuição de ratings com acerto/domínio. Encerrar livremente, preservar confirmadas, não alterar cartão não avaliado; sem ReviewSession persistida, ao retornar reconstruir fila, sem promessa de mesmo cartão. Resumo temporário de avaliações confirmadas, cartões distintos, distribuição por rating, XP efetivo, pendências atuais; continuar ou voltar, sem nova entidade ou histórico de sessão. Se encerramento durante gravação, comunicar resultado efetivo antes de declarar sessão encerrada.
+
+XP conforme DDM162–189: +5 somente revisão regular anterior vencida elegível, inclusive Errei, ciclo único e fluxo recompensável único por cartão lógico fixado na primeira recompensa, sem transferência automática entre snapshots. Novo, revelação, aprendizagem/reaprendizagem curta, duplicação e fluxo não recompensável não geram XP adicional; ausência legítima não invalida revisão. Feedback discreto após commit, não antecipar recompensa por cartão nem incentivar rating positivo. Curso concluído continua na fila; removido suspende participação preservando estado, readição compatível recupera agenda. 
+
+### Falhas e acessibilidade
+
+Validar definição, frente/verso e recursos indispensáveis, estado/revisão/configuração, inclusão, geração, recordVersion, ciclo e relógio. Reenvio equivalente recupera resultado, conflito não reaplica rating a estado diferente; avisar alteração concorrente e reconstruir fila. Falha de cálculo/escrita preserva último estado confirmado, não avançar falsamente; tentar novamente só com precondições válidas. Incompatibilidade FSRS, origem indisponível, remoção, relógio anterior à avaliação ou restauração recebem orientação contextual. Teclado, frente sem resposta acessível antes de revelar, anúncio/foco apropriado após revelação e avaliação, alt, rótulos, toque, zoom/refluxo e movimento reduzido; sem atalhos globais de tecla única inicialmente.
+
+### Cenários planejados
+
+| ID | Cenário/resultado esperado |
+|---|---|
+| TUX106 | Novos pela aula — identificar modalidade |
+| TUX107 | Frente — não revelar resposta |
+| TUX108 | Revelar — verso acessível |
+| TUX109 | Encerrar após revelar — sem alterar agenda |
+| TUX110 | Errei/Difícil — distinguir |
+| TUX111 | Bom/Fácil — compreender |
+| TUX112 | Avaliar novo — agendamento sem XP |
+| TUX113 | Próximo vencimento — interpretar data registrada |
+| TUX114 | Central sem estudados — orientação |
+| TUX115 | Sem vencidos — próximas revisões |
+| TUX116 | Indisponíveis — distinguir de disponíveis |
+| TUX117 | Revisão global — ordenação aprovada |
+| TUX118 | Escopo contextual — somente elegíveis |
+| TUX119 | Etapa curta vence — atualizar fila |
+| TUX120 | Regular elegível — XP após commit |
+| TUX121 | Errei elegível — sem penalizar recompensa |
+| TUX122 | Reaprendizagem — sem XP |
+| TUX123 | Encerrar parcialmente — preservar confirmadas |
+| TUX124 | Resumo — distinguir avaliações e cartões únicos |
+| TUX125 | Retornar — reconstruir fila atual |
+| TUX126 | Curso concluído — preservar agenda |
+| TUX127 | Remover/readicionar — recuperar agenda |
+| TUX128 | Duas abas — impedir operação obsoleta |
+| TUX129 | Falha de persistência — sem confirmação |
+| TUX130 | Relógio inconsistente — preservar estado |
+| TUX131 | Smartphone — conforto |
+| TUX132 | Teclado — acessibilidade |
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DUX190 | Interfaces UI014–UI016 |
+| DUX191 | Compartilhar componentes de estudo/revisão |
+| DUX192 | Simplificar apresentação dos estados FSRS |
+| DUX193 | Separar novos, pendentes e futuros |
+| DUX194 | Recomendar pendentes antes de novos sem bloquear |
+| DUX195 | FocusLayout nas sessões |
+| DUX196 | Um cartão por vez |
+| DUX197 | Recuperação ativa antes de revelar |
+| DUX198 | Manter frente visível junto ao verso |
+| DUX199 | Sem rotação obrigatória |
+| DUX200 | Explicar quatro classificações |
+| DUX201 | Destaque equivalente nas avaliações |
+| DUX202 | Confirmação direta pelo botão de avaliação |
+| DUX203 | Sem desfazer avaliações no MVP |
+| DUX204 | Comunicar agendamento após confirmação |
+| DUX205 | Prévia de intervalos condicionada à PoC |
+| DUX206 | Central orientada à ação |
+| DUX207 | Distinguir ausência de pendências e indisponibilidade |
+| DUX208 | Ordenação determinística |
+| DUX209 | Delimitar revisões contextuais sem ampliar RF040 |
+| DUX210 | Sem revisão antecipada de futuros |
+| DUX211 | Atualizar filas por vencimento/avaliação |
+| DUX212 | Sem percentual rígido para filas dinâmicas |
+| DUX213 | Distinguir avaliações e cartões únicos |
+| DUX214 | Encerramento livre |
+| DUX215 | Reconstruir fila sem ReviewSession |
+| DUX216 | Resumo temporário |
+| DUX217 | XP só após concessão efetiva |
+| DUX218 | Não incentivar classificação positiva por recompensa |
+| DUX219 | Agrupamento simples de próximos vencimentos |
+| DUX220 | Revisões de cursos concluídos preservadas |
+| DUX221 | Comunicar suspensão de removidos |
+| DUX222 | Tratar concorrência e obsolescência |
+| DUX223 | Estados de falha e incompatibilidade |
+| DUX224 | Acessibilidade na revelação/avaliação |
+| DUX225 | 27 cenários adicionais de avaliação |
+
+Rastreabilidade: UC008–009, MVP07–08/10–11, RF034–039/041–046/059/064, RN024–035/037, RNF010–016/034, DES063–071, DDM132–189, ADR-0019/0020–0022/0025/0040. Nenhum agendador, componente, protótipo funcional ou teste executado.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -715,8 +824,8 @@ Rastreabilidade: UC007, MVP06/09/11, RF021/023–031/052/065–066/070, RN017–
 | M0.9.4 Dashboard, catálogo e biblioteca | Aprovado; DUX091–DUX120 |
 | M0.9.5 Ambiente de aprendizagem e videoaulas | Aprovado; DUX121–DUX151 |
 | M0.9.6 Experiência de resolução de exercícios | Aprovado; DUX152–DUX189 |
-| M0.9.7 Flashcards e repetição espaçada | Próximo |
-| M0.9.8 Configurações, backups e estados de exceção | Pendente |
+| M0.9.7 Flashcards e repetição espaçada | Aprovado; DUX190–DUX225 |
+| M0.9.8 Configurações, backups e estados de exceção | Próximo |
 | M0.9.9 Wireframes, protótipos e consolidação | Pendente |
 
 ## 4. Histórico
@@ -729,3 +838,4 @@ Rastreabilidade: UC007, MVP06/09/11, RF021/023–031/052/065–066/070, RN017–
 | 0.4.0 | 06/12/2026 | M0.9.4 aprovado: DUX091–DUX120, UI001–UI009, 61 TUX planejadas no total. |
 | 0.5.0 | 06/12/2026 | M0.9.5 aprovado: DUX121–DUX151, UI010, 81 TUX planejadas no total. |
 | 0.6.0 | 06/12/2026 | M0.9.6 aprovado: DUX152–DUX189, UI011–UI013, 105 TUX planejadas no total. |
+| 0.7.0 | 06/12/2026 | M0.9.7 aprovado: DUX190–DUX225, UI014–UI016, 132 TUX planejadas no total. |
