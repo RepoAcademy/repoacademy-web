@@ -11,7 +11,7 @@
 | RA-DOC-007 | Especificação de Conteúdos | [06-CONTENT-SPECIFICATION.md](06-CONTENT-SPECIFICATION.md) | Aprovado 1.0.0 |
 | RA-DOC-008 | Modelagem de Dados | [07-DATA-MODEL.md](07-DATA-MODEL.md) | Aprovado 1.0.0 |
 | RA-DOC-009 | Design UI/UX | [08-UI-UX-DESIGN.md](08-UI-UX-DESIGN.md) | Aprovado 1.0.0 |
-| RA-DOC-010 | Estratégia de Testes | [09-TEST-STRATEGY.md](09-TEST-STRATEGY.md) | Em elaboração 0.1.0; M0.10.1 aprovado |
+| RA-DOC-010 | Estratégia de Testes | [09-TEST-STRATEGY.md](09-TEST-STRATEGY.md) | Em elaboração 0.2.0; M0.10.1–M0.10.2 aprovados |
 | RA-DOC-011 | Segurança | 10-SECURITY.md | Pendente |
 | RA-DOC-012 | Roadmap | 11-ROADMAP.md | Pendente |
 | RA-DOC-013 | Registro de Riscos | 12-RISK-REGISTER.md | Pendente |

@@ -81,4 +81,6 @@
 
 - Política de qualidade e estratégia geral (M0.10.1) aprovada em 06/12/2026: RA-DOC-010 v0.1.0, 12 PQT, 25 DTE e quatro QG candidatos. Próximo M0.10.2. Nenhum teste da aplicação implementado ou executado.
 
+- Testes unitários e regras de negócio (M0.10.2) aprovados em 07/12/2026: RA-DOC-010 v0.2.0, DTE026–DTE053, 99 TUN e 12 PTU planejados. Próximo M0.10.3. Nenhum teste da aplicação implementado ou executado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
