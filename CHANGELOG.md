@@ -85,4 +85,6 @@
 
 - Testes da especificação RACS e validação (M0.10.3) aprovados em 07/12/2026: RA-DOC-010 v0.3.0, DTE054–DTE075, 20 CONF reutilizados, 54 TRC e 8 PRC planejados. Próximo M0.10.4. Nenhum schema, validador ou teste implementado/executado.
 
+- Testes de integração e persistência (M0.10.4) aprovados em 07/12/2026: RA-DOC-010 v0.4.0, DTE076–DTE087, reutilização de 158 TDM, 100 INV e 15 POC-DM. Próximo M0.10.5. Nenhum teste implementado/executado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-010 |
-| Versão documental | 0.3.0 |
+| Versão documental | 0.4.0 |
 | Data | 07/12/2026 |
-| Estado | Em elaboração; M0.10.1–M0.10.3 aprovados |
+| Estado | Em elaboração; M0.10.1–M0.10.4 aprovados |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007–009 v1.0.0; ADR-0032/0033/0038/0040 |
 
 ## 1. Objetivo
@@ -466,6 +466,46 @@ Referências: ADR-0009/0029; DES127–DES135.
 
 PRC006 pressupõe identidade, disponibilidade e abrangência equivalentes. Mitigar divergência entre ferramentas, dependência de rede, confiança excessiva no schema, acoplamento ao Ajv, incompatibilidade, duplicação CONF/TRC e falsa certificação com núcleo compartilhado, fixtures, oráculos normativos, limites, curadoria e rastreabilidade. Todos os cenários/propriedades são planejados, sem schemas, validadores, testes ou repositórios adicionais implementados. Consolidação de rastreabilidade em M0.10.10.
 
+### 2.4. M0.10.4 — Testes de integração e persistência (aprovado em 07/12/2026)
+
+Verificar colaboração entre módulos, armazenamento e integridade individual. Referências: RA-DOC-008 v1.0.0, ADR-0012/0014/0015/0018/0019, M0.10.1–3. Vitest + Dexie + fake-indexeddb para integração local de repositórios, índices e transações; Playwright com IndexedDB real para persistência, concorrência e comportamento do navegador; navegadores reais para quotas, disponibilidade, particularidades e compatibilidade. Simulação não substitui evidência real. Isolar bancos, fixtures, relógio e estados; não usar dados reais.
+
+Reutilizar 158 TDM, 100 INV e 15 POC-DM, sem novo catálogo redundante. Distribuição por responsabilidade, não obrigação de executar todos em integração:
+
+| Grupo | Referências |
+|---|---|
+| Identidades e versões | TDM001–TDM016 |
+| Importação, biblioteca e cache | TDM018–TDM035 |
+| Progresso e questionários | TDM036–TDM057 |
+| Flashcards e FSRS | TDM058–TDM078 |
+| Gamificação e XP | TDM079–TDM098 |
+| Banco, índices e transações | TDM099–TDM120 |
+| Backups, migrações e exclusão | TDM121–TDM148 |
+| Integridade e refinamentos | TDM149–TDM158 |
+
+TDM017 reutilizado em revisão (vencimento exato). Priorizar PoCs de integridade/persistência conforme risco; manter demais experimentos aplicáveis.
+
+Atomicidade: importação (referências duráveis/biblioteca), primeiro acesso (progresso/posição quando aplicável), conclusão (progresso/XP elegível), confirmação (sessão/tentativa/rascunho), avaliação (estado/histórico/XP elegível), restauração (conjunto individual), exclusão definitiva (dados abrangidos/geração). Incluir controles e stores exigidos pelo modelo aprovado. Induzir falhas intermediárias e verificar rollback integral, sem sucesso antes do commit. Concorrência: duas abas concluem mesma aula (XP único), confirmam mesma questão (tentativa única), avaliam mesmo cartão (rejeitar obsoleta), iniciam mesma atividade (uma sessão ativa); restauração invalida geração anterior; remoção impede escritas obsoletas; alterações após prévia exigem reconfirmação. Verificar recordVersion, dataRevision, dataGenerationId e índices únicos dentro da transação; consultas reativas não garantem integridade. Separar cache recuperável dos duráveis.
+
+RABF: exportar vazio/completo, restaurar em outro navegador, rejeitar inválido, cancelar sem alteração, induzir falha/rollback, preservar histórico internamente válido sem GitHub, exportar com escrita concorrente de forma consistente, round-trip exportar/restaurar/exportar com equivalência lógica (excluir controles locais reconstruíveis conforme RA-DOC-008). Migrações: inicializar schema físico 1; testar migrações reais quando introduzidas, não criar v2 fictícia agora; preservar registros, tratar bloqueios por abas, impedir escrita incompatível e não apagar banco automaticamente em falha.
+
+| ID | Decisão aprovada |
+|---|---|
+| DTE076 | Reutilizar os 158 cenários TDM existentes, distribuídos pelos níveis de teste apropriados. |
+| DTE077 | Utilizar Vitest, Dexie e fake-indexeddb para integração automatizada local. |
+| DTE078 | Complementar a simulação com IndexedDB real em navegadores. |
+| DTE079 | Verificar índices, chaves compostas e restrições de unicidade. |
+| DTE080 | Testar atomicidade mediante falhas induzidas e rollback. |
+| DTE081 | Verificar concorrência, idempotência e rejeição de operações obsoletas. |
+| DTE082 | Testar separação entre cache recuperável e dados individuais. |
+| DTE083 | Verificar exportação, restauração e equivalência lógica do RABF. |
+| DTE084 | Testar migrações reais quando introduzidas, preservando dados e compatibilidade. |
+| DTE085 | Priorizar os experimentos POC-DM relacionados à integridade e persistência. |
+| DTE086 | Isolar bancos, fixtures e estados entre execuções de testes. |
+| DTE087 | Não duplicar cenários já cobertos, mantendo evidências complementares quando necessárias. |
+
+Abordagem documental enxuta: reutilizar TDM/INV, TUN, ADRs e evidências por níveis; detalhar novos casos apenas quando necessário. Sequência de incrementos de implementação permanece candidata, sujeita à aprovação no roadmap. Nenhum teste, banco ou migração implementado/executado.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -473,8 +513,8 @@ PRC006 pressupõe identidade, disponibilidade e abrangência equivalentes. Mitig
 | M0.10.1 Política de qualidade e estratégia geral | Aprovado; DTE001–DTE025 |
 | M0.10.2 Testes unitários e regras de negócio | Aprovado; DTE026–DTE053, TUN001–TUN099 e PTU001–PTU012 planejados |
 | M0.10.3 Testes da especificação RACS e validação | Aprovado; DTE054–DTE075, CONF001–CONF020 reutilizados, TRC001–TRC054 e PRC001–PRC008 planejados |
-| M0.10.4 Testes de integração e persistência | Próximo |
-| M0.10.5 Testes do FSRS e gamificação | Pendente |
+| M0.10.4 Testes de integração e persistência | Aprovado; DTE076–DTE087; TDM/INV/POC-DM reutilizados |
+| M0.10.5 Testes do FSRS e gamificação | Próximo |
 | M0.10.6 Testes End-to-End | Pendente |
 | M0.10.7 Acessibilidade, usabilidade e compatibilidade | Pendente |
 | M0.10.8 Desempenho, resiliência e recuperação | Pendente |
@@ -488,3 +528,4 @@ PRC006 pressupõe identidade, disponibilidade e abrangência equivalentes. Mitig
 | 0.1.0 | 06/12/2026 | M0.10.1 aprovado; PQT001–PQT012, DTE001–DTE025, QG001–QG004 candidatos. Nenhum teste da aplicação executado. |
 | 0.2.0 | 07/12/2026 | M0.10.2 aprovado; 28 DTE, 99 TUN e 12 PTU planejados; 53 DTE acumuladas. Nenhum teste implementado ou executado. |
 | 0.3.0 | 07/12/2026 | M0.10.3 aprovado; 22 DTE, 20 CONF reutilizados, 54 TRC e 8 PRC planejados; 75 DTE acumuladas. Nenhum teste executado. |
+| 0.4.0 | 07/12/2026 | M0.10.4 aprovado; 12 DTE, 158 TDM, 100 INV e 15 POC-DM reutilizados; 87 DTE acumuladas. Nenhum teste executado. |

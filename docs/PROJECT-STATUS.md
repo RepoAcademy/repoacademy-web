@@ -45,11 +45,12 @@ Atualização: 07/12/2026
 - M0.9.7: Flashcards e repetição espaçada aprovados em 06/12/2026 (DUX190–DUX225, UI014–UI016, TUX106–TUX132 planejadas).
 - M0.9.8: Configurações, backups e estados de exceção aprovados em 06/12/2026 (DUX226–DUX264, UI017–UI023, TUX133–TUX162 planejadas).
 - M0.9.9: Wireframes, protótipos e consolidação aprovados (DUX265–DUX278, TUX163–TUX172 planejadas, JUX001–JUX005); HTML Aurora e SVGs versionados em docs/ui-ux/.
-- M0.10: Estratégia de Testes (RA-DOC-010 v0.3.0) em elaboração.
+- M0.10: Estratégia de Testes (RA-DOC-010 v0.4.0) em elaboração.
 - M0.10.1: Política de qualidade e estratégia geral aprovada em 06/12/2026 (PQT001–PQT012, DTE001–DTE025, QG001–QG004 candidatos).
 - M0.10.2: Testes unitários e regras de negócio aprovados em 07/12/2026 (DTE026–DTE053, TUN001–TUN099 e PTU001–PTU012 planejados; 53 DTE acumuladas).
 - M0.10.3: Testes da especificação RACS e validação aprovados em 07/12/2026 (DTE054–DTE075; 20 CONF reutilizados, 54 TRC e 8 PRC planejados; 75 DTE acumuladas).
-- M0.10.4: Testes de integração e persistência — próxima etapa.
+- M0.10.4: Testes de integração e persistência aprovados em 07/12/2026 (DTE076–DTE087; 158 TDM, 100 INV e 15 POC-DM reutilizados; 87 DTE acumuladas).
+- M0.10.5: Testes do FSRS e gamificação — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -137,7 +138,7 @@ Atualização: 07/12/2026
 
 - UI/UX aprovado: Aurora Liquid Glass em ambos os temas; HTML e quatro SVGs em docs/ui-ux/, 278 DUX, 172 TUX planejadas, 23 UI e 5 jornadas. Validar contraste, desempenho, acessibilidade, navegadores e usabilidade com participantes; PNGs locais pendentes de transferência, Figma anterior não sincronizado.
 
-- Estratégia de testes: 12 princípios, 25 decisões, níveis de teste, riscos, cobertura 80/70 como meta, fixtures, determinismo, gates, evidências e DoD. Testes unitários: 28 decisões adicionais, 99 TUN e 12 PTU planejados; 53 DTE acumuladas. RACS: 22 decisões adicionais, 20 CONF reutilizados, 54 TRC e 8 PRC planejados; 75 DTE acumuladas. Nenhuma implementação de testes; próximos blocos detalham cenários.
+- Estratégia de testes: 12 princípios, 25 decisões, níveis de teste, riscos, cobertura 80/70 como meta, fixtures, determinismo, gates, evidências e DoD. Testes unitários: 28 decisões adicionais, 99 TUN e 12 PTU planejados; 53 DTE acumuladas. RACS: 22 decisões adicionais, 20 CONF reutilizados, 54 TRC e 8 PRC planejados; 75 DTE acumuladas. Integração: 12 decisões adicionais, 158 TDM, 100 INV e 15 POC-DM reutilizados; 87 DTE acumuladas. Abordagem enxuta, reaproveitando cenários existentes. Nenhuma implementação de testes; próximos blocos detalham cenários.
 
 ## Decisões ainda a detalhar
 
@@ -154,7 +155,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os nove documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007–009 v1.0.0) e ADRs pertinentes. Leia RA-DOC-010 v0.3.0. Retome M0.10.4 — Testes de integração e persistência. Submeter decisões à aprovação, atualizar RA-DOC-010, índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
+Leia os nove documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007–009 v1.0.0) e ADRs pertinentes. Leia RA-DOC-010 v0.4.0. Retome M0.10.5 — Testes do FSRS e gamificação. Submeter decisões à aprovação, atualizar RA-DOC-010, índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
 
 ## Estado do GitHub
 
