@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-010 |
-| Versão documental | 0.2.0 |
+| Versão documental | 0.3.0 |
 | Data | 07/12/2026 |
-| Estado | Em elaboração; M0.10.1–M0.10.2 aprovados |
+| Estado | Em elaboração; M0.10.1–M0.10.3 aprovados |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007–009 v1.0.0; ADR-0032/0033/0038/0040 |
 
 ## 1. Objetivo
@@ -309,14 +309,171 @@ Progresso: 100 * concluídas obrigatórias / total obrigatório conhecido, sem m
 
 Propriedades aplicáveis ao domínio de entradas válidas, com conjuntos determinísticos e parametrizados inicialmente. Entradas inválidas tratadas por contratos, não mascaradas por arredondamento/clamp. Exclusividade de filas no contexto de cartões classificáveis; suspensão/indisponibilidade são condições independentes. Monotonicidade limitada a operações normais no mesmo snapshot/estrutura fixa. Testes unitários não demonstram integridade física. M0.10.3: RACS/contratos e diagnósticos; M0.10.4: persistência/integração; M0.10.5: FSRS/ciclos e integração XP; M0.10.6: jornadas; M0.10.7: UX/acessibilidade; M0.10.8: desempenho/resiliência; M0.10.9: CI/gates; M0.10.10: consolidação. Preservar rastreabilidade RF/RN/ADR/DES/DDM/INV -> TUN/PTU -> testes -> evidências, sem função ou issue obrigatória por ID. Riscos: excesso de mocks, acoplamento a detalhes internos, não determinismo, falsa confiança na cobertura, duplicação, fixtures custosas, reimplementação de FSRS e burocracia; mitigar com isolamento proporcional, oráculos independentes e referências normativas.
 
+### 2.3. M0.10.3 — Testes da especificação RACS e validação (aprovado em 07/12/2026)
+
+Preservar RA-DOC-007 v1.0.0, ADR-0007/0009/0011/0029/0034/0036/0041 e VAL01–VAL07. Núcleo compartilhado com fontes locais simuladas e adaptadores remotos; JSON Schema Draft 2020-12 e Ajv Standalone strict, sem coerção, remoção ou defaults, sem mutação, complementados por regras semânticas, referenciais e de segurança. Testes dos schemas oficiais por versão (common, manifest, trail, course, module, lesson, activity, question, flashcard, flashcard-collection, asset-inventory, video-resource; catalog independente), mínimos/completos, campos, tipos, cardinalidades, enumerações, valores vazios e null quando não autorizado. Validar bytes UTF-8 e chaves duplicadas antes de parser que descarte ocorrências. Verificar limites antes/durante processamento; níveis não impõem sequência rígida.
+
+Compatibilidade: schemaVersion seleciona versão explicitamente suportada; versão bem formada não suportada = unsupported; versão ausente/inválida = invalid quando obrigatória. $schema opcional não seleciona contrato em runtime. Distinguir schemaVersion, contentVersion, commitSha e revision. Manter regressões das versões suportadas. Reutilizar CONF001–CONF020 normativos de RA-DOC-007, sem renumerar ou duplicar implementação. Organização candidata em repoacademy-spec: schemas/v1.0.0/, examples/, conformance/{valid,invalid,unsupported,incomplete,expected}/. Fixtures mínimas, completas, inválidas, bytes originais e fontes simuladas para falhas; expectativas independentes da implementação, códigos e severidades, sem acoplamento a mensagens localizadas. Dois repositórios de referência para HVA02 (Redes de Computadores e segundo mínimo), sem rede na suíte principal. Formato de expectativas ilustrativo, não novo contrato.
+
+Limites experimentais existentes: manifesto 256 KiB, JSON 2 MiB, Markdown 512 KiB, imagem 5 MiB, total local 50 MiB, profundidade JSON 32; 50 cursos, 50 trilhas, 100 módulos, 1000 aulas, 10000 questões, 10000 cartões, 500 imagens, 1000 vídeos, 10000 recursos locais por repositório; 20 atividades/aula, 200 questões/atividade, 500 cartões/aula, 50 imagens/Markdown, 20 vídeos/aula, 50 autores, 30 tags/entidade, 200 diagnósticos, 4 downloads simultâneos; imagem 4096 px por dimensão, 8388608 pixels, alt 500 caracteres; caminho 512 caracteres e 20 segmentos. Exercitar L-1/L/L+1 e combinações; dentro do limite não implica validade. Demais limites normativos conforme RA-DOC-007. Convenções detalhadas de contagem, gramática e precedência de causas simultâneas ainda pendentes de formalização, não definir silenciosamente. Viabilidade em PoC/M0.10.8. Limites de diagnóstico não mascaram falhas. Apenas valid autoriza importação; invalid para violação obrigatória demonstrada, unsupported para versão/recurso não suportado, incomplete quando verificações não concluídas sem violação impeditiva demonstrada.
+
+CLI planejada: validate, --json, --strict; códigos 0 válido, 1 inválido/falha estrita, 2 argumentos/configuração, 3 não suportado, 4 incompleto. Equivalência CLI/aplicação nas mesmas verificações e dados, preservando diferença de abrangência entre autoria e importação seletiva. Catálogo com versão independente, correspondência de metadados e SHA, uma revisão recomendada por identidade; não dispensar validação técnica do cliente. Cache físico em M0.10.4. Vídeo: somente YouTube inicial, normalizar destino autorizado, não acessar na importação, reprodução/CSP/ausência de conexão prévia em integração, segurança e E2E. Validade técnica não certifica qualidade pedagógica, licença, disponibilidade externa ou segurança efetiva; curadoria humana separada. Sem dependências ou ADR novo.
+
+| ID | Decisão aprovada |
+|---|---|
+| DTE054 | Preservar os sete níveis VAL01–VAL07 como referência de testes da RACS. |
+| DTE055 | Testar o núcleo compartilhado independentemente da aplicação e da infraestrutura externa. |
+| DTE056 | Verificar os JSON Schemas oficiais e as respectivas versões suportadas. |
+| DTE057 | Verificar a equivalência entre schemas oficiais e validadores Ajv Standalone. |
+| DTE058 | Testar validação sem coerção, remoção de campos ou preenchimento automático de defaults. |
+| DTE059 | Verificar separadamente sintaxe, compatibilidade, estrutura, semântica e referências. |
+| DTE060 | Utilizar fixtures de bytes originais para testes de codificação e chaves duplicadas. |
+| DTE061 | Reutilizar os 20 cenários CONF existentes sem renumeração. |
+| DTE062 | Adotar 54 cenários TRC complementares. |
+| DTE063 | Adotar oito propriedades transversais PRC. |
+| DTE064 | Manter suítes de conformidade associadas às versões explicitamente suportadas. |
+| DTE065 | Verificar seleção de contrato sem carregamento de schemas externos. |
+| DTE066 | Comparar resultados normativos da CLI e da aplicação em verificações equivalentes. |
+| DTE067 | Verificar relatórios estruturados, severidades e códigos de saída aprovados. |
+| DTE068 | Aplicar testes de valores-limite às restrições de tamanho e cardinalidade. |
+| DTE069 | Verificar combinações de limites simultâneos. |
+| DTE070 | Verificar caminhos, Markdown, imagens, URLs e referências audiovisuais autorizadas. |
+| DTE071 | Diferenciar violações normativas de interrupções operacionais. |
+| DTE072 | Impedir sucesso falso quando verificações obrigatórias não forem concluídas. |
+| DTE073 | Verificar separadamente os contratos do catálogo e sua correspondência com snapshots aprovados. |
+| DTE074 | Complementar fixtures locais com os dois repositórios educacionais de referência. |
+| DTE075 | Preservar a distinção entre conformidade técnica, segurança efetiva, disponibilidade externa e qualidade editorial. |
+
+#### Cenários complementares TRC planejados
+
+Reutilizar evidências e fixtures de CONF001–CONF020 quando equivalentes, sem exigir teste independente por ID.
+
+##### Sintaxe e estrutura
+
+Referências: VAL01/03; DES110–DES121.
+
+| ID | Cenário | Resultado esperado |
+|---|---|---|
+| TRC001 | JSON malformado | Rejeitar |
+| TRC002 | Codificação UTF-8 inválida | Rejeitar |
+| TRC003 | Chaves duplicadas em objeto aninhado | Rejeitar antes de perder informação no parsing |
+| TRC004 | Campo obrigatório ausente | Rejeitar |
+| TRC005 | Campo opcional ausente | Aceitar quando demais condições forem satisfeitas |
+| TRC006 | Campo obrigatório vazio ou somente espaços | Rejeitar |
+| TRC007 | Campo desconhecido | Rejeitar sem removê-lo |
+| TRC008 | Tipo incompatível | Rejeitar sem coerção |
+| TRC009 | null não permitido | Rejeitar |
+| TRC010 | Validação de documento válido | Não modificar o objeto original |
+
+##### Semântica e referências
+
+Referências: VAL04/05; DES034–DES071; RET001–006, REC001–005, REM001–005.
+
+| ID | Cenário | Resultado esperado |
+|---|---|---|
+| TRC011 | IDs iguais em escopos autorizados distintos | Aceitar |
+| TRC012 | IDs repetidos no mesmo escopo | Rejeitar |
+| TRC013 | Curso referenciado por trilha inexistente no manifesto | Rejeitar |
+| TRC014 | Mesmo curso utilizado por trilhas diferentes | Aceitar |
+| TRC015 | Curso repetido na mesma trilha | Rejeitar |
+| TRC016 | Módulo associado indevidamente a múltiplos cursos | Rejeitar |
+| TRC017 | Aula associada indevidamente a múltiplos módulos | Rejeitar |
+| TRC018 | Arquivo referenciado inexistente | Rejeitar quando ausência comprovada |
+| TRC019 | ID do documento diferente da referência | Rejeitar |
+| TRC020 | Questão com gabarito incompatível com seu tipo ou alternativas | Rejeitar |
+
+##### Caminhos, Markdown e imagens
+
+Referências: VAL05/06; DES072–DES095; ADR-0011/0036.
+
+| ID | Cenário | Resultado esperado |
+|---|---|---|
+| TRC021 | Caminho relativo válido à raiz | Aceitar |
+| TRC022 | Caminho absoluto, segmento .. ou caminho proibido | Rejeitar |
+| TRC023 | Caminho com codificação percentual, separador ou caracteres proibidos | Rejeitar |
+| TRC024 | Markdown utilizando elementos autorizados | Aceitar |
+| TRC025 | HTML arbitrário, script ou componente executável | Rejeitar |
+| TRC026 | Código apresentado em bloco somente para leitura | Aceitar sem executar |
+| TRC027 | Link externo HTTPS válido | Aceitar sintaticamente sem acessar destino |
+| TRC028 | Protocolo de link não permitido | Rejeitar |
+| TRC029 | Imagem com formato, bytes, declaração ou dimensões incompatíveis | Rejeitar |
+| TRC030 | Imagem informativa sem texto alternativo obrigatório | Detectar violação |
+
+##### Vídeos externos
+
+Referências: DES096–DES109; DES119; ADR-0041.
+
+| ID | Cenário | Resultado esperado |
+|---|---|---|
+| TRC031 | URL YouTube nos formatos autorizados | Extrair identidade válida |
+| TRC032 | Host semelhante, porém não autorizado, ou caminho incompatível | Rejeitar |
+| TRC033 | URL com parâmetros arbitrários de compartilhamento | Não propagá-los ao player |
+| TRC034 | Google Drive, OneDrive ou outro provedor não suportado | unsupported |
+| TRC035 | Início do vídeo maior ou igual à duração declarada | Rejeitar |
+
+##### Compatibilidade, limites e diagnóstico
+
+Referências: DES110–DES135; VAL01–VAL07.
+
+| ID | Cenário | Resultado esperado |
+|---|---|---|
+| TRC036 | Schema oficial suportado e registrado | Selecionar validador correspondente |
+| TRC037 | $schema externo indicado pelo conteúdo | Não carregar nem compilar schema externo |
+| TRC038 | Limites normativos excedidos | invalid |
+| TRC039 | Interrupção operacional impede verificações obrigatórias | incomplete se não houver violação impeditiva demonstrada |
+| TRC040 | Limite de diagnósticos atingido antes de concluir verificações | Não retornar sucesso indevido |
+| TRC041 | Diagnóstico de erro conhecido | Preservar código estável e localização quando aplicável |
+| TRC042 | Aviso editorial sem erro obrigatório | Não invalidar automaticamente no modo normal |
+
+##### Catálogo oficial
+
+Referências: DES136–DES160; ADR-0008; CUR001–CUR016.
+
+| ID | Cenário | Resultado esperado |
+|---|---|---|
+| TRC043 | Catálogo válido com identidade e SHA definidos | Aceitar contrato |
+| TRC044 | Catálogo com versão de schema não suportada | unsupported |
+| TRC045 | Múltiplas revisões recomendadas para a mesma identidade | Rejeitar inconsistência |
+| TRC046 | Metadados divergentes do manifesto fixado | Detectar inconsistência |
+| TRC047 | Catálogo inválido recebido em atualização | Não autorizar substituição da última versão válida |
+| TRC048 | Conteúdo oficial que falha na validação técnica | Não permitir uso apenas por constar no catálogo |
+
+##### Equivalência entre ferramentas
+
+Referências: ADR-0009/0029; DES127–DES135.
+
+| ID | Cenário | Resultado esperado |
+|---|---|---|
+| TRC049 | CLI e aplicação recebem os mesmos dados sob verificações equivalentes | Mesmo resultado normativo |
+| TRC050 | Modo de autoria com aviso e opção --strict | Aplicar política estrita aprovada |
+| TRC051 | Validação com saída JSON | Relatório estruturado consistente |
+| TRC052 | Resultados da CLI | Códigos de saída conforme contrato |
+| TRC053 | Validador gerado por Ajv Standalone | Equivalência com schema oficial |
+| TRC054 | Núcleo de validação isolado de GitHub e React | Executar com fonte local controlada |
+
+#### Propriedades PRC planejadas
+
+| ID | Propriedade | Resultado esperado |
+|---|---|---|
+| PRC001 | Determinismo | Mesmos dados, contexto e versão produzem resultados normativos equivalentes |
+| PRC002 | Não mutação | A validação não modifica silenciosamente o conteúdo |
+| PRC003 | Equivalência | CLI e aplicação concordam nas verificações equivalentes |
+| PRC004 | Isolamento de versões | Contratos distintos não são selecionados implicitamente |
+| PRC005 | Rejeição segura | Entradas incompatíveis ou inválidas não autorizam importação |
+| PRC006 | Independência da localização | Mesmos recursos e contexto produzem resultados equivalentes em fontes distintas |
+| PRC007 | Integridade diagnóstica | Interrupções e limites não produzem sucesso falso |
+| PRC008 | Independência de conteúdo externo | A validação não executa código fornecido pelos autores |
+
+PRC006 pressupõe identidade, disponibilidade e abrangência equivalentes. Mitigar divergência entre ferramentas, dependência de rede, confiança excessiva no schema, acoplamento ao Ajv, incompatibilidade, duplicação CONF/TRC e falsa certificação com núcleo compartilhado, fixtures, oráculos normativos, limites, curadoria e rastreabilidade. Todos os cenários/propriedades são planejados, sem schemas, validadores, testes ou repositórios adicionais implementados. Consolidação de rastreabilidade em M0.10.10.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
 |---|---|
 | M0.10.1 Política de qualidade e estratégia geral | Aprovado; DTE001–DTE025 |
 | M0.10.2 Testes unitários e regras de negócio | Aprovado; DTE026–DTE053, TUN001–TUN099 e PTU001–PTU012 planejados |
-| M0.10.3 Testes da especificação RACS e validação | Próximo |
-| M0.10.4 Testes de integração e persistência | Pendente |
+| M0.10.3 Testes da especificação RACS e validação | Aprovado; DTE054–DTE075, CONF001–CONF020 reutilizados, TRC001–TRC054 e PRC001–PRC008 planejados |
+| M0.10.4 Testes de integração e persistência | Próximo |
 | M0.10.5 Testes do FSRS e gamificação | Pendente |
 | M0.10.6 Testes End-to-End | Pendente |
 | M0.10.7 Acessibilidade, usabilidade e compatibilidade | Pendente |
@@ -330,3 +487,4 @@ Propriedades aplicáveis ao domínio de entradas válidas, com conjuntos determi
 |---|---|---|
 | 0.1.0 | 06/12/2026 | M0.10.1 aprovado; PQT001–PQT012, DTE001–DTE025, QG001–QG004 candidatos. Nenhum teste da aplicação executado. |
 | 0.2.0 | 07/12/2026 | M0.10.2 aprovado; 28 DTE, 99 TUN e 12 PTU planejados; 53 DTE acumuladas. Nenhum teste implementado ou executado. |
+| 0.3.0 | 07/12/2026 | M0.10.3 aprovado; 22 DTE, 20 CONF reutilizados, 54 TRC e 8 PRC planejados; 75 DTE acumuladas. Nenhum teste executado. |

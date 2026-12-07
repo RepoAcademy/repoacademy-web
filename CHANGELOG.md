@@ -83,4 +83,6 @@
 
 - Testes unitários e regras de negócio (M0.10.2) aprovados em 07/12/2026: RA-DOC-010 v0.2.0, DTE026–DTE053, 99 TUN e 12 PTU planejados. Próximo M0.10.3. Nenhum teste da aplicação implementado ou executado.
 
+- Testes da especificação RACS e validação (M0.10.3) aprovados em 07/12/2026: RA-DOC-010 v0.3.0, DTE054–DTE075, 20 CONF reutilizados, 54 TRC e 8 PRC planejados. Próximo M0.10.4. Nenhum schema, validador ou teste implementado/executado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
