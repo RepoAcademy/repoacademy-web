@@ -8,7 +8,7 @@ Atualização: 06/12/2026
 - M0.3: Engenharia de Requisitos (RA-DOC-003 v1.0.0) aprovada pelo idealizador (05/12/2026).
 - M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026).
 - M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026).
-- Progresso documental: 8/14 documentos aprovados.
+- Progresso documental: 9/14 documentos aprovados.
 - M0.6: Arquitetura de Software (RA-DOC-006 v1.0.0) aprovada integralmente pelo idealizador em 06/12/2026.
 - M0.6.1: Fundamentos aprovados em 06/12/2026 (ADR-0001–ADR-0004).
 - M0.6.2: Motor de conteúdos aprovado em 06/12/2026 (ADR-0005–ADR-0011; DCE001–DCE012).
@@ -35,7 +35,7 @@ Atualização: 06/12/2026
 - M0.8.7: Modelo físico IndexedDB/Dexie aprovado em 06/12/2026 (DDM190–DDM222).
 - M0.8.8: Backups, migrações e consistência aprovados em 06/12/2026 (DDM223–DDM265).
 - M0.8.9: Consolidação e dicionário aprovados em 06/12/2026 (DDM266–DDM281).
-- M0.9: Design UI/UX (RA-DOC-009 v0.8.1) em elaboração.
+- M0.9: Design UI/UX (RA-DOC-009 v1.0.0) aprovado em 06/12/2026.
 - M0.9.1: Princípios de UX e experiência educacional aprovados em 06/12/2026 (PUX001–PUX016, DUX001–DUX022, TUX001–TUX015 planejadas).
 - M0.9.2: Arquitetura da informação e navegação aprovadas em 06/12/2026 (DUX023–DUX054, RUX001–RUX022, TUX016–TUX029 planejadas).
 - M0.9.3: Identidade visual e design system aprovados em 06/12/2026 (DUX055–DUX090, CMP001–CMP044, TUX030–TUX043 planejadas).
@@ -44,7 +44,8 @@ Atualização: 06/12/2026
 - M0.9.6: Experiência de resolução de exercícios aprovada em 06/12/2026 (DUX152–DUX189, UI011–UI013, TUX082–TUX105 planejadas).
 - M0.9.7: Flashcards e repetição espaçada aprovados em 06/12/2026 (DUX190–DUX225, UI014–UI016, TUX106–TUX132 planejadas).
 - M0.9.8: Configurações, backups e estados de exceção aprovados em 06/12/2026 (DUX226–DUX264, UI017–UI023, TUX133–TUX162 planejadas).
-- M0.9.9: Wireframes, protótipos e consolidação — direção Aurora Liquid Glass aprovada nos temas claro e escuro; consolidação e aprovação integral pendentes.
+- M0.9.9: Wireframes, protótipos e consolidação aprovados (DUX265–DUX278, TUX163–TUX172 planejadas, JUX001–JUX005); HTML Aurora e SVGs versionados em docs/ui-ux/.
+- M0.10: Estratégia de Testes (RA-DOC-010) — próxima etapa; iniciar M0.10.1 — Política de qualidade e estratégia geral.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -130,7 +131,7 @@ Atualização: 06/12/2026
 
 - Configurações: tema, privacidade, estimativas, cache independente, RABF com prévia e reconfirmação, exclusão integral confirmada, recuperação sem reset automático, ajuda e exceções. DUX226–DUX264 aceitas; 23 UI e 162 TUX planejadas; validação técnica pendente.
 
-- Refinamento visual aprovado: Aurora Liquid Glass em ambos os temas, em substituição à proposta híbrida; validar contraste e desempenho do vidro. Protótipo HTML local atualizado; versionamento visual e aprovação integral pendentes.
+- UI/UX aprovado: Aurora Liquid Glass em ambos os temas; HTML e quatro SVGs em docs/ui-ux/, 278 DUX, 172 TUX planejadas, 23 UI e 5 jornadas. Validar contraste, desempenho, acessibilidade, navegadores e usabilidade com participantes; PNGs locais pendentes de transferência, Figma anterior não sincronizado.
 
 ## Decisões ainda a detalhar
 
@@ -147,7 +148,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os oito documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007/008 v1.0.0) e ADRs pertinentes. Leia RA-DOC-009 v0.8.1. Retome M0.9.9 — Wireframes, protótipos e consolidação; depois M0.10 — Estratégia de Testes após aprovação integral. Submeter decisões à aprovação, atualizar RA-DOC-009, índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
+Leia os nove documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007–009 v1.0.0) e ADRs pertinentes. Retome M0.10.1 — Política de qualidade e estratégia geral (RA-DOC-010). Submeter decisões à aprovação, atualizar RA-DOC-010, índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
 
 ## Estado do GitHub
 

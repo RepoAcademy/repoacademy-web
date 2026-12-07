@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-009 |
-| Versão documental | 0.8.1 |
+| Versão documental | 1.0.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.9.1–M0.9.8 aprovados |
+| Estado | Aprovado; M0.9.1–M0.9.9 |
 | Referências | RA-DOC-001/002/007/008 v1.0.0; RA-DOC-003–006 v1.1.0; ADR-0027/0040/0041 |
 
 ## 1. Objetivo
@@ -929,7 +929,7 @@ Documentação e ajuda: sobre, versão real, guia de estudante/backup, RACS/auto
 
 Rastreabilidade: UC011–014, MVP11–13, RF065–076, RN039–046, RNF010–016/027–036, DDM210–212/223–265/278, ADR-0013/0017–0019/0037/0040. Limites, proteção de armazenamento e recuperação dependem de PoCs. Nenhuma implementação ou teste executado.
 
-## 2.15. M0.9.9 — Refinamento da direção visual (escolha aprovada em 06/12/2026; consolidação pendente)
+## 2.15. M0.9.9 — Refinamento da direção visual (registro histórico da escolha em 06/12/2026)
 
 Após comparar Frost Glass, Aurora Liquid Glass e Orbit, incluindo uma proposta intermediária híbrida, o responsável pelo produto escolheu exclusivamente **Aurora Liquid Glass nos temas claro e escuro**. A opção híbrida Aurora/Orbit fica superada. Este refinamento explícito complementa DUX055–064/085–088 e a seção 2.9: permite gradientes ambientais discretos na aplicação e translucidez controlada, em vez de restringir gradientes ao contexto institucional. Não autoriza glassmorphism excessivo, perda de contraste ou efeitos que disputem atenção com o estudo.
 
@@ -939,6 +939,54 @@ Após comparar Frost Glass, Aurora Liquid Glass e Orbit, incluindo uma proposta 
 - Protótipo HTML local atualizado para Aurora em ambos os temas: 138 verificações de renderização (23 interfaces × 3 viewports × 2 temas) no Chromium, sem erros JS ou overflow horizontal do contêiner detectados; troca de tema e navegação verificadas. Dados fictícios e operações simuladas; nenhuma validação da futura aplicação, WCAG formal ou medição de desempenho. Figma não atualizado nesta revisão. Artefatos visuais e aprovação integral do RA-DOC-009 continuam pendentes de consolidação/versionamento final.
 
 A escolha da direção visual é aprovada; DUX265–278 e TUX163–172 permanecem propostas para a aprovação integral, sem alterar os totais de DUX/TUX já aprovados. Nenhuma alteração no escopo, arquitetura, código ou deploy.
+
+## 2.16. M0.9.9 — Consolidação e aprovação integral (06/12/2026)
+
+O responsável pelo produto aprovou o protótipo Aurora Liquid Glass nos temas claro e escuro e autorizou avançar à estratégia de testes. As 23 interfaces e 22 rotas candidatas permanecem conforme os blocos anteriores. A seção 2.15 prevalece sobre restrições visuais anteriores incompatíveis; tokens-base, tipografia, semântica, regras e objetivos de acessibilidade preservados. Raios, blur, opacidades, sombras e gradientes do protótipo são referências candidatas, sujeitas a contraste e desempenho reais. Não adotar Orbit. Marca livro/nós e quatro variações aprovadas como referência de projeto. 
+
+Artefatos em [docs/ui-ux/](ui-ux/README.md): protótipo HTML autossuficiente, guia visual embutido, quatro SVGs, matriz de UI/RUX/CMP e evidências de renderização. Figma [refinamento desktop anterior](https://www.figma.com/design/8OkTZbE2IPIie4rjkhnI1x) não representa a versão final Aurora; referência histórica, HTML aprovado prevalece. As capturas PNG locais não puderam ser transferidas pelo conector; a referência HTML exata foi versionada, e as capturas serão anexadas posteriormente se necessário. Nenhum deploy. Não incluir artefatos em src ou distribuir como implementação.
+
+| ID | Jornada | Sequência |
+|---|---|---|
+| JUX001 | Descoberta | Home → catálogo → detalhes → importação |
+| JUX002 | Aprendizagem | Dashboard → biblioteca → curso → aula |
+| JUX003 | Prática | Aula → atividade → questionário → resultado |
+| JUX004 | Retenção | Aula → flashcards → central de revisões → revisão |
+| JUX005 | Portabilidade | Configurações → backup → prévia → confirmação |
+
+Validação exploratória do protótipo e posteriormente do MVP com 3–5 voluntários conforme planejamento, tarefas representativas, registro de dificuldades, sem afirmar validade estatística. TUX são cenários de avaliação planejados, não testes aprovados na execução. Verificações anteriores do protótipo (138 renderizações Chromium, 23 interfaces × 3 larguras × 2 temas; troca de tema e navegação; sem erros JS/overflow detectados) não demonstram conformidade WCAG, compatibilidade real, desempenho, persistência, segurança ou aceitação da aplicação. Sem avaliação de voluntários realizada. Validar vidro/fallback opaco e contraste contextual no RA-DOC-010. Nenhuma nova entidade ou alteração de escopo/arquitetura.
+
+| ID | Cenário |
+|---|---|
+| TUX163 | Compreender identidade visual |
+| TUX164 | Percorrer descoberta |
+| TUX165 | Percorrer aprendizagem |
+| TUX166 | Percorrer exercícios |
+| TUX167 | Percorrer repetição espaçada |
+| TUX168 | Percorrer backup/restauração |
+| TUX169 | Comparar desktop/mobile |
+| TUX170 | Comparar legibilidade claro/escuro |
+| TUX171 | Identificar inconsistências de componentes |
+| TUX172 | Avaliar com voluntários |
+
+| ID | Decisão aprovada |
+|---|---|
+| DUX265 | Protótipo navegável como referência de planejamento, edição Aurora final |
+| DUX266 | Aprovar representação gráfica da marca |
+| DUX267 | Quatro variações vetoriais |
+| DUX268 | Guia visual do Design System |
+| DUX269 | Representações das 23 interfaces |
+| DUX270 | Desktop e mobile |
+| DUX271 | Consistência claro/escuro Aurora |
+| DUX272 | Cinco jornadas principais |
+| DUX273 | Matriz de rastreabilidade |
+| DUX274 | Versionar referências em docs/ui-ux/ |
+| DUX275 | Separar protótipo de código de aplicação |
+| DUX276 | Avaliação exploratória antes da liberação |
+| DUX277 | Dez cenários finais de avaliação |
+| DUX278 | Aprovar RA-DOC-009 v1.0.0 |
+
+Baseline final: 16 PUX, 278 DUX, 22 RUX, 44 CMP, 23 UI, 5 JUX, 172 TUX planejadas. Não exigir uma issue ou teste individual por identificador; rastrear por responsabilidade e risco. A aprovação é documental, não validação de produto. Próxima etapa M0.10 — Estratégia de Testes (RA-DOC-010).
 
 ## 3. Estado dos blocos
 
@@ -952,7 +1000,7 @@ A escolha da direção visual é aprovada; DUX265–278 e TUX163–172 permanece
 | M0.9.6 Experiência de resolução de exercícios | Aprovado; DUX152–DUX189 |
 | M0.9.7 Flashcards e repetição espaçada | Aprovado; DUX190–DUX225 |
 | M0.9.8 Configurações, backups e estados de exceção | Aprovado; DUX226–DUX264 |
-| M0.9.9 Wireframes, protótipos e consolidação | Direção Aurora aprovada; consolidação pendente |
+| M0.9.9 Wireframes, protótipos e consolidação | Aprovado; DUX265–DUX278 |
 
 ## 4. Histórico
 
@@ -967,3 +1015,4 @@ A escolha da direção visual é aprovada; DUX265–278 e TUX163–172 permanece
 | 0.7.0 | 06/12/2026 | M0.9.7 aprovado: DUX190–DUX225, UI014–UI016, 132 TUX planejadas no total. |
 | 0.8.0 | 06/12/2026 | M0.9.8 aprovado: DUX226–DUX264, UI017–UI023, 162 TUX planejadas no total. |
 | 0.8.1 | 06/12/2026 | Escolha Aurora Liquid Glass nos dois temas; substitui proposta híbrida. M0.9.9 permanece aberto. |
+| 1.0.0 | 06/12/2026 | Aprovação integral; Aurora claro/escuro, 278 DUX, 172 TUX planejadas, referências versionadas; avaliação futura. |
