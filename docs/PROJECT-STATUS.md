@@ -35,9 +35,10 @@ Atualização: 06/12/2026
 - M0.8.7: Modelo físico IndexedDB/Dexie aprovado em 06/12/2026 (DDM190–DDM222).
 - M0.8.8: Backups, migrações e consistência aprovados em 06/12/2026 (DDM223–DDM265).
 - M0.8.9: Consolidação e dicionário aprovados em 06/12/2026 (DDM266–DDM281).
-- M0.9: Design UI/UX (RA-DOC-009 v0.1.0) em elaboração.
+- M0.9: Design UI/UX (RA-DOC-009 v0.2.0) em elaboração.
 - M0.9.1: Princípios de UX e experiência educacional aprovados em 06/12/2026 (PUX001–PUX016, DUX001–DUX022, TUX001–TUX015 planejadas).
-- M0.9.2: Arquitetura da informação e navegação — próxima etapa.
+- M0.9.2: Arquitetura da informação e navegação aprovadas em 06/12/2026 (DUX023–DUX054, RUX001–RUX022, TUX016–TUX029 planejadas).
+- M0.9.3: Identidade visual e design system — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -109,6 +110,8 @@ Atualização: 06/12/2026
 
 - UX: mobile-first, gerenciamento/concentração, autonomia guiada, acessibilidade WCAG 2.2 AA como referência, hierarquia de continuidade, recuperação ativa, vídeo explícito, gamificação discreta e transparência de dados. RA-DOC-009 v0.1.0, DUX001–022 aceitas; 15 tarefas de avaliação planejadas.
 
+- Navegação: três contextos, sidebar desktop, barra inferior mobile, 22 rotas por identidade lógica/snapshot/UUID local, quatro layouts, jornadas e retornos contextuais, estados inválidos e foco acessível. DUX023–DUX054 aceitas, 29 TUX planejadas; deep links de origem desconhecida e exposição de identificadores locais em URLs a validar.
+
 ## Decisões ainda a detalhar
 
 - Aplicação formal das licenças aprovadas (MIT e CC BY 4.0 por escopo), verificação de direitos de terceiros, permissões e criação futura dos repositórios planejados no ADR-0004.
@@ -124,7 +127,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os oito documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007/008 v1.0.0) e ADRs pertinentes. Leia RA-DOC-009 v0.1.0. Retome M0.9.2 — Arquitetura da informação e navegação; depois identidade visual/design system, dashboard/catálogo/biblioteca, aprendizagem/vídeos, exercícios, flashcards/revisões, configurações/backups/exceções, wireframes/protótipos/consolidação. Submeter decisões à aprovação, atualizar RA-DOC-009, índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
+Leia os oito documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007/008 v1.0.0) e ADRs pertinentes. Leia RA-DOC-009 v0.2.0. Retome M0.9.3 — Identidade visual e design system; depois dashboard/catálogo/biblioteca, aprendizagem/vídeos, exercícios, flashcards/revisões, configurações/backups/exceções, wireframes/protótipos/consolidação. Submeter decisões à aprovação, atualizar RA-DOC-009, índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
 
 ## Estado do GitHub
 
