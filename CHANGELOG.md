@@ -59,4 +59,6 @@
 
 - RA-DOC-008 v1.0.0 aprovado integralmente em 06/12/2026: M0.8.9 (DDM266–DDM281), 281 decisões, 100 invariantes, 158 cenários e 15 PoCs planejadas. Progresso documental 8/14; próxima etapa M0.9 — Design UI/UX. Nenhuma implementação ou teste realizado.
 
+- Princípios de UX e experiência educacional (M0.9.1) aprovados em 06/12/2026: RA-DOC-009 v0.1.0, 16 PUX, 22 DUX e 15 TUX planejadas. Próximo bloco: arquitetura da informação e navegação. Nenhum protótipo, implementação ou teste realizado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
