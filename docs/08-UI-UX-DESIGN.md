@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-009 |
-| Versão documental | 0.3.0 |
+| Versão documental | 0.4.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.9.1–M0.9.3 aprovados |
+| Estado | Em elaboração; M0.9.1–M0.9.4 aprovados |
 | Referências | RA-DOC-001/002/007/008 v1.0.0; RA-DOC-003–006 v1.1.0; ADR-0027/0040/0041 |
 
 ## 1. Objetivo
@@ -390,6 +390,114 @@ ADR-0028: CSS Modules, CSS Custom Properties, HTML semântico, Radix seletivo pa
 
 Rastreabilidade: RNF010–021/039, RF072–074, ADR-0028/0040, DDM210–212, PUX001–016. Valores candidatos sujeitos à validação prática; contraste matemático não substitui testes.
 
+## 2.10. M0.9.4 — Dashboard, catálogo e biblioteca (aprovado em 06/12/2026)
+
+### Interfaces e rastreabilidade
+
+| ID | Interface | Rota | UC/RF |
+|---|---|---|---|
+| UI001 | Home | RUX001 | UC001; RF001/076 |
+| UI002 | Dashboard | RUX002 | UC010; RF020/046/048–052/064 |
+| UI003 | Catálogo | RUX003 | UC002; RF002/004/015 |
+| UI004 | Detalhes oficiais | RUX004 | UC002–003; RF004–005 |
+| UI005 | Importação independente | RUX005 | UC003; RF005–012/015 |
+| UI006 | Biblioteca | RUX006 | UC004; RF006–007/050 |
+| UI007 | Visão geral do conteúdo | RUX014 | UC004–005; RF016–018/049 |
+| UI008 | Detalhes da trilha | RUX015 | UC005; RF017/022/049 |
+| UI009 | Estrutura do curso | RUX016 | UC005–006; RF016–020/022/048–049 |
+
+Composição de baixa fidelidade, aplicar Design System e layouts aprovados; sem protótipo renderizado.
+
+### UI001 — Home
+
+Cabeçalho com marca, explorar, documentação, tema; hero com proposta de valor (conhecimento aberto, aprendizagem estruturada), ação principal começar a estudar (dashboard), secundária explorar. Explicar ciclo de aprendizagem, recursos, ecossistema aberto, privacidade e dados locais, chamada final, rodapé com GitHub/documentação/licença. Autoria e contribuição por documentação/repositórios oficiais. Identificar beta quando efetivamente publicado; sem métricas, avaliações ou depoimentos fictícios. Sem cadastro/onboarding obrigatório.
+
+### UI002 — Dashboard
+
+Ordem: continuidade, revisões pendentes, questionários em andamento, meus conteúdos, progresso/desempenho, XP. Desktop sidebar com cartões de continuidade/revisões lado a lado conforme espaço; mobile coluna e barra inferior, sem carrossel automático para itens essenciais. Primeiro acesso sem dados: orientar explorar/importar, explicar armazenamento no navegador; derivar estado dos registros, sem isFirstAccess persistido. Biblioteca sem ativos mas com histórico não equivale a ausência de histórico.
+
+Continuar = posição válida mais recente de curso/snapshot ativo; não substituir silenciosamente posição indisponível, oferecer alternativa. Última aula concluída permite consultar ou escolher próxima recomendada; curso não iniciado oferece iniciar; retomar questionário abre sessão persistida, não outra; mostrar confirmadas/total. Revisões recalculadas com relógio, separar disponíveis de vencidas indisponíveis, não confundir quantidade com XP nem declarar em dia quando leitura incompleta.
+
+Indicadores derivados: ativos, aulas concluídas, progresso de curso/snapshot, taxa de acertos geral de tentativas confirmadas de ativos, revisões pendentes/futuras de ativos, sessões em andamento e XP de todos os eventos preservados inclusive removidos. Explicitar escopos, não confundir dimensões. Sem tentativas = desempenho não disponível; sem obrigatórias = progresso não aplicável; denominador desconhecido = não disponível; falha de leitura não vira zero. Evolução simples do XP por eventos, gráfico HTML/CSS/SVG acompanhado de alternativa textual/tabular conforme ADR-0028, sem biblioteca adicional, tempo de estudo, estimativa de domínio, ranking ou streaks.
+
+### UI003/004 — Catálogo e detalhes
+
+Catálogo oficial distinto da biblioteca. Cartões com título, resumo, autoria, idioma, dificuldade quando declarada, versão recomendada, capa opcional validada, estado de inclusão. Sem imagens externas arbitrárias. Ordenação determinística por título e identidade lógica para desempate. RF003 (busca/filtros de metadados) e RF014 (atualização de conteúdos) postergados; sem pesquisa GitHub/recomendações personalizadas. Importação independente visível. Reconsulta acionada pelo uso após 24 h e atualização manual (DDM078–080); loading inicial, manter cache válido durante atualização, vazio legítimo orienta importar, falha com cache informa desatualização e última atualização válida distinta de última tentativa, falha sem cache informa indisponibilidade, revisão inválida não substitui válida.
+
+Detalhes: título, descrição, objetivos, pré-requisitos, autoria, idioma, dificuldade, licença, origem e versão educacional; campos opcionais ausentes não inventados. Schema, SHA e revisão editorial em detalhes técnicos; não inferir estrutura de cursos por metadados, validar recursos quando necessários. Não confundir curadoria com certificação. Ação conforme snapshot: adicionar, abrir ativo, readicionar removido, adicionar outra versão com diferença explícita, informar conflito de mesma versão/SHA distinto ou incompatibilidade. Fixar SHA na preparação; não substituir versão silenciosamente.
+
+### UI005 — Importação independente
+
+Endereço GitHub público, explicação RACS e link de autoria. Sem ZIP, repositório privado, tokens/credenciais ou URLs arbitrárias. Etapas: identificar origem/SHA, manifesto/schema, estrutura/recursos obrigatórios, prévia de metadados e identidade, confirmação, persistência atômica, resultado após commit. Reutilizar cache válido, abrir existente sem duplicação, readicionar compatível, informar coexistência ou conflito. Progresso por etapas; percentual somente com denominador real conhecido, sem estimativas fictícias. Cancelar preparação sem ativar inclusão parcial; não declarar cancelamento após commit. Diagnósticos com resumo compreensível, ação possível e detalhes RACS expansíveis (origem inacessível, manifesto, versão, estrutura, recursos, limites, rede/rate limit, armazenamento, conflito). Dados externos não confiáveis, sem HTML arbitrário. Preservar dados anteriores em falha.
+
+### UI006 — Biblioteca
+
+Lista/grade de ativos, adicionar por explorar/importar. Filtros simples de aprendizagem (todos, não iniciados, em andamento, concluídos; preservar acesso a estados não aplicável/indeterminado), distintos de busca por metadados do catálogo. Ordenação acesso recente (padrão, inclusão como fallback), inclusão recente ou nome, desempates determinísticos. Cada snapshot cartão independente com versão e contexto da origem, título, progresso textual, ação continuar/iniciar/consultar; sem misturar FSRS ou progresso. Concluído somente denominador obrigatório conhecido positivo e integralmente concluído; sem obrigatórias não aplicável; estrutura desconhecida indeterminado; disponibilidade independente do estado de aprendizagem. Remoção secundária com confirmação, preserva histórico/XP, suspende filas; seção removidos recolhida inicialmente, consultar histórico disponível e readicionar via UC003 sem garantia de origem recuperável. Não excluir dados, não migrar progresso entre snapshots.
+
+### UI007–009 — Estrutura educacional
+
+Visão geral de conteúdo: identificação/versionamento, descrição, progresso proporcional, posição válida, trilhas declaradas (omitir se ausentes), todos os cursos independentemente de trilha, metadados autoria/licença/origem/objetivos. Trilha: objetivos, progresso pela proporção de aulas obrigatórias únicas dos cursos referenciados, sequência recomendada sem bloqueio, acesso individual aos cursos. Curso: título, progresso com denominador, continuidade, objetivos/pré-requisitos, módulos expansíveis na ordem RACS; expandir inicialmente módulo da posição conhecida, senão primeiro, permitir escolha livre. Aulas em ordem declarada, estados concluída/em andamento/não iniciada, opcional e indisponibilidade independentes; identificar teoria/vídeos/exercícios/cartões quando presentes. Sem páginas próprias de módulos. Acesso ao ambiente de concentração por aula contextualizada.
+
+### Cenários planejados
+
+| ID | Cenário/resultado esperado |
+|---|---|
+| TUX044 | Home inicial — compreender proposta |
+| TUX045 | Dashboard vazio — identificar início |
+| TUX046 | Dashboard com histórico — localizar continuidade |
+| TUX047 | Revisões — interpretar quantidade e disponibilidade |
+| TUX048 | Retomar questionário — recuperar sessão |
+| TUX049 | Indicadores — distinguir progresso/desempenho/XP |
+| TUX050 | Catálogo indisponível com cache — compreender aviso |
+| TUX051 | Detalhes — identificar objetivos/autoria/licença |
+| TUX052 | Importar válido — compreender etapas e confirmar |
+| TUX053 | Importar inválido — compreender problema |
+| TUX054 | Cancelar importação — sem inclusão parcial |
+| TUX055 | Versões — identificar snapshot |
+| TUX056 | Remover — compreender preservação do histórico |
+| TUX057 | Readicionar — recuperar continuidade |
+| TUX058 | Curso sem trilha — encontrar estrutura |
+| TUX059 | Módulos — encontrar aula |
+| TUX060 | Aula opcional — distinguir da obrigatória |
+| TUX061 | Indicadores indisponíveis — não interpretar ausência como zero |
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DUX091 | Nove interfaces UI001–UI009 |
+| DUX092 | Estrutura institucional da Home |
+| DUX093 | Destacar início e exploração |
+| DUX094 | Identificar beta sem métricas fictícias |
+| DUX095 | Dashboard orientado à ação |
+| DUX096 | Dashboard adaptado ao primeiro acesso |
+| DUX097 | Posição válida mais recente |
+| DUX098 | Destacar questionários interrompidos |
+| DUX099 | Distinguir revisões disponíveis e indisponíveis |
+| DUX100 | Comunicar escopo dos indicadores |
+| DUX101 | Evolução simples do XP |
+| DUX102 | Cartões de catálogo com capa opcional |
+| DUX103 | Pesquisa avançada fora do MVP |
+| DUX104 | Ordenação determinística do catálogo |
+| DUX105 | Último catálogo válido com aviso |
+| DUX106 | Separar informações educacionais e técnicas |
+| DUX107 | Ações de inclusão conforme identidade e versão |
+| DUX108 | Importação em etapas |
+| DUX109 | Sem percentuais fictícios de importação |
+| DUX110 | Diagnósticos por divulgação progressiva |
+| DUX111 | Filtros simples por estado na biblioteca |
+| DUX112 | Ordenação por acesso, inclusão ou nome |
+| DUX113 | Apresentar snapshots separadamente |
+| DUX114 | Distinguir remoção e exclusão de histórico |
+| DUX115 | Seção de conteúdos removidos |
+| DUX116 | Visão geral com trilhas e cursos independentes |
+| DUX117 | Trilha sem bloqueio de sequência |
+| DUX118 | Curso com módulos expansíveis |
+| DUX119 | Identificar aulas opcionais e recursos disponíveis |
+| DUX120 | 18 cenários adicionais de avaliação |
+
+Rastreabilidade adicional: RN001–016/045, RNF010–034 conforme aplicabilidade, MVP01–05/09–11, AMVP001–005/010–013/017, DES136–149, DDM036/040/063–098/103–106/123–128, ADR-0010/0024/0028/0040. Nenhuma implementação, protótipo funcional ou avaliação executada.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -397,8 +505,8 @@ Rastreabilidade: RNF010–021/039, RF072–074, ADR-0028/0040, DDM210–212, PUX
 | M0.9.1 Princípios de UX e experiência educacional | Aprovado; DUX001–DUX022 |
 | M0.9.2 Arquitetura da informação e navegação | Aprovado; DUX023–DUX054 |
 | M0.9.3 Identidade visual e design system | Aprovado; DUX055–DUX090 |
-| M0.9.4 Dashboard, catálogo e biblioteca | Próximo |
-| M0.9.5 Ambiente de aprendizagem e videoaulas | Pendente |
+| M0.9.4 Dashboard, catálogo e biblioteca | Aprovado; DUX091–DUX120 |
+| M0.9.5 Ambiente de aprendizagem e videoaulas | Próximo |
 | M0.9.6 Experiência de resolução de exercícios | Pendente |
 | M0.9.7 Flashcards e repetição espaçada | Pendente |
 | M0.9.8 Configurações, backups e estados de exceção | Pendente |
@@ -411,3 +519,4 @@ Rastreabilidade: RNF010–021/039, RF072–074, ADR-0028/0040, DDM210–212, PUX
 | 0.1.0 | 06/12/2026 | M0.9.1 aprovado: 16 PUX, 22 DUX e 15 TUX planejadas. |
 | 0.2.0 | 06/12/2026 | M0.9.2 aprovado: DUX023–DUX054, 22 RUX e 29 TUX planejadas no total. |
 | 0.3.0 | 06/12/2026 | M0.9.3 aprovado: DUX055–DUX090, 44 CMP, 43 TUX planejadas no total. |
+| 0.4.0 | 06/12/2026 | M0.9.4 aprovado: DUX091–DUX120, UI001–UI009, 61 TUX planejadas no total. |
