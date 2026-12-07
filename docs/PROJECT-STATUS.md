@@ -35,12 +35,13 @@ Atualização: 06/12/2026
 - M0.8.7: Modelo físico IndexedDB/Dexie aprovado em 06/12/2026 (DDM190–DDM222).
 - M0.8.8: Backups, migrações e consistência aprovados em 06/12/2026 (DDM223–DDM265).
 - M0.8.9: Consolidação e dicionário aprovados em 06/12/2026 (DDM266–DDM281).
-- M0.9: Design UI/UX (RA-DOC-009 v0.4.0) em elaboração.
+- M0.9: Design UI/UX (RA-DOC-009 v0.5.0) em elaboração.
 - M0.9.1: Princípios de UX e experiência educacional aprovados em 06/12/2026 (PUX001–PUX016, DUX001–DUX022, TUX001–TUX015 planejadas).
 - M0.9.2: Arquitetura da informação e navegação aprovadas em 06/12/2026 (DUX023–DUX054, RUX001–RUX022, TUX016–TUX029 planejadas).
 - M0.9.3: Identidade visual e design system aprovados em 06/12/2026 (DUX055–DUX090, CMP001–CMP044, TUX030–TUX043 planejadas).
 - M0.9.4: Dashboard, catálogo e biblioteca aprovados em 06/12/2026 (DUX091–DUX120, UI001–UI009, TUX044–TUX061 planejadas).
-- M0.9.5: Ambiente de aprendizagem e videoaulas — próxima etapa.
+- M0.9.5: Ambiente de aprendizagem e videoaulas aprovados em 06/12/2026 (DUX121–DUX151, UI010, TUX062–TUX081 planejadas).
+- M0.9.6: Experiência de resolução de exercícios — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -118,6 +119,8 @@ Atualização: 06/12/2026
 
 - Interfaces: Home, dashboard orientado à continuidade, catálogo com cache válido e sem busca avançada, detalhes por snapshot, importação em etapas, biblioteca com filtros/ordenação simples e removidos, estrutura de conteúdo/trilha/curso. DUX091–DUX120 aceitas, 9 UI e 61 TUX planejadas; protótipos e avaliação pendentes.
 
+- Aprendizagem: LearningLayout, estrutura adaptativa, página contínua, Markdown seguro, player YouTube explícito e único por aula, transcrição independente, conclusão/XP após commit, sem avanço automático, disponibilidade parcial. DUX121–DUX151 aceitas; 10 UI e 81 TUX planejadas; PoCs de vídeo e protótipos pendentes.
+
 ## Decisões ainda a detalhar
 
 - Aplicação formal das licenças aprovadas (MIT e CC BY 4.0 por escopo), verificação de direitos de terceiros, permissões e criação futura dos repositórios planejados no ADR-0004.
@@ -133,7 +136,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os oito documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007/008 v1.0.0) e ADRs pertinentes. Leia RA-DOC-009 v0.4.0. Retome M0.9.5 — Ambiente de aprendizagem e videoaulas; depois exercícios, flashcards/revisões, configurações/backups/exceções, wireframes/protótipos/consolidação. Submeter decisões à aprovação, atualizar RA-DOC-009, índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
+Leia os oito documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007/008 v1.0.0) e ADRs pertinentes. Leia RA-DOC-009 v0.5.0. Retome M0.9.6 — Experiência de resolução de exercícios; depois flashcards/revisões, configurações/backups/exceções, wireframes/protótipos/consolidação. Submeter decisões à aprovação, atualizar RA-DOC-009, índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
 
 ## Estado do GitHub
 

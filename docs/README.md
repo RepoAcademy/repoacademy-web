@@ -10,7 +10,7 @@
 | RA-DOC-006 | Arquitetura de Software | [05-SOFTWARE-ARCHITECTURE.md](05-SOFTWARE-ARCHITECTURE.md) | Aprovado 1.1.0 |
 | RA-DOC-007 | Especificação de Conteúdos | [06-CONTENT-SPECIFICATION.md](06-CONTENT-SPECIFICATION.md) | Aprovado 1.0.0 |
 | RA-DOC-008 | Modelagem de Dados | [07-DATA-MODEL.md](07-DATA-MODEL.md) | Aprovado 1.0.0 |
-| RA-DOC-009 | Design UI/UX | [08-UI-UX-DESIGN.md](08-UI-UX-DESIGN.md) | Em elaboração 0.4.0; M0.9.1–M0.9.4 aprovados |
+| RA-DOC-009 | Design UI/UX | [08-UI-UX-DESIGN.md](08-UI-UX-DESIGN.md) | Em elaboração 0.5.0; M0.9.1–M0.9.5 aprovados |
 | RA-DOC-010 | Estratégia de Testes | 09-TEST-STRATEGY.md | Pendente |
 | RA-DOC-011 | Segurança | 10-SECURITY.md | Pendente |
 | RA-DOC-012 | Roadmap | 11-ROADMAP.md | Pendente |

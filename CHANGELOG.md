@@ -67,4 +67,6 @@
 
 - Dashboard, catálogo e biblioteca (M0.9.4) aprovados em 06/12/2026: RA-DOC-009 v0.4.0, DUX091–DUX120, UI001–UI009 e 61 TUX planejadas. Próximo bloco: ambiente de aprendizagem e videoaulas. Nenhum protótipo, implementação ou teste realizado.
 
+- Ambiente de aprendizagem e videoaulas (M0.9.5) aprovados em 06/12/2026: RA-DOC-009 v0.5.0, DUX121–DUX151, UI010 e 81 TUX planejadas. Próximo bloco: experiência de resolução de exercícios. Nenhum protótipo, implementação ou teste realizado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

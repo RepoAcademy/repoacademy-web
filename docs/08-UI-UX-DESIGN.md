@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-009 |
-| Versão documental | 0.4.0 |
+| Versão documental | 0.5.0 |
 | Data | 06/12/2026 |
-| Estado | Em elaboração; M0.9.1–M0.9.4 aprovados |
+| Estado | Em elaboração; M0.9.1–M0.9.5 aprovados |
 | Referências | RA-DOC-001/002/007/008 v1.0.0; RA-DOC-003–006 v1.1.0; ADR-0027/0040/0041 |
 
 ## 1. Objetivo
@@ -498,6 +498,99 @@ Visão geral de conteúdo: identificação/versionamento, descrição, progresso
 
 Rastreabilidade adicional: RN001–016/045, RNF010–034 conforme aplicabilidade, MVP01–05/09–11, AMVP001–005/010–013/017, DES136–149, DDM036/040/063–098/103–106/123–128, ADR-0010/0024/0028/0040. Nenhuma implementação, protótipo funcional ou avaliação executada.
 
+## 2.11. M0.9.5 — Ambiente de aprendizagem e videoaulas (aprovado em 06/12/2026)
+
+### Interface
+
+| ID | Interface | Rota | UC/RF |
+|---|---|---|---|
+| UI010 | Ambiente de aprendizagem | RUX017 | UC005–006; RF012–022/048–049/059 |
+
+LearningLayout com LearningHeader (retorno ao curso e contexto), CourseOutline (estrutura), LessonContent (materiais), LearningActivities (exercícios/cartões) e StudyNavigation (anterior/concluir/próxima). Desktop duas colunas, sidebar educacional recolhível, largura candidata 280–320 px, cabeçalho 64 px, margens 24–32 px, texto aproximadamente 70ch; mobile coluna, estrutura em painel expansível, controles inferiores sem encobrir conteúdo ou foco, respeitar áreas seguras e meta de toque 44 px. Valores candidatos, sem wireframe renderizado. CourseOutline reutilizado na estrutura do curso; módulo atual inicialmente expandido, expansão transitória; estados de progresso, aula selecionada, opcionalidade e disponibilidade independentes, informação textual/ícone. Permitir acesso fora da ordem e revisita de concluídas. Anterior/seguinte seguem ordem declarada, recomendação considera progresso, última posição é StudyPosition; não confundir nem substituir silenciosamente.
+
+### Conteúdo e leitura
+
+Página contínua: título, descrição, objetivos/pré-requisitos, teoria, vídeos, exercícios, flashcards e navegação/conclusão; omitir seções não declaradas, respeitar ordem dos arrays. Permitir aula só com um tipo válido de recurso. Índice local simples candidato para aulas longas, gerado pela aplicação, sem ampliar gramática de links RACS. Pré-requisitos orientativos, estimativa de tempo do autor quando declarada, sem medir tempo real. Títulos semânticos adaptados à hierarquia da página.
+
+Markdown conforme DES072–095: CommonMark/GFM selecionado, código somente leitura, imagens autorizadas, tabelas semânticas, links HTTPS externos por ação explícita com proteção, listas de tarefas somente leitura; não permitir HTML/CSS/JS/MDX arbitrários, Mermaid dinâmico ou LaTeX obrigatório. Parser, transformações autorizadas, sanitização e componentes controlados; validar antes de renderizar, conteúdo sempre não confiável. Código monoespaçado, linguagem declarada, rolagem própria; avaliar copiar por ação explícita, falha com seleção manual, realce de sintaxe a avaliar, sem editor/execução. Tabelas preservam relações e cabeçalhos, rolagem própria quando necessária. Imagens PNG/JPEG/WebP autorizadas e validadas, proporção, alt, descrição e atribuição conforme RACS; ampliação acessível de imagem já validada sem buscar origem diferente, retorno de foco, falhas contextuais.
+
+### VideoPlayer
+
+YouTube único provedor inicial; Drive/OneDrive somente experimentos condicionados à aprovação; sem hospedagem própria. Placeholder local com título, descrição/duração declaradas quando existentes, provedor, aviso de conexão externa, ação carregar, link externo seguro sempre acessível e transcrição quando declarada. Nenhum iframe, thumbnail remota, API, prefetch ou contato automático com provedor antes da ação. Adaptador valida URL/ID e constrói player autorizado (youtube-nocookie.com candidato conforme ADR-0041), nunca src arbitrário do autor; sem autoplay, scripts externos na SPA, credenciais, cache/download de vídeo ou envio de dados de aprendizagem. Modo de privacidade aprimorada não garante anonimato nem ausência de publicidade. CSP/referrer/permissões mínimas dependem de POC-VID e RA-DOC-011.
+
+Controles nativos do provedor (reprodução/pausa, volume, legendas, velocidade, tela cheia conforme suporte); aplicação controla carregar/encerrar e alternativas. Um player ativo por aula inicialmente; avisar substituição antes de carregar outro, encerrar anterior, sem próximo vídeo automático; posição de reprodução pode ser perdida, não persistir. Encerrar ao sair da aula. Transcrição Markdown validada independente do player, acessível sem conexão ao provedor; omitir se não declarada, erro específico se indisponível, sem geração automática. Estados placeholder/carregando/incorporado/falha detectável/encerrado; não prometer detectar todos os erros cross-origin ou que iframe carregado implica vídeo reproduzível. Link externo e transcrição permanecem alternativas; preservar demais recursos. SHA fixa referência, não bytes de vídeo.
+
+### Prática, conclusão e retomada
+
+Atividades no contexto da aula: iniciar, retomar sessão existente com confirmadas/total, consultar resultado/repetir, nova resolução após abandono, erro se inválida. Voltar à aula após saída, sem conclusão automática. Cartões: total e novos/vencidos disponíveis derivados da definição/estado/relógio, distinguir indisponíveis e próximos vencimentos; RUX019 para novos, RUX022 com escopo contextual quando disponível, sem duplicação de estados. Fluxos detalhados em M0.9.6/7.
+
+Concluir aula explicitamente, verificar identidade, revisão, inclusão ativa, validade/disponibilidade e concorrência; persistir conclusão e XP elegível atomicamente, só comunicar sucesso após commit, exibir XP somente concedido. Não exigir leitura completa, vídeo assistido, exercícios/acertos/cartões; sem avanço automático, permitir continuar consultando. Aula já concluída mantém estado, sem nova recompensa equivalente. Final da sequência não implica conclusão agregada: obrigatórias concluídas/total conhecido positivo, indicar pendências anteriores, opcionais não bloqueiam; sem obrigatórias não aplicável, denominador desconhecido não declarar conclusão.
+
+Abertura válida atualiza progresso/posição conforme RA-DOC-008; falha de gravação permite consulta válida com aviso de posição não salva. Sem persistir rolagem, tempo, instante do vídeo ou expansão do painel. Retornar à aula sem carregar player automaticamente. Cache-first por snapshot, revalidar quando exigido, obter seletivamente, sem requisições redundantes; imagem/vídeo/atividade indisponível recebe aviso específico, preservar outros materiais válidos e histórico, não renderizar Markdown inseguro nem iniciar atividade inválida. Disponibilidade parcial não dispensa validação obrigatória nem permite conclusão sem precondições. Acessibilidade: título principal, skip link, estrutura por teclado, aula atual e progresso identificáveis, alt, player com título, tabelas semânticas, foco em diálogos, barras fixas, zoom/refluxo e movimento reduzido.
+
+### Cenários planejados
+
+| ID | Cenário/resultado esperado |
+|---|---|
+| TUX062 | Aula desktop — identificar conteúdo e estrutura |
+| TUX063 | Aula mobile — leitura e navegação |
+| TUX064 | Expandir módulos — localizar aulas |
+| TUX065 | Aula fora de sequência — permitir |
+| TUX066 | Aula textual — apresentar materiais |
+| TUX067 | Aula apenas vídeo — apresentar recurso válido |
+| TUX068 | Abrir sem interagir com vídeo — sem conexão ao provedor |
+| TUX069 | Carregar explicitamente — player controlado |
+| TUX070 | Selecionar outro vídeo — encerrar anterior |
+| TUX071 | Consultar transcrição sem player — permitir |
+| TUX072 | Vídeo indisponível — alternativas |
+| TUX073 | Ampliar diagrama — legibilidade e foco |
+| TUX074 | Código extenso — leitura/navegação |
+| TUX075 | Retornar de questionário — contexto da aula |
+| TUX076 | Concluir sem exercícios — permitir se válida |
+| TUX077 | Concluir aula já recompensada — sem XP duplicado |
+| TUX078 | Última aula com pendências — não declarar conclusão agregada |
+| TUX079 | Falha de persistência — sem sucesso falso |
+| TUX080 | Disponibilidade parcial — preservar recursos válidos |
+| TUX081 | Teclado — acesso e foco |
+
+### Decisões aprovadas
+
+| ID | Decisão |
+|---|---|
+| DUX121 | UI010 ambiente central de aprendizagem |
+| DUX122 | Cinco regiões LearningLayout |
+| DUX123 | Estrutura lateral recolhível desktop |
+| DUX124 | Painel expansível mobile |
+| DUX125 | Módulo atual inicialmente expandido |
+| DUX126 | Independência seleção/progresso/disponibilidade |
+| DUX127 | Distinguir anterior, seguinte, recomendada e última posição |
+| DUX128 | Página contínua com seções |
+| DUX129 | Omitir recursos não declarados |
+| DUX130 | Objetivos e pré-requisitos sem bloqueio |
+| DUX131 | Renderização Markdown conforme RACS |
+| DUX132 | Avaliar cópia de código |
+| DUX133 | Preservar semântica de tabelas |
+| DUX134 | Ampliação acessível de imagens validadas |
+| DUX135 | Metadados locais antes do vídeo |
+| DUX136 | Placeholder próprio sem thumbnail remota |
+| DUX137 | Ação explícita e aviso antes do player |
+| DUX138 | Controles nativos do provedor |
+| DUX139 | Somente um player ativo por aula inicialmente |
+| DUX140 | Sem reprodução automática do próximo vídeo |
+| DUX141 | Transcrição independente do player |
+| DUX142 | Link externo e indisponibilidade |
+| DUX143 | Exercícios no contexto da aula |
+| DUX144 | Separar novos cartões e revisões |
+| DUX145 | Conclusão confirmada após persistência |
+| DUX146 | XP somente efetivamente concedido |
+| DUX147 | Sem avanço automático após conclusão |
+| DUX148 | Distinguir final da sequência de conclusão |
+| DUX149 | Retomar sem persistir rolagem/reprodução |
+| DUX150 | Preservar recursos válidos diante de falhas parciais |
+| DUX151 | 20 cenários adicionais de avaliação |
+
+Rastreabilidade: UC005–006, MVP04–05/09–11, RF012–022/048–049/059, RN010–016, RNF010–034 conforme aplicabilidade, DES034–052/072–109, DDM101–106/123–128, ADR-0010/0011/0024/0025/0034/0035/0040/0041. Nenhuma interface, player, protótipo funcional ou teste executado.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -506,8 +599,8 @@ Rastreabilidade adicional: RN001–016/045, RNF010–034 conforme aplicabilidade
 | M0.9.2 Arquitetura da informação e navegação | Aprovado; DUX023–DUX054 |
 | M0.9.3 Identidade visual e design system | Aprovado; DUX055–DUX090 |
 | M0.9.4 Dashboard, catálogo e biblioteca | Aprovado; DUX091–DUX120 |
-| M0.9.5 Ambiente de aprendizagem e videoaulas | Próximo |
-| M0.9.6 Experiência de resolução de exercícios | Pendente |
+| M0.9.5 Ambiente de aprendizagem e videoaulas | Aprovado; DUX121–DUX151 |
+| M0.9.6 Experiência de resolução de exercícios | Próximo |
 | M0.9.7 Flashcards e repetição espaçada | Pendente |
 | M0.9.8 Configurações, backups e estados de exceção | Pendente |
 | M0.9.9 Wireframes, protótipos e consolidação | Pendente |
@@ -520,3 +613,4 @@ Rastreabilidade adicional: RN001–016/045, RNF010–034 conforme aplicabilidade
 | 0.2.0 | 06/12/2026 | M0.9.2 aprovado: DUX023–DUX054, 22 RUX e 29 TUX planejadas no total. |
 | 0.3.0 | 06/12/2026 | M0.9.3 aprovado: DUX055–DUX090, 44 CMP, 43 TUX planejadas no total. |
 | 0.4.0 | 06/12/2026 | M0.9.4 aprovado: DUX091–DUX120, UI001–UI009, 61 TUX planejadas no total. |
+| 0.5.0 | 06/12/2026 | M0.9.5 aprovado: DUX121–DUX151, UI010, 81 TUX planejadas no total. |
