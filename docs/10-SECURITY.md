@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versão documental | 0.4.0 |
+| Versão documental | 0.5.0 |
 | Data | 07/12/2026 |
-| Estado | Em elaboração; M0.11.1–M0.11.4 aprovados |
+| Estado | Em elaboração; M0.11.1–M0.11.5 aprovados |
 
 ## 1. Objetivo e escopo
 
@@ -394,6 +394,84 @@ Residual pendente de validação. Verificação: rejeitar executável e protocol
 
 14 DSE adicionais, 56 acumuladas; 10 CSE adicionais, 22 acumulados. CSP, sandbox, permissões, HSTS e compatibilidade Radix/YouTube dependem de PoC. Nenhuma configuração, controle ou teste implementado/executado. Sem novo ADR/dependência.
 
+### 2.5. M0.11.5 — Privacidade, persistência e backups (aprovado em 07/12/2026)
+
+Referências: RA-DOC-003/008/010, ADR-0018/0019/0037, FCT003–005/010, RF067–071/075, RNF025–029/031–036, CA033/034. Privacy by Design/Default, minimização, limitação de finalidade, transparência e controle pelo estudante. Sem coleta de nome, e-mail, CPF, localização ou senha para utilizar o MVP; sem identificador persistente de rastreamento, analytics, telemetria remota própria ou publicidade própria. Dados individuais locais. Vercel distribui aplicação, GitHub fornece conteúdos, YouTube fornece vídeo somente após ação explícita; serviços externos podem receber IP, dados HTTP e metadados técnicos (GitHub: recursos consultados; YouTube: interações), sem envio automático de registros de aprendizagem. Verificar práticas e retenção reais dos provedores antes de publicação; não afirmar ausência de tratamento de dados pessoais por inexistência de backend próprio.
+
+#### Classificação de dados
+
+| ID | Categoria | Exemplos |
+|---|---|---|
+| CLD001 | Público | Código-fonte, especificação e catálogo |
+| CLD002 | Técnico e operacional | Cache, versões e controles de consistência |
+| CLD003 | Individual e privado | Progresso, respostas, XP e histórico FSRS |
+| CLD004 | Restrito | Credenciais de mantenedores e permissões administrativas |
+
+Backup recebe proteção equivalente aos dados que contém; classificação interna não equivale a dado pessoal sensível na definição jurídica. IndexedDB para dados estruturados e cache, LocalStorage para preferências específicas do dispositivo, isolamento por origem não é cofre de segurança. Transações, índices únicos, invariantes, recordVersion, dataRevision e dataGenerationId protegem consistência, não adulteração arbitrária. Scripts da própria origem, extensões suficientemente privilegiadas, dispositivo comprometido, usuário com acesso e remoção pelo navegador são limitações. Sem criptografia própria de IndexedDB/RABF no MVP conforme ADR-0037. Chave acessível ao JS não resolve comprometimento da origem; senha poderia proteger repouso, mas traz gestão/recuperação. Backup criptografado opcional é evolução candidata, não compromisso. Priorizar execução segura, integridade, minimização e transparência.
+
+RABF JSON UTF-8 lógico versionado, independente de schema físico; incluir referências, biblioteca, progresso/posição, sessões/rascunhos/tentativas, estados/históricos/configurações FSRS, XP e preferências portáveis quando existentes; excluir cache, staging, mídia externa, credenciais, geração/controles exclusivamente locais, preferências do dispositivo e derivados reconstruíveis. Limites experimentais 50 MiB, JSON 32 níveis, 200 diagnósticos, sem compressão/criptografia própria; coerência exportação/restauração, não disponibilizar como restaurável se fora dos limites. Validar integralmente antes de alterações: tamanho, UTF-8, formato/versão, estrutura, referências, invariantes. Somente valid prossegue. Prévia, oferecer exportação prévia, confirmação explícita, conferir geração/revisão na transação e reconfirmar se dados alterados. Substituição integral sem mesclagem; commit atômico, rollback em falhas, nova geração invalida escritas antigas. Reconstruir cópias auxiliares pós-commit conforme modelo, sem falsear falha da restauração confirmada. Origem indisponível não elimina histórico internamente válido. RABF sem assinatura/autenticação; validade lógica não prova autoria nem aprendizagem. XP individual não certifica desempenho competitivo.
+
+Separar remoção da biblioteca (preserva histórico), limpeza de cache (recuperável), restauração (substituição confirmada), exclusão individual (escopo explícito, confirmação e possibilidade de exportação), limpeza pelo navegador (pode apagar origem). Não prometer eliminação física irrecuperável ou recuperação sem backup. Preservar dados em migrações compatíveis; avisar sobre backup não criptografado, armazenamento local, quota e risco de perda; não apagar aprendizagem automaticamente.
+
+#### Privacidade e avaliação legal pré-release
+
+Referência: Lei 13.709/2018, arts. 6, 9, 18, 37, 46 e 48, orientações ANPD. Elaborar inventário de dados, registro de operações de tratamento (finalidade/fluxo/responsáveis), aviso de privacidade, canal de contato, política de incidentes e avaliação de provedores. Determinar aplicabilidade, responsabilidades, bases legais, direitos dos titulares, eventual público infantojuvenil e transferências internacionais antes de lançamento. Guia ANPD de segurança para agentes de pequeno porte como orientação, sem presumir enquadramento. Não constitui conclusão jurídica ou certificação.
+- https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm
+- https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes
+
+#### Controles CSE
+
+| ID | Controle | Ameaças relacionadas |
+|---|---|---|
+| CSE023 | Minimização de dados | AME016, AME018 |
+| CSE024 | Ausência de telemetria remota própria | AME016, AME018 |
+| CSE025 | Comunicação externa sem dados individuais | AME016 |
+| CSE026 | Separação entre dados individuais e cache | AME008, AME024, AME028 |
+| CSE027 | Controle transacional de concorrência | AME008–010 |
+| CSE028 | Validação integral de backups | AME007–008 |
+| CSE029 | Restauração atômica e confirmação explícita | AME007–008, AME010 |
+| CSE030 | Proteção do histórico durante migrações | AME008, AME028 |
+| CSE031 | Exclusão confirmada e delimitada | AME008, AME028 |
+| CSE032 | Avisos sobre sensibilidade dos backups | AME019, AME021 |
+| CSE033 | Recuperação e orientação de armazenamento | AME024, AME028 |
+| CSE034 | Documentação de privacidade e minimização de evidências | AME016, AME018–021 |
+
+#### Refinamento qualitativo
+
+| Ameaça | P | I | R |
+|---|---:|---:|---|
+| AME007 | 3 | 3 | 9 Alto |
+| AME008 | 3 | 4 | 12 Crítico |
+| AME009 | 4 | 2 | 8 Alto |
+| AME010 | 3 | 4 | 12 Crítico |
+| AME019 | 2 | 4 | 8 Alto |
+| AME020 | 3 | 3 | 9 Alto |
+| AME021 | 2 | 4 | 8 Alto |
+| AME028 | 3 | 4 | 12 Crítico |
+
+Estimativas de risco inerente; XP duplicado representa falha de integridade, não risco financeiro/competitivo. Residual pendente. Verificação CA033/034, POC-DM03/04/05/06/10/12/13/15 e TDM121–148. Inspecionar destinos, parâmetros, cabeçalhos e corpos de requisições em fluxos reais com dados fictícios; minimizar evidências.
+
+| ID | Decisão aprovada |
+|---|---|
+| DSE057 | Adotar Privacy by Design e Privacy by Default. |
+| DSE058 | Preservar a minimização de dados no MVP. |
+| DSE059 | Não introduzir identificação pessoal ou rastreamento desnecessário. |
+| DSE060 | Preservar a política de ausência de telemetria remota própria. |
+| DSE061 | Classificar os dados conforme CLD001–CLD004. |
+| DSE062 | Preservar a arquitetura de armazenamento aprovada. |
+| DSE063 | Não introduzir criptografia própria de armazenamento no MVP. |
+| DSE064 | Não introduzir criptografia própria do RABF no MVP. |
+| DSE065 | Preservar transações, invariantes e controles de concorrência. |
+| DSE066 | Validar integralmente backups antes de alterações persistentes. |
+| DSE067 | Diferenciar integridade lógica de autenticidade dos registros. |
+| DSE068 | Preservar confirmação explícita para operações destrutivas. |
+| DSE069 | Informar limitações de armazenamento e recuperação. |
+| DSE070 | Elaborar documentação pública de privacidade antes do lançamento. |
+| DSE071 | Avaliar obrigações legais e responsabilidades dos provedores antes da release. |
+| DSE072 | Verificar os fluxos de dados e controles de privacidade por testes e evidências. |
+
+16 DSE adicionais, 72 acumuladas; 12 CSE adicionais, 34 acumulados; 4 CLD. Avaliação jurídica, práticas dos provedores, testes de armazenamento, riscos residuais e correção documental HVA10 pendentes. Sem novo ADR, dependência, implementação ou teste.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -402,13 +480,13 @@ Residual pendente de validação. Verificação: rejeitar executável e protocol
 | M0.11.2 Modelagem de ameaças | Aprovado; DSE015–DSE028, ATM001–ATM007, AME001–AME034, STRIDE e matriz 4 × 4 |
 | M0.11.3 Segurança da importação e dos conteúdos RACS | Aprovado; DSE029–DSE042, CSE001–CSE012 |
 | M0.11.4 Segurança do navegador, CSP e renderização | Aprovado; DSE043–DSE056, CSE013–CSE022 |
-| M0.11.5 Privacidade, persistência e backups | Próximo |
-| M0.11.6 Comunicação externa, GitHub e vídeos | Pendente |
+| M0.11.5 Privacidade, persistência e backups | Aprovado; DSE057–DSE072, CSE023–CSE034, CLD001–CLD004 |
+| M0.11.6 Comunicação externa, GitHub e vídeos | Próximo |
 | M0.11.7 Segurança das dependências, repositórios e CI/CD | Pendente |
 | M0.11.8 Verificação, vulnerabilidades e resposta a incidentes | Pendente |
 | M0.11.9 Consolidação e aprovação | Pendente |
 
-Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum novo ADR ou implementação. Próximo: privacidade, persistência e backups.
+Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum novo ADR ou implementação. Próximo: comunicação externa, GitHub e vídeos.
 
 ## 4. Histórico
 
@@ -418,3 +496,4 @@ Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum nov
 | 0.2.0 | 07/12/2026 | M0.11.2 aprovado; 14 DSE adicionais, 28 acumuladas, 7 ATM, 34 AME, STRIDE e matriz 4 × 4. Classificações preliminares; nenhum controle testado. |
 | 0.3.0 | 07/12/2026 | M0.11.3 aprovado; 14 DSE adicionais, 42 acumuladas, 12 CSE. Refinamentos de risco e evidências planejadas. Nenhum controle testado. |
 | 0.4.0 | 07/12/2026 | M0.11.4 aprovado; 14 DSE adicionais, 56 acumuladas; 10 CSE adicionais, 22 acumulados. CSP candidata e verificações planejadas. Nenhum controle testado. |
+| 0.5.0 | 07/12/2026 | M0.11.5 aprovado; 16 DSE adicionais, 72 acumuladas; 12 CSE adicionais, 34 acumulados; 4 CLD. Avaliação legal e técnica pendentes. Nenhum controle testado. |
