@@ -121,4 +121,6 @@
 
 - M0.12.2 aprovado em 08/12/2026. RA-DOC-012 v0.2.0 registra o escopo de M1 e seus critérios de saída: build limpo, bloqueio de PR demonstrado e HVA08 verificada em preview autorizado. Próximo M0.12.3 — Experimentos de viabilidade arquitetural. A execução de M1 permanece pendente.
 
+- M0.12.3 aprovado em 08/12/2026. RA-DOC-012 v0.3.0 registra a ordem das hipóteses HVA01–HVA10, as evidências esperadas e o efeito dos resultados no aceite dos incrementos. Próximo M0.12.4 — Estrutura e ativação dos repositórios. PoCs pendentes de execução.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

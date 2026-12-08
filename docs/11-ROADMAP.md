@@ -3,10 +3,10 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-012 |
-| Versão documental | 0.2.0 |
+| Versão documental | 0.3.0 |
 | Data | 08/12/2026 |
-| Estado | Em elaboração. M0.12.1 e M0.12.2 aprovados pelo idealizador. |
-| Próximo bloco | M0.12.3 — Experimentos de viabilidade arquitetural |
+| Estado | Em elaboração. M0.12.1–M0.12.3 aprovados pelo idealizador. |
+| Próximo bloco | M0.12.4 — Estrutura e ativação dos repositórios |
 
 ## M0.12.1 — Estratégia de implementação e organização dos incrementos
 
@@ -55,9 +55,34 @@ Encerrar M1 no build local adiaria a verificação da hospedagem e da política 
 
 Referências de execução: [ADR-0026](adr/ADR-0026-build-toolchain.md), [ADR-0033](adr/ADR-0033-continuous-quality.md), [ADR-0035](adr/ADR-0035-browser-security-headers.md), [ADR-0038](adr/ADR-0038-supply-chain-security.md), [ADR-0039](adr/ADR-0039-deployment-environments.md) e [RA-DOC-010](09-TEST-STRATEGY.md).
 
+## M0.12.3 — Experimentos de viabilidade arquitetural
+
+Aprovado pelo idealizador em 08/12/2026. Executar cada PoC antes de aceitar o primeiro fluxo que depende do resultado. Usar ensaios delimitados para dependências críticas e verificar o comportamento integrado em jornadas representativas. Uma rodada inicial de todas as PoCs anteciparia descobertas, mas produziria pouca evidência para agendamento, restauração e acessibilidade. Concentrar os ensaios no fim aumentaria o custo de rever dependências já usadas pela aplicação.
+
+| Quando | Hipótese | Evidência esperada |
+|---|---|---|
+| M1 — Fundação | HVA08 | Abrir e recarregar uma rota interna em preview autorizado. Verificar cabeçalhos efetivos e possibilidade de promoção explícita para produção conforme M0.12.2. |
+| M2 — Primeiro ensaio | HVA01 | Obter conteúdo público sem credenciais em navegador real. Registrar chamadas, bytes, CORS, redirecionamentos e falhas de rede. Exercitar respostas de limite com fixtures controladas. |
+| M2 — Contrato e importação | HVA02–HVA04 | Usar o mesmo build com dois repositórios compatíveis em revisões identificadas. Verificar Ajv Standalone e Markdown restrito sob CSP, medir a importação seletiva com volumes documentados e verificar preservação da biblioteca em interrupção ou quota excedida. |
+| M3 — Dados locais | HVA05 | Verificar preservação dos dados em falhas transacionais, concorrência entre duas abas e migrações. Reutilizar as POC-DM de atomicidade, concorrência e migração e verificar os eventos de XP no fluxo de M7. |
+| M3 — Videoaula e jornada inicial | HVA10 e início de HVA09 | Verificar YouTube em navegadores reais, inclusive mobile, indisponibilidade e ausência de conexão antes da ação explícita. Verificar acessibilidade e medir desempenho na jornada de aula, com ambiente e configuração registrados. |
+| M5 — Revisão programada | HVA07 | Fixar versão, configuração, relógio e avaliações do FSRS. Reconstruir o estado persistido e verificar o próximo agendamento com dados de referência. |
+| M8 — Restauração | HVA06 | Restaurar histórico em outro perfil e conferir equivalência lógica. Incluir histórico extenso e verificar que entrada inválida ou falha de restauração preserva o estado anterior. |
+| M9 — Validação do beta | Consolidação de HVA09 | Completar a matriz real de navegadores e dispositivos nas jornadas essenciais. Levar ao QG004 as medições, os resultados de acessibilidade e as limitações observadas. |
+
+Reutilizar HVA01–HVA10, POC-DM e POC-VID conforme [RA-DOC-006](05-SOFTWARE-ARCHITECTURE.md), [RA-DOC-008](07-DATA-MODEL.md), [RA-DOC-010 v1.0.1](09-TEST-STRATEGY.md) e [ADR-0041](adr/ADR-0041-external-video-playback.md). REST/Raw é o caminho inicial e ZIP/Releases entram em comparações delimitadas conforme o [ADR-0005](adr/ADR-0005-content-distribution.md). YouTube usa POC-VID01–02 e POC-VID06–10. Os casos POC-VID03–05 para Drive e OneDrive permanecem exploratórios.
+
+Cada experimento registra hipótese, entrega dependente, condição de sucesso, commit, ambiente, dados de entrada, resultado observado e evidência. Onde o limite ainda estiver pendente, registrar a medição separadamente do valor a decidir.
+
+- Hipótese confirmada nas condições observadas. Usar a evidência no QG003 e manter o aceite do fluxo condicionado aos seus critérios completos.
+- Falha com correção compatível com as decisões aprovadas. Vincular a correção ao incremento e repetir a verificação antes do aceite da entrega dependente.
+- Falha que exige revisão de requisito, ADR ou escopo. Submeter alternativas e impactos ao idealizador, inclusive se YouTube for inviável. Avançar nos trabalhos independentes dessa hipótese.
+- Resultado inconclusivo. Registrar o ambiente, dado ou evidência que falta. Manter pendente o aceite da entrega que depende da hipótese.
+
 ## Histórico
 
 | Versão | Data | Registro |
 |---|---|---|
 | 0.1.0 | 08/12/2026 | M0.12.1 aprovado. Estratégia incremental, distribuição das hipóteses, milestones, gates e decisão do beta em M9. |
 | 0.2.0 | 08/12/2026 | M0.12.2 aprovado. Escopo e evidências de saída da fundação técnica, incluindo HVA08. |
+| 0.3.0 | 08/12/2026 | M0.12.3 aprovado. Ordem de HVA01–HVA10, evidências e efeito dos resultados no aceite das entregas. |
