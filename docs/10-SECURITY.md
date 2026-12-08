@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versão documental | 0.3.0 |
+| Versão documental | 0.4.0 |
 | Data | 07/12/2026 |
-| Estado | Em elaboração; M0.11.1–M0.11.3 aprovados |
+| Estado | Em elaboração; M0.11.1–M0.11.4 aprovados |
 
 ## 1. Objetivo e escopo
 
@@ -329,6 +329,71 @@ Caminhos CONF011/TRC021–023; JSON CONF014–015/TRC001–010; semântica/refer
 
 14 DSE adicionais, 42 acumuladas; 12 CSE. Limites, parsing, orçamento, adaptadores e risco residual pendentes de validação técnica. Pendência HVA10 preservada. Sem novo ADR, dependência ou implementação.
 
+### 2.4. M0.11.4 — Segurança do navegador, CSP e renderização (aprovado em 07/12/2026)
+
+Referências: ADR-0034/0035/0041, RA-DOC-007/010 v1.0.0, RNF022–027, CA032/033, AMVP016, FCT002/003/006. XSS armazenado, refletido e DOM-based podem se sobrepor; código indevido na origem pode ler, alterar ou excluir dados. SOP restringe interações entre origens (esquema, host, porta); CORS autoriza acessos específicos, não impede necessariamente envio de requisições; CSP restringe recursos/comportamentos, não substitui validação. Development, Preview e Production em origens distintas não compartilham automaticamente armazenamento.
+
+Renderização: parser → validação do perfil RACS → transformações autorizadas → sanitização defensiva por allowlist → componentes React confiáveis → DOM sob CSP. Preservar react-markdown, remark-gfm, rehype-sanitize. Não interpretar HTML arbitrário, atributos de eventos, estilos/formulários/componentes do autor; código como texto, imagens via componente controlado, links HTTPS validados. Distinguir validação, escaping contextual e sanitização; não converter silenciosamente documento proibido em válido. Restringir dangerouslySetInnerHTML, innerHTML, outerHTML e iframe.srcdoc com dados externos; não usar document.write, eval ou new Function para interpretar conteúdo. Exceções justificadas, revisadas e aprovadas. React não substitui controle de URLs e propriedades. URLs Blob somente de imagens validadas, geridas e revogadas quando não mais necessárias.
+
+#### CSP candidata para PoC
+
+```http
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; font-src 'self'; object-src 'none'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none';
+```
+
+Política inicial ADR-0035 refinada exclusivamente pela exceção ADR-0041; frame-src controla frames carregados, frame-ancestors controla incorporação da SPA; default-src é fallback apenas para diretivas aplicáveis. Não habilitar unsafe-inline/unsafe-eval para scripts, curingas genéricos, CDNs ou frames não autorizados. Permissão CSP não é autorização do domínio nem garantia de carregamento; política self não impede código malicioso distribuído na própria origem. Validar Ajv Standalone, objetos locais, redirecionamentos, build/preview e Aurora Liquid Glass: CSS confiável, CSS Modules/tokens, gradientes, transparência, blur, temas, animações, SVG próprio, estilos dinâmicos Radix. Investigar e adaptar implementação/componente antes de propor exceção mínima justificada; não relaxar globalmente por conveniência.
+
+Cabeçalhos: CSP, X-Content-Type-Options nosniff, X-Frame-Options DENY, Referrer-Policy no-referrer, Permissions-Policy restritiva (câmera, microfone, geolocalização, USB, Bluetooth quando suportado, pagamentos bloqueados; fullscreen somente conforme necessidade aprovada), HSTS após validação de domínio/HTTPS, sem definir preload/includeSubDomains prematuramente. Configuração concreta e suporte de navegadores pendentes.
+
+Player: somente YouTube inicialmente, contexto externo controlado, URL construída pelo adaptador, ação explícita com aviso, sem autoplay, thumbnail remota ou prefetch, sem transmissão de progresso, título acessível e link alternativo sempre disponível. Avaliar sandbox e permissões mínimas compatíveis, sem prometer isolamento absoluto. Testar referrerpolicy strict-origin-when-cross-origin especificamente no iframe, preservar no-referrer global; modo de privacidade aprimorada não garante anonimato. Não adicionar outros provedores sem aprovação. Links externos HTTPS por ação explícita, indicação de saída, nova aba noopener noreferrer, sem preview/prefetch automático, validade sintática não garante segurança do destino.
+
+#### Controles CSE
+
+| ID | Controle | Ameaças relacionadas |
+|---|---|---|
+| CSE013 | Renderização por componentes confiáveis | AME015, AME029 |
+| CSE014 | Sanitização baseada em permissões explícitas | AME015, AME029–031 |
+| CSE015 | Restrição de APIs de execução e inserção de HTML | AME029 |
+| CSE016 | Content Security Policy restritiva | AME015–016, AME029–031 |
+| CSE017 | Cabeçalhos HTTP complementares | AME002, AME015, AME031 |
+| CSE018 | Restrição de capacidades do navegador | AME015, AME018, AME029 |
+| CSE019 | Navegação externa controlada | AME002, AME018, AME030 |
+| CSE020 | Isolamento e permissões do player | AME016, AME018, AME030–031 |
+| CSE021 | Controle do ciclo de vida de URLs Blob | AME023, AME030 |
+| CSE022 | Verificação das proteções no build publicado | AME015, AME029–031 |
+
+#### Refinamentos qualitativos
+
+| Ameaça | P | I | R |
+|---|---:|---:|---|
+| AME015 | 3 | 4 | 12 Crítico |
+| AME016 | 3 | 4 | 12 Crítico |
+| AME018 | 3 | 3 | 9 Alto |
+| AME029 | 3 | 4 | 12 Crítico |
+| AME030 | 3 | 3 | 9 Alto |
+| AME031 | 3 | 3 | 9 Alto |
+
+Residual pendente de validação. Verificação: rejeitar executável e protocolo proibido, código textual sem execução, bloquear scripts/frames/imagens não autorizados e incorporação da SPA, zero conexão com provedor antes de ação explícita, player controlado após ação, build e Aurora funcionais sob CSP, sem envio automático de dados individuais. Fixtures controladas e ambiente real Vercel; CONF007/016/019, TRC024–035, HVA03/08/10, POC-VID08/09. Pendência documental HVA10 preservada.
+
+| ID | Decisão aprovada |
+|---|---|
+| DSE043 | Preservar defesa em profundidade contra XSS. |
+| DSE044 | Utilizar componentes confiáveis para renderização. |
+| DSE045 | Adotar sanitização baseada em permissões explícitas. |
+| DSE046 | Restringir APIs de execução dinâmica e inserção insegura de HTML. |
+| DSE047 | Preservar a separação entre dados educacionais e código executável. |
+| DSE048 | Adotar CSP restritiva como camada complementar de proteção. |
+| DSE049 | Não habilitar unsafe-inline ou unsafe-eval para scripts. |
+| DSE050 | Validar a compatibilidade do design com a CSP antes de propor exceções. |
+| DSE051 | Aplicar cabeçalhos HTTP complementares de segurança. |
+| DSE052 | Restringir capacidades desnecessárias do navegador. |
+| DSE053 | Preservar navegação externa controlada e explícita. |
+| DSE054 | Restringir a incorporação de vídeos ao provedor aprovado. |
+| DSE055 | Validar permissões, isolamento e política de referrer do player. |
+| DSE056 | Verificar os controles de segurança no build efetivamente publicado. |
+
+14 DSE adicionais, 56 acumuladas; 10 CSE adicionais, 22 acumulados. CSP, sandbox, permissões, HSTS e compatibilidade Radix/YouTube dependem de PoC. Nenhuma configuração, controle ou teste implementado/executado. Sem novo ADR/dependência.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -336,14 +401,14 @@ Caminhos CONF011/TRC021–023; JSON CONF014–015/TRC001–010; semântica/refer
 | M0.11.1 Fundamentos, ativos e fronteiras de confiança | Aprovado; DSE001–DSE014, PSE001–PSE012, AST001–AST019, ZCF001–ZCF006, FCT001–FCT010 |
 | M0.11.2 Modelagem de ameaças | Aprovado; DSE015–DSE028, ATM001–ATM007, AME001–AME034, STRIDE e matriz 4 × 4 |
 | M0.11.3 Segurança da importação e dos conteúdos RACS | Aprovado; DSE029–DSE042, CSE001–CSE012 |
-| M0.11.4 Segurança do navegador, CSP e renderização | Próximo |
-| M0.11.5 Privacidade, persistência e backups | Pendente |
+| M0.11.4 Segurança do navegador, CSP e renderização | Aprovado; DSE043–DSE056, CSE013–CSE022 |
+| M0.11.5 Privacidade, persistência e backups | Próximo |
 | M0.11.6 Comunicação externa, GitHub e vídeos | Pendente |
 | M0.11.7 Segurança das dependências, repositórios e CI/CD | Pendente |
 | M0.11.8 Verificação, vulnerabilidades e resposta a incidentes | Pendente |
 | M0.11.9 Consolidação e aprovação | Pendente |
 
-Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum novo ADR ou implementação. Próximo: segurança do navegador, CSP e renderização.
+Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum novo ADR ou implementação. Próximo: privacidade, persistência e backups.
 
 ## 4. Histórico
 
@@ -352,3 +417,4 @@ Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum nov
 | 0.1.0 | 07/12/2026 | M0.11.1 aprovado; 14 DSE, 12 PSE, 19 AST, 6 ZCF, 10 FCT. Nenhum controle implementado/testado. |
 | 0.2.0 | 07/12/2026 | M0.11.2 aprovado; 14 DSE adicionais, 28 acumuladas, 7 ATM, 34 AME, STRIDE e matriz 4 × 4. Classificações preliminares; nenhum controle testado. |
 | 0.3.0 | 07/12/2026 | M0.11.3 aprovado; 14 DSE adicionais, 42 acumuladas, 12 CSE. Refinamentos de risco e evidências planejadas. Nenhum controle testado. |
+| 0.4.0 | 07/12/2026 | M0.11.4 aprovado; 14 DSE adicionais, 56 acumuladas; 10 CSE adicionais, 22 acumulados. CSP candidata e verificações planejadas. Nenhum controle testado. |
