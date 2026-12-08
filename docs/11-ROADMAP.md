@@ -3,10 +3,10 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-012 |
-| Versão documental | 0.1.0 |
+| Versão documental | 0.2.0 |
 | Data | 08/12/2026 |
-| Estado | Em elaboração. M0.12.1 aprovado pelo idealizador. |
-| Próximo bloco | M0.12.2 — Fundação técnica |
+| Estado | Em elaboração. M0.12.1 e M0.12.2 aprovados pelo idealizador. |
+| Próximo bloco | M0.12.3 — Experimentos de viabilidade arquitetural |
 
 ## M0.12.1 — Estratégia de implementação e organização dos incrementos
 
@@ -39,8 +39,25 @@ Usar um milestone por marco e issues por resultado, experimento ou pendência t�
 
 Aplicar [QG001–QG004](09-TEST-STRATEGY.md): feedback local, CI no PR, aceite do incremento pelos requisitos aplicáveis e decisão de release com matriz real, riscos, evidências e aprovação. A aprovação desta estratégia corresponde ao planejamento documental. Os experimentos, controles e entregas descritos permanecem pendentes de execução.
 
+## M0.12.2 — Fundação técnica
+
+Aprovado pelo idealizador em 08/12/2026. O objetivo de M1 é habilitar o desenvolvimento do motor de conteúdos em ambiente reproduzível, com integração contínua e evidência de que a SPA pode ser servida sob as condições aprovadas. A execução pertence à fase M1.
+
+| Ordem | Trabalho planejado | Evidência de aceite |
+|---|---|---|
+| 1. Build reproduzível | Fixar versão compatível do Node.js 24, usar npm com lockfile versionado e TypeScript estrito. Registrar versões e licenças das dependências introduzidas. | Em checkout limpo, `npm ci`, checagem de tipos e build de produção concluem no ambiente registrado. |
+| 2. Estrutura mínima da SPA | Criar o ponto de entrada e uma rota interna capaz de exercitar navegação e carregamento direto. Aplicar as fronteiras conforme surgirem módulos reais. | Um teste em navegador abre a rota diretamente e a recarrega. O resultado é reproduzível localmente e verificável no preview. |
+| 3. CI e proteção da main | Configurar os checks aplicáveis ao código existente, permissões mínimas, Actions de terceiros fixadas por SHA e proteção contra force push e exclusão. Manter revisão pelo mantenedor único. | Em PR de verificação, uma falha controlada bloqueia o merge e a correção restabelece o check. Registrar as proteções disponíveis e efetivamente ativas. |
+| 4. Preview e HVA08 | Validar entrega estática, URLs internas, cabeçalhos e possibilidade de promoção controlada na Vercel em preview autorizado. | Registrar commit, URL, rota, cabeçalhos efetivos e resultado. Verificar que a configuração permite reservar a promoção para produção à autorização explícita. |
+| 5. Aceite de M1 | Reunir as evidências no QG003 e atribuir pendências aos incrementos responsáveis. | Vincular cada resultado ao commit, à execução de CI ou à observação reproduzível. Submeter à decisão do idealizador qualquer limitação que comprometa HVA08 ou um check obrigatório antes do aceite. |
+
+Encerrar M1 no build local adiaria a verificação da hospedagem e da política do navegador até a primeira importação. Preparar toda a infraestrutura do MVP em M1 anteciparia a integração ao custo de criar schemas, tabelas e testes antes dos fluxos que os utilizam. A fundação aprovada verifica a CSP entregue e a abertura da SPA em M1, a validação e a renderização sob CSP em M2 e o comportamento do player controlado em M3. As verificações de CI passam a acompanhar os comportamentos implementados à medida que os incrementos avançam.
+
+Referências de execução: [ADR-0026](adr/ADR-0026-build-toolchain.md), [ADR-0033](adr/ADR-0033-continuous-quality.md), [ADR-0035](adr/ADR-0035-browser-security-headers.md), [ADR-0038](adr/ADR-0038-supply-chain-security.md), [ADR-0039](adr/ADR-0039-deployment-environments.md) e [RA-DOC-010](09-TEST-STRATEGY.md).
+
 ## Histórico
 
 | Versão | Data | Registro |
 |---|---|---|
 | 0.1.0 | 08/12/2026 | M0.12.1 aprovado. Estratégia incremental, distribuição das hipóteses, milestones, gates e decisão do beta em M9. |
+| 0.2.0 | 08/12/2026 | M0.12.2 aprovado. Escopo e evidências de saída da fundação técnica, incluindo HVA08. |
