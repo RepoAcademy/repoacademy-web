@@ -5,9 +5,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-003 |
-| Versão | 1.1.0 |
-| Data | 06/12/2026 |
-| Status | Revisão aprovada em 06/12/2026 |
+| Versão | 1.1.1 |
+| Data | 08/12/2026 |
+| Status | Revisão documental aprovada em 08/12/2026 |
 | Fase | M0.3 — Engenharia de Requisitos |
 | Arquivo | docs/02-PRODUCT-REQUIREMENTS.md |
 | Referência | RA-DOC-001 v1.0.0 |
@@ -537,26 +537,28 @@ A rastreabilidade com entregas preliminares, regras de negócio, casos de uso, A
 - Capacidade e condições dos serviços de hospedagem.
 - Ausência de infraestrutura própria de persistência remota na V1.
 
-## 14. Decisões pendentes
+## 14. Estado das decisões de engenharia
 
-| ID | Decisão | Etapa prevista |
-|---|---|---|
-| DP001 | Seleção definitiva dos requisitos do MVP. | Escopo do MVP |
-| DP002 | Formato e estrutura dos manifestos. | Especificação de conteúdos |
-| DP003 | Organização de identificadores e versionamento. | Especificação de conteúdos |
-| DP004 | Política de atualização e remoção de conteúdos. | Especificação e arquitetura |
-| DP005 | Seleção do algoritmo de repetição espaçada. | Arquitetura |
-| DP006 | Modelo de persistência e migrações. | Modelagem de dados |
-| DP007 | Seleção das bibliotecas auxiliares. | Arquitetura |
-| DP008 | Fórmulas e métricas de gamificação. | Regras de negócio e MVP |
-| DP009 | Formato e política definitiva de importação de backups. | Modelagem de dados |
-| DP010 | Estratégia de distribuição e cache de conteúdos. | Arquitetura |
-| DP011 | Limites de segurança para arquivos e repositórios. | Segurança e especificação |
-| DP012 | Licenciamento do software e dos conteúdos. | Governança |
-| DP013 | Ambiente de referência e estratégia de medição de desempenho. | Estratégia de testes |
-| DP014 | Critérios de inatividade e tempo efetivo de estudo. | Modelagem e regras de negócio |
-| DP015 | Metodologia de domínio estimado e personalização. | MVP e evolução |
-| DP016 | Modalidades de correção de questionários. | Casos de uso e MVP |
+As referências registram a decisão aprovada e as pendências de execução ou validação.
+
+| ID | Decisão | Estado | Definição, pendência e referência |
+|---|---|---|---|
+| DP001 | Seleção definitiva dos requisitos do MVP. | Definida | O escopo seleciona 65 requisitos funcionais para o MVP. [RA-DOC-004](03-MVP-SCOPE.md) |
+| DP002 | Formato e estrutura dos manifestos. | Definida | A RACS estabelece o manifesto na raiz e o contrato de seus campos. Os schemas executáveis ficam para implementação. [RA-DOC-007](06-CONTENT-SPECIFICATION.md) |
+| DP003 | Organização de identificadores e versionamento. | Definida | A RACS estabelece identidades contextualizadas, versões de contrato e conteúdo, revisões semânticas e snapshots fixados por SHA. [RA-DOC-007](06-CONTENT-SPECIFICATION.md) |
+| DP004 | Política de atualização e remoção de conteúdos. | Definida para o MVP | A remoção preserva o histórico, e a readição compatível pode recuperar a inclusão. A atualização de conteúdo de RF014 foi adiada. [RA-DOC-004](03-MVP-SCOPE.md) · [RA-DOC-007](06-CONTENT-SPECIFICATION.md) |
+| DP005 | Seleção do algoritmo de repetição espaçada. | Definida | FSRS via ts-fsrs. A versão e a configuração efetivas serão verificadas em HVA07. [RA-DOC-006](05-SOFTWARE-ARCHITECTURE.md) · [RA-DOC-012](11-ROADMAP.md) |
+| DP006 | Modelo de persistência e migrações. | Definida | IndexedDB com Dexie, migrações incrementais e tratamento de concorrência entre abas. A validação técnica está prevista em HVA05 e nas PoCs de dados. [RA-DOC-008](07-DATA-MODEL.md) · [RA-DOC-012](11-ROADMAP.md) |
+| DP007 | Seleção das bibliotecas auxiliares. | Definida em nível arquitetural | A arquitetura seleciona a stack complementar. Versões exatas, compatibilidade e licenças das dependências serão verificadas na execução. [RA-DOC-006](05-SOFTWARE-ARCHITECTURE.md) · [RA-DOC-012](11-ROADMAP.md) |
+| DP008 | Fórmulas e métricas de gamificação. | Definida para o MVP | 10 XP pela primeira conclusão de aula e 5 XP por revisão regular elegível, sem duplicação. Os valores iniciais serão validados na entrega. [RA-DOC-006](05-SOFTWARE-ARCHITECTURE.md) · [RA-DOC-008](07-DATA-MODEL.md) |
+| DP009 | Formato e política definitiva de importação de backups. | Definida | Backup lógico versionado em RABF e restauração por substituição integral após validação e confirmação. Limites e equivalência dependem de ensaio. [RA-DOC-008](07-DATA-MODEL.md) · [RA-DOC-012](11-ROADMAP.md) |
+| DP010 | Estratégia de distribuição e cache de conteúdos. | Definida em nível arquitetural | GitHub REST/Raw e cache com carregamento controlado. A viabilidade e os parâmetros operacionais serão verificados em HVA01 e HVA04. [RA-DOC-006](05-SOFTWARE-ARCHITECTURE.md) · [RA-DOC-012](11-ROADMAP.md) |
+| DP011 | Limites de segurança para arquivos e repositórios. | Limites ainda em validação | Os controles e limites experimentais estão documentados. Os limites operacionais dependem dos ensaios de importação e processamento. [RA-DOC-007](06-CONTENT-SPECIFICATION.md) · [RA-DOC-011](10-SECURITY.md) · [RA-DOC-012](11-ROADMAP.md) |
+| DP012 | Licenciamento do software e dos conteúdos. | Política definida | MIT para software, schemas e ferramentas próprias e CC BY 4.0 nos escopos autorais previstos. Formalização por artefato e verificação de direitos pendentes. [RA-DOC-007](06-CONTENT-SPECIFICATION.md) · [RA-DOC-014](13-RELEASE-STRATEGY.md) |
+| DP013 | Ambiente de referência e estratégia de medição de desempenho. | Método definido | Protocolos e metas de medição estão documentados. Ambiente e hardware de referência serão confirmados durante os incrementos. [RA-DOC-010](09-TEST-STRATEGY.md) · [RA-DOC-012](11-ROADMAP.md) |
+| DP014 | Critérios de inatividade e tempo efetivo de estudo. | Adiada | Tempo de estudo, RF058, está fora do MVP. [RA-DOC-004](03-MVP-SCOPE.md) |
+| DP015 | Metodologia de domínio estimado e personalização. | Adiada | Domínio estimado, RF057, e prática direcionada, RF033, estão fora do MVP. [RA-DOC-004](03-MVP-SCOPE.md) |
+| DP016 | Modalidades de correção de questionários. | Definida para o MVP | Correção após confirmação de cada questão, com feedback e preservação das tentativas. [RA-DOC-004](03-MVP-SCOPE.md) · [RA-DOC-005](04-USE-CASES.md) |
 
 ## 15. Aprovação
 
@@ -570,8 +572,8 @@ Mudanças relevantes deverão seguir o processo de controle de alterações esta
 |---|---|
 | Responsável pela aprovação | Idealizador do RepoAcademy |
 | Status | Aprovado |
-| Versão aprovada | 1.1.0 |
-| Data da aprovação | 06/12/2026 |
+| Versão aprovada | 1.1.1 |
+| Data da aprovação | 08/12/2026 |
 
 ## 16. Histórico de revisões
 
@@ -580,3 +582,4 @@ Mudanças relevantes deverão seguir o processo de controle de alterações esta
 | 0.1.0 | 05/12/2026 | Elaboração da proposta inicial de requisitos funcionais, não funcionais, regras de negócio e critérios de aceitação. |
 | 1.0.0 | 05/12/2026 | Aprovação pelo idealizador e atualização do controle documental. |
 | 1.1.0 | 06/12/2026 | Refinamento aprovado de RF013 e CA007: videoaulas externas com YouTube inicial; demais provedores em avaliação. Mantidos IDs, prioridades e demais requisitos. |
+| 1.1.1 | 08/12/2026 | Atualiza o estado de DP001–DP016 e vincula decisões e validações aos documentos aprovados. |

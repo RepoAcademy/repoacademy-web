@@ -5,11 +5,11 @@ Atualização: 08/12/2026
 - Fase: planejamento documental de M0 concluído em 08/12/2026. M1 — Fundação técnica aguarda autorização do idealizador.
 - M0.1: TAP aprovado pelo idealizador (27/11/2026).
 - M0.2: Visão do Produto aprovada pelo idealizador (27/11/2026).
-- M0.3: Engenharia de Requisitos (RA-DOC-003 v1.0.0) aprovada pelo idealizador (05/12/2026).
-- M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026).
-- M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026).
+- M0.3: Engenharia de Requisitos (RA-DOC-003 v1.0.0) aprovada pelo idealizador (05/12/2026). Versão vigente v1.1.1.
+- M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026). Versão vigente v1.1.1.
+- M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026). Versão vigente v1.1.0.
 - Progresso documental: 14/14 documentos aprovados.
-- M0.6: Arquitetura de Software (RA-DOC-006 v1.0.0) aprovada integralmente pelo idealizador em 06/12/2026.
+- M0.6: Arquitetura de Software (RA-DOC-006 v1.0.0) aprovada integralmente pelo idealizador em 06/12/2026. Versão vigente v1.1.0.
 - M0.6.1: Fundamentos aprovados em 06/12/2026 (ADR-0001–ADR-0004).
 - M0.6.2: Motor de conteúdos aprovado em 06/12/2026 (ADR-0005–ADR-0011; DCE001–DCE012).
 - M0.6.3: Persistência, consistência e estado aprovados em 06/12/2026 (ADR-0012–ADR-0019; DPE001–DPE015).
@@ -194,3 +194,5 @@ RA-DOC-012 v1.0.0 aprovado em 08/12/2026. Planejamento documental 12/14. Próxim
 RA-DOC-013 v1.0.0 aprovado em 08/12/2026. Planejamento documental 13/14. Próxima etapa M0.14 — Estratégia de Releases.
 
 RA-DOC-014 v1.0.0 aprovado em 08/12/2026. Planejamento documental de M0 concluído com 14/14 documentos aprovados. M1 aguarda autorização.
+
+Revisão documental pré-M1 aprovada em 08/12/2026. RA-DOC-003 e RA-DOC-004 passam à v1.1.1. O SRS distingue decisões já tomadas e validações pendentes, e o escopo explicita o beta público em M9 conforme AMVP020.

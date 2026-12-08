@@ -5,9 +5,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-004 |
-| Versão | 1.1.0 |
-| Data | 06/12/2026 |
-| Status | Revisão aprovada em 06/12/2026 |
+| Versão | 1.1.1 |
+| Data | 08/12/2026 |
+| Status | Revisão documental aprovada em 08/12/2026 |
 | Fase | M0.4 — Definição do Escopo do MVP |
 | Arquivo | docs/03-MVP-SCOPE.md |
 | Referências | RA-DOC-001/002 v1.0.0; RA-DOC-003 v1.1.0 |
@@ -53,7 +53,7 @@ Seu código poderá ser reaproveitado somente quando atender aos critérios arqu
 
 O MVP deverá disponibilizar uma experiência integrada de aprendizagem, com os principais fluxos funcionais, segurança, persistência, documentação e testes.
 
-Poderá ser distribuído como uma versão beta pública, com limitações explicitamente documentadas.
+Será disponibilizado como beta público identificado no marco M9, com limitações documentadas e conforme AMVP020. A publicação depende da aprovação prevista no [RA-DOC-014](13-RELEASE-STRATEGY.md).
 
 ### 4.3. Versão 1.0
 
@@ -556,7 +556,7 @@ A PoC deverá ser desenvolvida durante os primeiros incrementos técnicos, após
 
 A persistência deverá ser introduzida desde os primeiros fluxos de aprendizagem, e os testes e controles de segurança deverão acompanhar todas as etapas.
 
-A publicação beta poderá ocorrer após a validação do escopo do MVP, antes da consolidação da V1.0.
+A publicação do beta público encerra M9 após a validação e a autorização previstas no [RA-DOC-014](13-RELEASE-STRATEGY.md). A V1.0 estável corresponde a M10.
 
 O cronograma detalhado será definido no RA-DOC-012.
 
@@ -601,8 +601,8 @@ O MVP somente poderá ser considerado concluído quando:
 |---|---|
 | Responsável | Idealizador do RepoAcademy |
 | Status | Aprovado integralmente |
-| Versão aprovada | 1.1.0 |
-| Data da aprovação | 06/12/2026 |
+| Versão aprovada | 1.1.1 |
+| Data da aprovação | 08/12/2026 |
 
 ### Registro das dez decisões aprovadas
 
@@ -626,3 +626,4 @@ A aprovação preserva as condições de validação, os refinamentos e as decis
 | 0.1.0 | 05/12/2026 | Elaboração da proposta inicial do escopo do MVP. |
 | 1.0.0 | 05/12/2026 | Aprovação integral pelo idealizador, registro das dez decisões e atualização do controle documental. |
 | 1.1.0 | 06/12/2026 | Mudança de escopo aprovada: vídeo incorporado YouTube em MVP04, com restrições e critérios RF013/CA007/AMVP016; contagem de RF e entregas preservada. |
+| 1.1.1 | 08/12/2026 | Alinha as seções 4.2 e 17 ao AMVP020 e à estratégia de releases aprovada. |

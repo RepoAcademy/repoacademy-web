@@ -131,4 +131,6 @@
 
 - RA-DOC-014 v1.0.0 aprovado integralmente em 08/12/2026. Define canais, versionamento, suporte, promoção e recuperação compatível com os dados locais. Guia de contribuição alinhado à política de licenças aprovada. Planejamento documental de M0 concluído com 14/14 documentos aprovados.
 
+- Revisão documental pré-M1 aprovada em 08/12/2026. RA-DOC-003 v1.1.1 atualiza o estado de DP001–DP016. RA-DOC-004 v1.1.1 alinha a publicação do beta público em M9 ao AMVP020. O estado do projeto identifica as versões vigentes de RA-DOC-003–006.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
