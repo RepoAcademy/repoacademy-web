@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-010 |
-| Versão documental | 0.7.0 |
+| Versão documental | 0.8.0 |
 | Data | 07/12/2026 |
-| Estado | Em elaboração; M0.10.1–M0.10.7 aprovados |
+| Estado | Em elaboração; M0.10.1–M0.10.8 aprovados |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007–009 v1.0.0; ADR-0032/0033/0038/0040 |
 
 ## 1. Objetivo
@@ -599,6 +599,35 @@ Avaliações exploratórias com 3–5 voluntários no protótipo e depois no MVP
 
 Matriz de larguras e plataformas físicas candidatas, disponibilidade de dispositivos/leitores/participantes pendente. Nenhuma dependência/ADR novo. Nenhum teste de acessibilidade, compatibilidade ou avaliação com voluntários executado na aplicação.
 
+### 2.8. M0.10.8 — Desempenho, resiliência e recuperação (aprovado em 07/12/2026)
+
+Referências: RA-DOC-003 v1.1.0 (RNF017–021, RNF029–036, CA034/037), RA-DOC-007/008/009 v1.0.0, ADR-0019/0036/0040. Preservar LCP <=2,5 s na mediana de cinco execuções (RNF017 S), feedback local <=200 ms p95 (RNF018 S), indicação de carregamento (RNF019 M), cache sem requisições redundantes (RNF020 S), evitar bloqueios desnecessários (RNF021 S). Build de produção, ambiente/dispositivo de referência documentado, versão do navegador, rede controlada, cache frio como medição inicial principal e aquecido complementar, cinco execuções por condição de LCP e pelo menos 100 operações por cenário de feedback local. Registrar mediana, p95 e condições; distinguir feedback de processamento e confirmação após persistência. Hardware concreto pendente; desvios Should Have registrados e avaliados.
+
+Fixtures pequenas, representativas e próximas dos limites; medir motor de conteúdos, consultas IndexedDB, dashboard, filas FSRS, importação/memória, backup, responsividade e custo dos efeitos Aurora. Sem novos limites arbitrários. Preservar limites experimentais simultâneos: manifesto 256 KiB, JSON 2 MiB, Markdown 512 KiB, imagem 5 MiB, recursos locais por repositório 50 MiB, backup 50 MiB, cache recuperável 200 MiB adaptável, 4 downloads simultâneos, timeout HTTP 30 s/tentativa, até 2 novas tentativas transitórias respeitando cotas, limiar preventivo de quota estimada 80%, staging interrompido até 24 h. Demais limites RACS/RABF permanecem aplicáveis; valores não são garantias físicas.
+
+Resiliência: simular indisponibilidade GitHub, interrupção, timeout, rate limit, catálogo inválido, cache válido, vídeo indisponível e origem removida. Preservar dados, não confirmar importação parcial, respeitar políticas de comunicação, usar último catálogo válido e recursos em cache compatíveis quando disponíveis. Sem promessa de offline integral. Em quota de gravação individual: abortar transação, preservar último estado confirmado, liberar cache recuperável quando possível, repetir operação local no máximo uma vez com mesmas identidades e precondições, informar não salvo se falhar; jamais apagar automaticamente aprendizagem. Sucesso só após commit.
+
+Recuperação: fechamento inesperado preserva confirmadas quando armazenamento preservado; importação interrompida não ativa inclusão parcial; restauração com falha aborta, backup incompatível rejeitado sem mutação; falha de migração preserva banco anterior; rejeitar geração obsoleta; cache corrompido revalidar/recuperar; preferência inválida usa padrão; perda integral de armazenamento orientar backup, sem promessa de recuperar sem arquivo. Reutilizar TDM/INV/TRC/TUX, priorizar POC-DM03/04/05/06/09/10/11/12/13/15 nos incrementos correspondentes.
+
+Otimização após medição: lazy loading, code splitting e cache quando adequados; workers, agregações persistidas e virtualização apenas se evidência justificar; simplificar efeitos visuais prejudiciais. Medir novamente e verificar regressões. Preservar simplicidade; mudanças relevantes sujeitas à aprovação.
+
+| ID | Decisão aprovada |
+|---|---|
+| DTE122 | Preservar as metas de desempenho RNF017–RNF021. |
+| DTE123 | Adotar protocolo reproduzível de medição em ambiente documentado. |
+| DTE124 | Diferenciar carregamento com cache frio e aquecido. |
+| DTE125 | Verificar desempenho com conjuntos de dados de diferentes dimensões. |
+| DTE126 | Avaliar memória, processamento, armazenamento e responsividade. |
+| DTE127 | Preservar os limites operacionais aprovados até sua validação técnica. |
+| DTE128 | Simular falhas de rede, serviços externos e interrupções de importação. |
+| DTE129 | Verificar tratamento de quota sem descarte automático de dados individuais. |
+| DTE130 | Validar recuperação, rollback e preservação do último estado consistente. |
+| DTE131 | Priorizar experimentos POC-DM pertinentes. |
+| DTE132 | Condicionar otimizações adicionais a medições e evidências. |
+| DTE133 | Reutilizar TDM, INV, TRC, TUX e requisitos existentes. |
+
+Protocolo, amostras e perfis aprovados como planejamento, ambiente físico a definir. Nenhum teste ou medição executado, nenhum novo ADR/dependência.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -610,8 +639,8 @@ Matriz de larguras e plataformas físicas candidatas, disponibilidade de disposi
 | M0.10.5 Testes do FSRS e gamificação | Aprovado; DTE088–DTE097; TUN/TDM/INV/POC-DM reutilizados |
 | M0.10.6 Testes End-to-End | Aprovado; DTE098–DTE109; UC/AMVP/JUX/TUX reutilizados |
 | M0.10.7 Acessibilidade, usabilidade e compatibilidade | Aprovado; DTE110–DTE121; TUX/JUX/RNF/CA reutilizados |
-| M0.10.8 Desempenho, resiliência e recuperação | Próximo |
-| M0.10.9 Automação, CI e Quality Gates | Pendente |
+| M0.10.8 Desempenho, resiliência e recuperação | Aprovado; DTE122–DTE133; TDM/INV/TRC/TUX/POC-DM reutilizados |
+| M0.10.9 Automação, CI e Quality Gates | Próximo |
 | M0.10.10 Rastreabilidade e consolidação | Pendente |
 
 ## 4. Histórico
@@ -625,3 +654,4 @@ Matriz de larguras e plataformas físicas candidatas, disponibilidade de disposi
 | 0.5.0 | 07/12/2026 | M0.10.5 aprovado; 10 DTE, reutilização de TUN/TDM/INV/POC-DM; 97 DTE acumuladas. Nenhum teste executado. |
 | 0.6.0 | 07/12/2026 | M0.10.6 aprovado; 12 DTE, reutilização de UC/AMVP/JUX/TUX; 109 DTE acumuladas. Nenhum teste executado. |
 | 0.7.0 | 07/12/2026 | M0.10.7 aprovado; 12 DTE, reutilização de TUX/JUX/RNF/CA; 121 DTE acumuladas. Nenhum teste executado. |
+| 0.8.0 | 07/12/2026 | M0.10.8 aprovado; 12 DTE, reutilização de TDM/INV/TRC/TUX/POC-DM; 133 DTE acumuladas. Nenhum teste executado. |

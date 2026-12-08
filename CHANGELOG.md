@@ -93,4 +93,6 @@
 
 - Acessibilidade, usabilidade e compatibilidade (M0.10.7) aprovadas em 07/12/2026: RA-DOC-010 v0.7.0, DTE110–DTE121, reutilização de TUX/JUX/RNF/CA. Próximo M0.10.8. Nenhum teste implementado/executado.
 
+- Desempenho, resiliência e recuperação (M0.10.8) aprovados em 07/12/2026: RA-DOC-010 v0.8.0, DTE122–DTE133, reutilização de TDM/INV/TRC/TUX/POC-DM. Próximo M0.10.9. Nenhum teste ou medição implementado/executado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
