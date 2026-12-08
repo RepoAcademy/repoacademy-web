@@ -95,4 +95,6 @@
 
 - Desempenho, resiliência e recuperação (M0.10.8) aprovados em 07/12/2026: RA-DOC-010 v0.8.0, DTE122–DTE133, reutilização de TDM/INV/TRC/TUX/POC-DM. Próximo M0.10.9. Nenhum teste ou medição implementado/executado.
 
+- Automação, CI e Quality Gates (M0.10.9) aprovados em 07/12/2026: RA-DOC-010 v0.9.0, DTE134–DTE147, QG001–QG004 consolidados. Próximo M0.10.10. Nenhum pipeline, proteção de branch ou teste implementado/executado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

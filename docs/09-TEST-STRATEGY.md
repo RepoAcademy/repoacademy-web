@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-010 |
-| Versão documental | 0.8.0 |
+| Versão documental | 0.9.0 |
 | Data | 07/12/2026 |
-| Estado | Em elaboração; M0.10.1–M0.10.8 aprovados |
+| Estado | Em elaboração; M0.10.1–M0.10.9 aprovados |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007–009 v1.0.0; ADR-0032/0033/0038/0040 |
 
 ## 1. Objetivo
@@ -628,6 +628,57 @@ Otimização após medição: lazy loading, code splitting e cache quando adequa
 
 Protocolo, amostras e perfis aprovados como planejamento, ambiente físico a definir. Nenhum teste ou medição executado, nenhum novo ADR/dependência.
 
+### 2.9. M0.10.9 — Automação, CI e Quality Gates (aprovado em 07/12/2026)
+
+Referências: RA-DOC-003 v1.1.0, ADR-0032/0033/0038/0040. GitHub Actions para integração contínua e Vercel para preview/hospedagem. Fluxo: desenvolvimento local, commit, PR, npm ci, formatação/lint/tipagem, unidade/integração, build, E2E crítico, segurança/acessibilidade pertinentes, gate, revisão, merge na main, validação do incremento, aprovação explícita da release, publicação. Aprovação de CI não autoriza deploy público. Manter ESLint, Prettier, TypeScript, Vitest, Playwright, axe-core, npm audit e Dependabot quando aplicável; sem infraestrutura adicional Jenkins/SonarQube. Comandos ADR-0033: dev, build, typecheck, lint, format:check, test, test:coverage, test:e2e, check (npm run); consistência local/CI.
+
+Consolidar QG001–QG004 da seção 2.1. QG001 local: feedback rápido; QG002 PR: impedir integração com falha bloqueante; QG003 incremento: critérios de aceitação/evidências e aprovação; QG004 release: obrigatórios, matriz real, riscos, evidências e aprovação explícita. Matriz de execução:
+
+| Verificação | Local | PR | Incremento | Release |
+|---|---|---|---|---|
+| Formatação | Sim | Sim | Sim | Sim |
+| Lint | Sim | Sim | Sim | Sim |
+| Tipagem | Sim | Sim | Sim | Sim |
+| Unitários | Sim | Sim | Sim | Sim |
+| Integração | Opcional | Sim | Sim | Sim |
+| Build | Opcional | Sim | Sim | Sim |
+| Cobertura | Opcional | Sim | Sim | Sim |
+| E2E crítico | Opcional | Sim | Sim | Sim |
+| E2E regressão | — | Conforme risco | Sim | Sim |
+| Segurança | Conforme risco | Sim | Sim | Sim |
+| Acessibilidade | Conforme risco | Sim | Sim | Sim |
+| Desempenho | — | Conforme risco | Aplicável | Sim |
+| Navegadores reais | — | — | Aplicável | Sim |
+| Documentação | Aplicável | Sim | Sim | Sim |
+| Aprovação da entrega | — | — | Sim | Sim |
+
+Introduzir verificações progressivamente conforme funcionalidades implementadas; segurança/acessibilidade pertinentes conforme ADR-0040. Cobertura medida com escopo explícito e exclusões justificadas, 80% linhas e 70% branches do núcleo (RNF042 Should Have), não substituir testes críticos nem criar testes superficiais.
+
+Severidade S1 crítica (corrupção/segurança), S2 alta (fluxo essencial indisponível/resultado incorreto significativo), S3 média (secundária prejudicada), S4 baixa (visual sem impacto funcional relevante). Bloquear integração por build, tipagem ou teste obrigatório falho; bloquear release por Must Have não atendido, falha crítica de segurança/integridade, falha alta comprometendo obrigatório ou vulnerabilidade alta/crítica conhecida explorável sem tratamento/mitigação documentada. Desvio Should Have registrado e impacto avaliado, defeito visual baixo avaliado/registrado. Falha de teste obrigatório não ignorada por severidade aparente; corrigir teste/implementação ou revisar explicitamente política. Evidências e investigação de instabilidades; retries não mascaram falhas.
+
+Fluxo simplificado: main integrada; branches feat/*, fix/*, refactor/*, docs/*, test/*, chore/*; sem Git Flow com branches permanentes develop/release/hotfix. Na implementação, alterações de software via PR, checks obrigatórios, impedir force push/exclusão de main, revisão do mantenedor sem segundo aprovador artificial; efetivação conforme recursos do plano e autorização. Lockfile versionado, npm ci, Actions de terceiros fixadas por SHA completo, permissões mínimas, Dependabot quando aplicável, revisar atualizações/licenças, analisar vulnerabilidades, sem credenciais no frontend; curadoria valida dados sem executar código de autores; evidências sem dados pessoais/segredos. npm audit não garante segurança.
+
+Definition of Done por entrega (critérios aplicáveis): escopo/requisitos aprovados, implementação conforme arquitetura, código revisado, tipagem/lint/formatação verificadas, testes aplicáveis executados com sucesso, critérios de aceitação atendidos, segurança/acessibilidade verificadas, ausência de defeitos bloqueantes, documentação atualizada, rastreabilidade/evidências registradas, alterações versionadas e integradas.
+
+| ID | Decisão aprovada |
+|---|---|
+| DTE134 | Utilizar GitHub Actions como infraestrutura de integração contínua. |
+| DTE135 | Padronizar comandos locais e automatizados conforme ADR-0033. |
+| DTE136 | Consolidar os quatro Quality Gates QG001–QG004. |
+| DTE137 | Adotar a matriz de verificações por etapa. |
+| DTE138 | Bloquear integração quando verificações obrigatórias falharem. |
+| DTE139 | Preservar as metas de cobertura estabelecidas pelo RNF042. |
+| DTE140 | Classificar defeitos por severidade e impacto. |
+| DTE141 | Registrar e avaliar desvios de requisitos Should Have. |
+| DTE142 | Adotar fluxo simplificado de branches e Pull Requests. |
+| DTE143 | Proteger a branch principal durante a fase de implementação. |
+| DTE144 | Aplicar os controles de segurança da cadeia de dependências. |
+| DTE145 | Preservar evidências de execução e investigar testes instáveis. |
+| DTE146 | Adotar Definition of Done verificável para cada entrega. |
+| DTE147 | Separar aprovação de integração da autorização de publicação. |
+
+Matriz, fluxo de branches e checklist aprovados documentalmente. Configuração efetiva de workflows, checks e proteção de main no incremento de fundação autorizado; nenhum pipeline, proteção, código, teste ou deploy implementado/executado. Sem novo ADR/dependência.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -640,8 +691,8 @@ Protocolo, amostras e perfis aprovados como planejamento, ambiente físico a def
 | M0.10.6 Testes End-to-End | Aprovado; DTE098–DTE109; UC/AMVP/JUX/TUX reutilizados |
 | M0.10.7 Acessibilidade, usabilidade e compatibilidade | Aprovado; DTE110–DTE121; TUX/JUX/RNF/CA reutilizados |
 | M0.10.8 Desempenho, resiliência e recuperação | Aprovado; DTE122–DTE133; TDM/INV/TRC/TUX/POC-DM reutilizados |
-| M0.10.9 Automação, CI e Quality Gates | Próximo |
-| M0.10.10 Rastreabilidade e consolidação | Pendente |
+| M0.10.9 Automação, CI e Quality Gates | Aprovado; DTE134–DTE147; QG001–QG004 consolidados |
+| M0.10.10 Rastreabilidade e consolidação | Próximo |
 
 ## 4. Histórico
 
@@ -655,3 +706,4 @@ Protocolo, amostras e perfis aprovados como planejamento, ambiente físico a def
 | 0.6.0 | 07/12/2026 | M0.10.6 aprovado; 12 DTE, reutilização de UC/AMVP/JUX/TUX; 109 DTE acumuladas. Nenhum teste executado. |
 | 0.7.0 | 07/12/2026 | M0.10.7 aprovado; 12 DTE, reutilização de TUX/JUX/RNF/CA; 121 DTE acumuladas. Nenhum teste executado. |
 | 0.8.0 | 07/12/2026 | M0.10.8 aprovado; 12 DTE, reutilização de TDM/INV/TRC/TUX/POC-DM; 133 DTE acumuladas. Nenhum teste executado. |
+| 0.9.0 | 07/12/2026 | M0.10.9 aprovado; 14 DTE, QG001–QG004 consolidados; 147 DTE acumuladas. Nenhum pipeline/teste executado. |
