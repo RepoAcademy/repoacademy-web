@@ -56,13 +56,14 @@ Atualização: 07/12/2026
 - M0.10.8: Desempenho, resiliência e recuperação aprovados em 07/12/2026 (DTE122–DTE133; TDM/INV/TRC/TUX/POC-DM reutilizados; 133 DTE acumuladas).
 - M0.10.9: Automação, CI e Quality Gates aprovados em 07/12/2026 (DTE134–DTE147; QG001–QG004 consolidados; 147 DTE acumuladas).
 - M0.10.10: Rastreabilidade e consolidação aprovadas em 07/12/2026 (DTE148–DTE155; 155 DTE acumuladas; RA-DOC-010 v1.0.0).
-- M0.11: Segurança (RA-DOC-011 v0.5.0) em elaboração incremental, sem pressa ou redundância.
+- M0.11: Segurança (RA-DOC-011 v0.6.0) em elaboração incremental, sem pressa ou redundância.
 - M0.11.1: Fundamentos, ativos e fronteiras de confiança aprovados em 07/12/2026 (DSE001–DSE014, 12 PSE, 19 AST, 6 ZCF, 10 FCT).
 - M0.11.2: Modelagem de ameaças aprovada em 07/12/2026 (DSE015–DSE028, 28 DSE acumuladas, 7 ATM, 34 AME, STRIDE e matriz 4 × 4; riscos preliminares). Pendência: HVA10/POC-VID de RA-DOC-006 v1.1.0 omitida da consolidação de RA-DOC-010 v1.0.0; revisão explícita autorizada necessária.
 - M0.11.3: Segurança da importação e dos conteúdos RACS aprovada em 07/12/2026 (DSE029–DSE042, 42 DSE acumuladas, CSE001–CSE012; limites e parsing pendentes de PoC).
 - M0.11.4: Segurança do navegador, CSP e renderização aprovada em 07/12/2026 (DSE043–DSE056, 56 DSE acumuladas, CSE013–CSE022, 22 CSE acumulados; CSP e player pendentes de PoC).
 - M0.11.5: Privacidade, persistência e backups aprovada em 07/12/2026 (DSE057–DSE072, 72 DSE acumuladas, CSE023–CSE034, 34 CSE acumulados, CLD001–CLD004; avaliação jurídica e técnica pendentes).
-- M0.11.6: Comunicação externa, GitHub e vídeos — próxima etapa.
+- M0.11.6: Comunicação externa, GitHub e vídeos aprovada em 07/12/2026 (DSE073–DSE088, 88 DSE acumuladas, CSE035–CSE046, 46 CSE acumulados; integrações e limites pendentes de PoC).
+- M0.11.7: Segurança das dependências, repositórios e CI/CD — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -167,7 +168,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os dez documentos aprovados (RA-DOC-003–006 v1.1.0 e demais v1.0.0) e ADRs pertinentes, especialmente RA-DOC-010 e ADR-0034–0041. Leia RA-DOC-011 v0.5.0. Retome M0.11.6 — Comunicação externa, GitHub e vídeos. Elaborar incrementalmente RA-DOC-011, submeter decisões à aprovação, atualizar índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
+Leia os dez documentos aprovados (RA-DOC-003–006 v1.1.0 e demais v1.0.0) e ADRs pertinentes, especialmente RA-DOC-010 e ADR-0034–0041. Leia RA-DOC-011 v0.6.0. Retome M0.11.7 — Segurança das dependências, repositórios e CI/CD. Elaborar incrementalmente RA-DOC-011, submeter decisões à aprovação, atualizar índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
 
 ## Estado do GitHub
 

@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versão documental | 0.5.0 |
+| Versão documental | 0.6.0 |
 | Data | 07/12/2026 |
-| Estado | Em elaboração; M0.11.1–M0.11.5 aprovados |
+| Estado | Em elaboração; M0.11.1–M0.11.6 aprovados |
 
 ## 1. Objetivo e escopo
 
@@ -472,6 +472,76 @@ Estimativas de risco inerente; XP duplicado representa falha de integridade, nã
 
 16 DSE adicionais, 72 acumuladas; 12 CSE adicionais, 34 acumulados; 4 CLD. Avaliação jurídica, práticas dos provedores, testes de armazenamento, riscos residuais e correção documental HVA10 pendentes. Sem novo ADR, dependência, implementação ou teste.
 
+### 2.6. M0.11.6 — Comunicação externa, GitHub e vídeos (aprovado em 07/12/2026)
+
+Referências: RA-DOC-006/007/010, ADR-0005/0007/0010/0031/0036/0037/0041, FCT001/006. Preservar SPA client-side sem backend próprio ou autenticação obrigatória. REST API para identidade, metadados e revisão; Raw para manifesto/recursos fixados; cache local quando compatível. Destinos controlados: api.github.com, raw.githubusercontent.com, origem própria e www.youtube-nocookie.com exclusivamente para player sujeito à PoC. Links externos por ação explícita, não destinos arbitrários do adaptador. HTTPS em produção, sem confundir autenticação do transporte com validade do conteúdo. Sem proxy público CORS, desabilitar segurança do navegador ou credenciais privadas no frontend.
+
+Adaptador HTTP Fetch API, AbortController, GET para leitura pública, mode cors, credentials omit, redirect error como configuração candidata, referrerPolicy no-referrer. Checar status explicitamente, limitar bytes efetivos, fila/concorrência, timeout/cancelamento, retries elegíveis e diagnósticos minimizados. Resolver renomeações/transferências de forma controlada e conferir repositoryId, sem seguir destinos inesperados. CORS permite leitura autorizada; no-cors gera resposta opaca inadequada à validação. Validar REST/Raw, CORS e redirecionamentos em navegador real; não presumir que todas as falhas de rede permitam distinguir causas.
+
+Quota REST primária geral de referência consultada: 60/h sem autenticação por IP, 5000/h em autenticação de usuário (não adotada no MVP); limites secundários e exceções existentes, Raw possui restrições próprias. IP compartilhado pode compartilhar quota; medir orçamento real por importação, evitar REST por arquivo e monitorar cabeçalhos expostos quando disponíveis. Quotas sujeitas a mudança. Até 4 downloads simultâneos, timeout 30 s/tentativa e até 2 novas tentativas após falha transitória (3 tentativas totais elegíveis). Teto, não obrigação. Backoff progressivo com jitter candidato, valores concretos na implementação. Respeitar Retry-After, x-ratelimit-reset quando esgotado, orientação GitHub para limites secundários (ao menos um minuto se não houver indicação específica); não repetir continuamente, pode encerrar com orientação de nova tentativa.
+
+HTTP: 200 validar; 304 reutilizar cache compatível quando aplicável; 400/401 não repetir automaticamente; 403 distinguir acesso/limite conforme evidências; 404 comunicar ausência/indisponibilidade sem inferir indevidamente; 429 respeitar quota; 500/502/503/504 retry limitado quando transitório, respeitando espera indicada. Interrupção, erro CORS ou resposta opaca não equivalem a conteúdo válido. Cache-first recursos imutáveis por SHA previamente validados; catálogo mutável reconsulta controlada e última versão válida. ETag/If-None-Match candidato para mutáveis, sem presumir economia de quota sem autenticação. Preservar histórico quando repositório indisponível/removido; sem importação parcial, sem promessa offline integral.
+
+YouTube conforme ADR-0041: interpretar somente formatos RACS permitidos, host exato, HTTPS, ID e parâmetros explicitamente autorizados; construir URL de incorporação sem propagar parâmetros arbitrários. Sem conexão, thumbnail ou prefetch antes de ação explícita com aviso. Não transmitir progresso/XP/FSRS/respostas; provedor pode receber ID de vídeo, IP, metadados e interações. Testar referrer específico do iframe (compatibilidade/erro 153), sem relaxar globalmente no-referrer; permissões/isolamento e CSP conforme M0.11.4. Link alternativo seguro, comunicar falhas observáveis (não garantir detecção de todos erros cross-origin), preservar demais materiais. SHA fixa referência, não mídia externa. Drive/OneDrive apenas exploratórios. Não baixar/cachear vídeo, sem login obrigatório, conclusão automática ou monitoramento de tempo. Testar HVA01/04/10, POC-CE e POC-VID aplicáveis; simular erros sem abusar de provedores, complementar com integração real e inspeção de tráfego.
+
+Referências externas para revalidação na implementação:
+- https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api
+- https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api
+- https://developer.mozilla.org/en-US/docs/Web/API/RequestInit
+- https://developers.google.com/youtube/iframe_api_reference
+
+#### Controles CSE
+
+| ID | Controle | Ameaças relacionadas |
+|---|---|---|
+| CSE035 | Comunicação HTTPS obrigatória em produção | AME002, AME005 |
+| CSE036 | Requisições sem credenciais desnecessárias | AME016–017 |
+| CSE037 | Tratamento restritivo de redirecionamentos | AME002, AME030 |
+| CSE038 | Verificação da compatibilidade CORS | AME025 |
+| CSE039 | Controle de consumo da REST API | AME025 |
+| CSE040 | Tratamento de rate limiting | AME025 |
+| CSE041 | Timeout, cancelamento e retries limitados | AME025–026 |
+| CSE042 | Reutilização de cache validado | AME005, AME025 |
+| CSE043 | Normalização das referências audiovisuais | AME002, AME030–031 |
+| CSE044 | Reprodução somente após interação explícita | AME016, AME018 |
+| CSE045 | Recuperação de falhas dos provedores | AME025, AME027 |
+| CSE046 | Inspeção e minimização do tráfego externo | AME016–018, AME020 |
+
+#### Refinamento qualitativo
+
+| Ameaça | P | I | R |
+|---|---:|---:|---|
+| AME002 | 2 | 4 | 8 Alto |
+| AME016 | 3 | 4 | 12 Crítico |
+| AME017 | 3 | 4 | 12 Crítico |
+| AME018 | 3 | 3 | 9 Alto |
+| AME025 | 3 | 3 | 9 Alto |
+| AME027 | 2 | 3 | 6 Moderado |
+| AME030 | 3 | 3 | 9 Alto |
+
+Risco inerente qualitativo; residual pendente de evidência. Verificar status, cancelamento, redirecionamentos, CORS, REST/Raw, rate limits simulados, cache, reprodução controlada, ausência de conexão prévia e de transmissão automática de dados individuais e preservação de estado em falha.
+
+| ID | Decisão aprovada |
+|---|---|
+| DSE073 | Preservar HTTPS nas comunicações externas em produção. |
+| DSE074 | Utilizar exclusivamente adaptadores controlados para obtenção de conteúdos. |
+| DSE075 | Preservar Fetch API e AbortController como mecanismos de comunicação. |
+| DSE076 | Omitir credenciais desnecessárias nas requisições públicas. |
+| DSE077 | Rejeitar redirecionamentos inesperados e validar resolução de origem. |
+| DSE078 | Verificar compatibilidade CORS sem contornar a segurança do navegador. |
+| DSE079 | Preservar a arquitetura REST + Raw sem autenticação obrigatória. |
+| DSE080 | Controlar consumo e respeitar limites dos provedores. |
+| DSE081 | Preservar timeout, concorrência e retries limitados. |
+| DSE082 | Avaliar backoff progressivo para falhas transitórias. |
+| DSE083 | Priorizar cache compatível de recursos imutáveis. |
+| DSE084 | Preservar integração audiovisual restrita ao YouTube inicialmente. |
+| DSE085 | Não carregar serviços audiovisuais antes de interação explícita. |
+| DSE086 | Preservar dados individuais diante de falhas externas. |
+| DSE087 | Verificar segurança, privacidade e viabilidade das integrações reais. |
+| DSE088 | Não introduzir mecanismos para contornar quotas ou restrições dos provedores. |
+
+16 DSE adicionais, 88 acumuladas; 12 CSE adicionais, 46 acumulados. Redirecionamentos, orçamento REST, backoff, CORS, player e quotas dependem de validação. Pendência de correção HVA10 permanece. Sem novo ADR, dependência, implementação ou teste.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -481,12 +551,12 @@ Estimativas de risco inerente; XP duplicado representa falha de integridade, nã
 | M0.11.3 Segurança da importação e dos conteúdos RACS | Aprovado; DSE029–DSE042, CSE001–CSE012 |
 | M0.11.4 Segurança do navegador, CSP e renderização | Aprovado; DSE043–DSE056, CSE013–CSE022 |
 | M0.11.5 Privacidade, persistência e backups | Aprovado; DSE057–DSE072, CSE023–CSE034, CLD001–CLD004 |
-| M0.11.6 Comunicação externa, GitHub e vídeos | Próximo |
-| M0.11.7 Segurança das dependências, repositórios e CI/CD | Pendente |
+| M0.11.6 Comunicação externa, GitHub e vídeos | Aprovado; DSE073–DSE088, CSE035–CSE046 |
+| M0.11.7 Segurança das dependências, repositórios e CI/CD | Próximo |
 | M0.11.8 Verificação, vulnerabilidades e resposta a incidentes | Pendente |
 | M0.11.9 Consolidação e aprovação | Pendente |
 
-Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum novo ADR ou implementação. Próximo: comunicação externa, GitHub e vídeos.
+Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum novo ADR ou implementação. Próximo: segurança das dependências, repositórios e CI/CD.
 
 ## 4. Histórico
 
@@ -497,3 +567,4 @@ Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum nov
 | 0.3.0 | 07/12/2026 | M0.11.3 aprovado; 14 DSE adicionais, 42 acumuladas, 12 CSE. Refinamentos de risco e evidências planejadas. Nenhum controle testado. |
 | 0.4.0 | 07/12/2026 | M0.11.4 aprovado; 14 DSE adicionais, 56 acumuladas; 10 CSE adicionais, 22 acumulados. CSP candidata e verificações planejadas. Nenhum controle testado. |
 | 0.5.0 | 07/12/2026 | M0.11.5 aprovado; 16 DSE adicionais, 72 acumuladas; 12 CSE adicionais, 34 acumulados; 4 CLD. Avaliação legal e técnica pendentes. Nenhum controle testado. |
+| 0.6.0 | 07/12/2026 | M0.11.6 aprovado; 16 DSE adicionais, 88 acumuladas; 12 CSE adicionais, 46 acumulados. Integrações e limites pendentes de PoC. Nenhum controle testado. |

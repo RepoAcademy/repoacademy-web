@@ -109,4 +109,6 @@
 
 - Privacidade, persistência e backups (M0.11.5) aprovada em 07/12/2026: RA-DOC-011 v0.5.0, DSE057–DSE072, CSE023–CSE034, CLD001–CLD004. Próximo M0.11.6. Avaliação jurídica e técnica pendentes; nenhum controle implementado/testado.
 
+- Comunicação externa, GitHub e vídeos (M0.11.6) aprovada em 07/12/2026: RA-DOC-011 v0.6.0, DSE073–DSE088, CSE035–CSE046. Próximo M0.11.7. Integrações e limites pendentes de PoC; nenhum controle implementado/testado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
