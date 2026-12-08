@@ -123,4 +123,6 @@
 
 - M0.12.3 aprovado em 08/12/2026. RA-DOC-012 v0.3.0 registra a ordem das hipóteses HVA01–HVA10, as evidências esperadas e o efeito dos resultados no aceite dos incrementos. Próximo M0.12.4 — Estrutura e ativação dos repositórios. PoCs pendentes de execução.
 
+- M0.12.4 aprovado em 08/12/2026. RA-DOC-012 v0.4.0 registra a ordem de ativação dos repositórios, o contrato inicial e o caminho preferencial de autoria para o segundo conteúdo de M2. Próximo passo: revisão da minuta completa do roadmap.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

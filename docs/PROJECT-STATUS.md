@@ -66,7 +66,7 @@ Atualização: 08/12/2026
 - M0.11.7: Segurança das dependências, repositórios e CI/CD aprovada em 07/12/2026 (DSE089–DSE106, 106 DSE acumuladas, CSE047–CSE062, 62 CSE acumulados; proteção de main e CI pendentes).
 - M0.11.8: Verificação, vulnerabilidades e resposta a incidentes aprovada em 07/12/2026 (DSE107–DSE122, 122 DSE acumuladas; CSE063–CSE074, 74 CSE acumulados; PRI001–007, EXS001–005 e SECURITY.md inicial; canal privado pendente).
 - M0.11.9: Consolidação aprovada em 07/12/2026 (DSE123–DSE132, 132 DSE, 75 CSE, 34 AME com P/I e vínculos; RA-DOC-011 v1.0.0 e correção RA-DOC-010 v1.0.1).
-- M0.12: Roadmap em elaboração. M0.12.1–M0.12.3 aprovados em 08/12/2026 ([RA-DOC-012 v0.3.0](11-ROADMAP.md)). Próximo bloco M0.12.4 — Estrutura e ativação dos repositórios.
+- M0.12: Roadmap em elaboração. M0.12.1–M0.12.4 aprovados em 08/12/2026 ([RA-DOC-012 v0.4.0](11-ROADMAP.md)). Próximo passo: revisão da minuta completa pelo idealizador.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -171,7 +171,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Retomar M0.12.4 — Estrutura e ativação dos repositórios a partir do [RA-DOC-012 v0.3.0](11-ROADMAP.md). Detalhar a ordem de ativação no ecossistema conforme ADR-0004, seus critérios de saída e a disponibilidade de dois conteúdos em M2. Submeter o bloco à aprovação antes de versionar. A execução de M1 e as PoCs permanecem pendentes.
+Revisar a minuta completa do RA-DOC-012 a partir da [v0.4.0](11-ROADMAP.md), incluindo incrementos funcionais, backlog, gates, pendências e preparação do beta. Versionar a consolidação após aprovação do idealizador. Implementação e PoCs permanecem pendentes.
 
 ## Estado do GitHub
 
