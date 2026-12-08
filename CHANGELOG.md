@@ -101,4 +101,6 @@
 
 - Fundamentos de segurança (M0.11.1) aprovados em 07/12/2026: RA-DOC-011 v0.1.0, DSE001–DSE014, 12 PSE, 19 AST, 6 ZCF e 10 FCT. Próximo M0.11.2. Nenhum controle implementado/testado.
 
+- Modelagem de ameaças (M0.11.2) aprovada em 07/12/2026: RA-DOC-011 v0.2.0, DSE015–DSE028, 7 ATM, 34 AME, STRIDE e matriz 4 × 4. Próximo M0.11.3. Pendência de rastreabilidade HVA10; nenhum controle implementado/testado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

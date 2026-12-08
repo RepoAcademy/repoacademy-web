@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versão documental | 0.1.0 |
+| Versão documental | 0.2.0 |
 | Data | 07/12/2026 |
-| Estado | Em elaboração; M0.11.1 aprovado |
+| Estado | Em elaboração; M0.11.1–M0.11.2 aprovados |
 
 ## 1. Objetivo e escopo
 
@@ -136,13 +136,138 @@ Responsabilidades: RepoAcademy (validação, renderização, persistência, falh
 | DSE013 | Associar controles de segurança a requisitos e evidências de testes. |
 | DSE014 | Não declarar segurança efetiva antes da validação técnica. |
 
+### 2.2. M0.11.2 — Modelagem de ameaças (aprovado em 07/12/2026)
+
+STRIDE como metodologia principal: S falsificação de identidade (autenticidade), T adulteração (integridade), R repúdio (não repúdio), I divulgação indevida (confidencialidade), D negação de serviço (disponibilidade), E elevação de privilégios (autorização). Alternativas: PASTA mais complexa inicialmente; LINDDUN complementar à privacidade; análise informal sujeita a lacunas. Complementar com privacidade e falhas operacionais; Markdown, diagramas e IDs, sem ferramenta especializada inicialmente. Referências metodológicas: Microsoft STRIDE e OWASP Threat Modeling. Processo iterativo: o que construímos (ativos, fluxos, fronteiras), o que pode dar errado, o que faremos, e como verificaremos. Ameaça potencial não equivale a vulnerabilidade comprovada.
+
+#### Agentes ATM
+
+| ID | Agente | Capacidade potencial |
+|---|---|---|
+| ATM001 | Autor de conteúdo malicioso | Publicar recursos educacionais perigosos |
+| ATM002 | Operador de serviço externo comprometido | Distribuir respostas adulteradas |
+| ATM003 | Atacante externo | Explorar vulnerabilidades da aplicação |
+| ATM004 | Colaborador comprometido ou mal-intencionado | Alterar código, catálogo ou configuração |
+| ATM005 | Dependência comprometida | Introduzir código malicioso no build |
+| ATM006 | Pessoa com acesso ao dispositivo | Consultar ou modificar dados locais |
+| ATM007 | Operador não autorizado da infraestrutura | Comprometer a distribuição da aplicação |
+
+Considerar também erros de implementação, rede, armazenamento e erros humanos, sem confundi-los com ataques intencionais.
+
+#### Matriz qualitativa
+
+Probabilidade P: 1 baixa (condições pouco prováveis), 2 moderada (condições específicas), 3 alta (exposição relevante/condições comuns), 4 muito alta (condições frequentemente presentes). Impacto I: 1 baixo (limitado), 2 moderado (prejuízo recuperável), 3 alto (exposição relevante/fluxo essencial), 4 crítico (comprometimento amplo, perda grave ou corrupção). R=P×I; 1–3 baixo, 4–7 moderado, 8–11 alto, 12–16 crítico. Escala ordinal para priorização, não probabilidade estatística. Reutilizar no RA-DOC-013 mediante consolidação; requisitos obrigatórios e ameaças graves não ignorados por pontuação. Risco inerente antes de controles; residual reavaliado após implementação e evidências, não presumir redução.
+
+#### Catálogo AME inicial
+
+Classificação principal para organização, permitindo categorias relacionadas. Riscos inerentes preliminares, P/I individuais ainda não atribuídos salvo exemplo AME029; detalhar vínculos ATM/AST/FCT, controles, testes, justificativas e risco residual incrementalmente.
+
+##### S — Spoofing
+
+| ID | Ameaça | Risco inicial |
+|---|---|---|
+| AME001 | Repositório malicioso apresentado como conteúdo oficial | Alto |
+| AME002 | Origem externa apresentada como provedor autorizado | Alto |
+| AME003 | Falsificação de identidade de conteúdo educacional | Alto |
+| AME004 | Comprometimento de conta de mantenedor | Crítico |
+
+Controles principais planejados: Identidade estável, SHA fixado, validação de origem, HTTPS, proteção de contas e catálogo controlado.
+
+##### T — Tampering
+
+| ID | Ameaça | Risco inicial |
+|---|---|---|
+| AME005 | Adulteração de manifesto ou recurso educacional | Alto |
+| AME006 | Alteração indevida do catálogo oficial | Crítico |
+| AME007 | Backup malformado ou adulterado | Alto |
+| AME008 | Corrupção de registros de aprendizagem | Crítico |
+| AME009 | Duplicação indevida de recompensas | Alto |
+| AME010 | Sobrescrita de dados por operações concorrentes | Crítico |
+| AME011 | Adulteração do build da aplicação | Crítico |
+
+Controles principais planejados: Validação RACS, invariantes, transações, idempotência, validação de backup e revisão do pipeline. SHA fixa revisão, não comprova segurança.
+
+##### R — Repudiation
+
+| ID | Ameaça | Risco inicial |
+|---|---|---|
+| AME012 | Alterações de software sem rastreabilidade | Alto |
+| AME013 | Alterações do catálogo sem histórico verificável | Alto |
+| AME014 | Impossibilidade de identificar a origem de registros de XP | Moderado |
+
+Controles principais planejados: Histórico Git, commits, PRs, identificação de eventos e rastreabilidade; sem auditoria remota dos estudantes ou prova criptográfica de não repúdio local.
+
+##### I — Information Disclosure
+
+| ID | Ameaça | Risco inicial |
+|---|---|---|
+| AME015 | Exposição de dados locais por scripts maliciosos | Crítico |
+| AME016 | Envio indevido de progresso a serviços externos | Crítico |
+| AME017 | Exposição de credenciais privadas no frontend | Crítico |
+| AME018 | Rastreamento externo sem interação do estudante | Alto |
+| AME019 | Divulgação indevida de arquivos de backup | Alto |
+| AME020 | Exposição de dados em logs e evidências de testes | Alto |
+| AME021 | Acesso indevido ao armazenamento por pessoa com acesso ao dispositivo | Alto |
+
+Controles principais planejados: CSP, sanitização, minimização, ausência de telemetria, comunicação controlada e avisos de backup.
+
+##### D — Denial of Service
+
+| ID | Ameaça | Risco inicial |
+|---|---|---|
+| AME022 | Conteúdo excessivamente grande ou complexo | Alto |
+| AME023 | Esgotamento de memória durante importação | Alto |
+| AME024 | Esgotamento da quota de armazenamento | Alto |
+| AME025 | Indisponibilidade ou limitação de requisições GitHub | Alto |
+| AME026 | Bloqueio da interface por processamento excessivo | Alto |
+| AME027 | Indisponibilidade de serviço audiovisual | Moderado |
+| AME028 | Perda integral do armazenamento local | Crítico |
+
+Controles principais planejados: Limites, cancelamento, timeout, cache, rollback, medições e exportação de backups.
+
+##### E — Elevation of Privilege
+
+| ID | Ameaça | Risco inicial |
+|---|---|---|
+| AME029 | Execução de JavaScript originado de conteúdo educacional | Crítico |
+| AME030 | Carregamento de recursos externos não autorizados | Alto |
+| AME031 | Incorporação de iframe arbitrário | Alto |
+| AME032 | Dependência comprometida executando código com privilégios da aplicação | Crítico |
+| AME033 | Workflow de CI com permissões excessivas | Crítico |
+| AME034 | Publicação não autorizada em produção | Crítico |
+
+Controles principais planejados: Formatos restritos, componentes confiáveis, CSP, revisão de dependências, privilégio mínimo e promoção explícita.
+
+AME029 exemplo: ATM001; E principal, T/I relacionados; FCT002; AST002/007–013; P3 × I4 = 12 crítico. Conteúdo externo → renderização inadequada → execução indevida → acesso/adulteração/comunicação indevida. Mitigar com validação RACS/rejeição, sanitização defensiva, componentes controlados e CSP. RNF022–024, CA032, AMVP016, ADR-0034/0035, TRC025/026 e HVA03. Residual pendente de evidência.
+
+Tratamento: evitar (formatos executáveis proibidos), mitigar (CSP, validação, transações), compartilhar/transferir responsabilidades específicas (provedores, sem transferir responsabilidade integral), aceitar limitações documentadas. Residuais previstos: dispositivo comprometido (informar limites), perda de armazenamento (backup), backup sem criptografia (avisos), indisponibilidade externa (cache/falhas), adulteração voluntária do XP próprio (caráter individual), vulnerabilidades desconhecidas (revisão/incidentes). Não representam aceitação definitiva de riscos residuais ainda não avaliados.
+
+| ID | Decisão aprovada |
+|---|---|
+| DSE015 | Adotar STRIDE como metodologia principal de modelagem de ameaças. |
+| DSE016 | Complementar STRIDE com análise de privacidade e falhas operacionais. |
+| DSE017 | Manter inventário dos agentes de ameaça ATM. |
+| DSE018 | Manter catálogo incremental de ameaças AME. |
+| DSE019 | Associar ameaças aos ativos e fronteiras de confiança. |
+| DSE020 | Adotar matriz qualitativa de probabilidade e impacto 4 × 4. |
+| DSE021 | Diferenciar risco inerente de risco residual. |
+| DSE022 | Definir estratégias explícitas de tratamento. |
+| DSE023 | Priorizar ameaças críticas e altas. |
+| DSE024 | Associar ameaças a requisitos, controles, testes e evidências. |
+| DSE025 | Não considerar controles planejados como controles efetivamente validados. |
+| DSE026 | Revisar a modelagem quando houver alterações relevantes na aplicação. |
+| DSE027 | Transferir riscos relevantes ao RA-DOC-013 sem duplicar registros desnecessariamente. |
+| DSE028 | Preservar os critérios de bloqueio definidos nos Quality Gates. |
+
+34 AME (S4/T7/R3/I7/D7/E6), 7 ATM e 14 DSE adicionais. Preservar Quality Gates. Pendência explícita de rastreabilidade: RA-DOC-010 v1.0.0 consolida HVA01–09, mas RA-DOC-006 v1.1.0 também define HVA10/POC-VID01–10 (ADR-0041). Corrigir de forma explícita em revisão documental autorizada, sem alterar silenciosamente documento aprovado. Nenhum controle ou vulnerabilidade comprovado por testes; detalhar P/I, controles e vínculos nos blocos seguintes e RA-DOC-013.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
 |---|---|
 | M0.11.1 Fundamentos, ativos e fronteiras de confiança | Aprovado; DSE001–DSE014, PSE001–PSE012, AST001–AST019, ZCF001–ZCF006, FCT001–FCT010 |
-| M0.11.2 Modelagem de ameaças | Próximo |
-| M0.11.3 Segurança da importação e dos conteúdos RACS | Pendente |
+| M0.11.2 Modelagem de ameaças | Aprovado; DSE015–DSE028, ATM001–ATM007, AME001–AME034, STRIDE e matriz 4 × 4 |
+| M0.11.3 Segurança da importação e dos conteúdos RACS | Próximo |
 | M0.11.4 Segurança do navegador, CSP e renderização | Pendente |
 | M0.11.5 Privacidade, persistência e backups | Pendente |
 | M0.11.6 Comunicação externa, GitHub e vídeos | Pendente |
@@ -150,10 +275,11 @@ Responsabilidades: RepoAcademy (validação, renderização, persistência, falh
 | M0.11.8 Verificação, vulnerabilidades e resposta a incidentes | Pendente |
 | M0.11.9 Consolidação e aprovação | Pendente |
 
-Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum novo ADR ou implementação. Próximo: modelagem STRIDE proposta, ameaças, controles e risco residual.
+Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum novo ADR ou implementação. Próximo: segurança da importação e dos conteúdos RACS.
 
 ## 4. Histórico
 
 | Versão | Data | Alteração |
 |---|---|---|
 | 0.1.0 | 07/12/2026 | M0.11.1 aprovado; 14 DSE, 12 PSE, 19 AST, 6 ZCF, 10 FCT. Nenhum controle implementado/testado. |
+| 0.2.0 | 07/12/2026 | M0.11.2 aprovado; 14 DSE adicionais, 28 acumuladas, 7 ATM, 34 AME, STRIDE e matriz 4 × 4. Classificações preliminares; nenhum controle testado. |
