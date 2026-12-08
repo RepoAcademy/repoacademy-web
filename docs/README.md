@@ -14,7 +14,7 @@
 | RA-DOC-010 | Estratégia de Testes | [09-TEST-STRATEGY.md](09-TEST-STRATEGY.md) | Aprovado 1.0.1 |
 | RA-DOC-011 | Segurança | [10-SECURITY.md](10-SECURITY.md) | Aprovado 1.0.0 |
 | RA-DOC-012 | Roadmap | [11-ROADMAP.md](11-ROADMAP.md) | Aprovado 1.0.0 |
-| RA-DOC-013 | Registro de Riscos | 12-RISK-REGISTER.md | Pendente |
+| RA-DOC-013 | Registro de Riscos | [12-RISK-REGISTER.md](12-RISK-REGISTER.md) | Aprovado 1.0.0 |
 | RA-DOC-014 | Estratégia de Releases | 13-RELEASE-STRATEGY.md | Pendente |
 
 Política pública de segurança: [SECURITY.md](../SECURITY.md) (canal privado planejado, ainda não verificado).

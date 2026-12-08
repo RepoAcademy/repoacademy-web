@@ -127,4 +127,6 @@
 
 - RA-DOC-012 v1.0.0 aprovado integralmente em 08/12/2026. O roadmap consolida os marcos M1–M10, experimentos, ativação dos repositórios, 28 itens candidatos de backlog, matriz dos 20 AMVP, Quality Gates e preparação do beta público. Progresso documental 12/14. Próximo M0.13 — Registro de Riscos.
 
+- RA-DOC-013 v1.0.0 aprovado integralmente em 08/12/2026. O registro vincula 24 riscos de projeto a tratamentos e marcos de revisão, e relaciona os cenários às 34 ameaças do RA-DOC-011. Os 24 riscos estão abertos, com avaliação residual pendente de evidência. Planejamento documental 13/14. Próximo M0.14 — Estratégia de Releases.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
