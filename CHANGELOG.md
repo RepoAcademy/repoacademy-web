@@ -99,4 +99,6 @@
 
 - RA-DOC-010 v1.0.0 aprovado integralmente em 07/12/2026: M0.10.10 concluído, DTE148–DTE155, 155 DTE acumuladas, 12 PQT, 99 TUN, 12 PTU, 54 TRC, 8 PRC e 4 QG. Rastreabilidade incremental e pendências transferidas aos incrementos. Próximo M0.11 — Segurança, elaboração incremental. Nenhum teste da aplicação executado.
 
+- Fundamentos de segurança (M0.11.1) aprovados em 07/12/2026: RA-DOC-011 v0.1.0, DSE001–DSE014, 12 PSE, 19 AST, 6 ZCF e 10 FCT. Próximo M0.11.2. Nenhum controle implementado/testado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

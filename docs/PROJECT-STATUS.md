@@ -56,7 +56,9 @@ Atualização: 07/12/2026
 - M0.10.8: Desempenho, resiliência e recuperação aprovados em 07/12/2026 (DTE122–DTE133; TDM/INV/TRC/TUX/POC-DM reutilizados; 133 DTE acumuladas).
 - M0.10.9: Automação, CI e Quality Gates aprovados em 07/12/2026 (DTE134–DTE147; QG001–QG004 consolidados; 147 DTE acumuladas).
 - M0.10.10: Rastreabilidade e consolidação aprovadas em 07/12/2026 (DTE148–DTE155; 155 DTE acumuladas; RA-DOC-010 v1.0.0).
-- M0.11: Segurança — próxima etapa; manter elaboração incremental, com aprovação por blocos proporcionais à complexidade, sem pressa ou redundância.
+- M0.11: Segurança (RA-DOC-011 v0.1.0) em elaboração incremental, sem pressa ou redundância.
+- M0.11.1: Fundamentos, ativos e fronteiras de confiança aprovados em 07/12/2026 (DSE001–DSE014, 12 PSE, 19 AST, 6 ZCF, 10 FCT).
+- M0.11.2: Modelagem de ameaças — próxima etapa.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -161,7 +163,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os dez documentos aprovados (RA-DOC-003–006 v1.1.0 e demais v1.0.0) e ADRs pertinentes, especialmente RA-DOC-010 e ADR-0034–0041. Retome M0.11 — Segurança, iniciando pelos fundamentos, ativos e fronteiras de confiança. Elaborar incrementalmente RA-DOC-011, submeter decisões à aprovação, atualizar índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
+Leia os dez documentos aprovados (RA-DOC-003–006 v1.1.0 e demais v1.0.0) e ADRs pertinentes, especialmente RA-DOC-010 e ADR-0034–0041. Leia RA-DOC-011 v0.1.0. Retome M0.11.2 — Modelagem de ameaças. Elaborar incrementalmente RA-DOC-011, submeter decisões à aprovação, atualizar índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
 
 ## Estado do GitHub
 
