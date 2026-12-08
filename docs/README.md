@@ -13,7 +13,7 @@
 | RA-DOC-009 | Design UI/UX | [08-UI-UX-DESIGN.md](08-UI-UX-DESIGN.md) | Aprovado 1.0.0 |
 | RA-DOC-010 | Estratégia de Testes | [09-TEST-STRATEGY.md](09-TEST-STRATEGY.md) | Aprovado 1.0.1 |
 | RA-DOC-011 | Segurança | [10-SECURITY.md](10-SECURITY.md) | Aprovado 1.0.0 |
-| RA-DOC-012 | Roadmap | 11-ROADMAP.md | Pendente |
+| RA-DOC-012 | Roadmap | [11-ROADMAP.md](11-ROADMAP.md) | Em elaboração 0.1.0 — M0.12.1 aprovado |
 | RA-DOC-013 | Registro de Riscos | 12-RISK-REGISTER.md | Pendente |
 | RA-DOC-014 | Estratégia de Releases | 13-RELEASE-STRATEGY.md | Pendente |
 

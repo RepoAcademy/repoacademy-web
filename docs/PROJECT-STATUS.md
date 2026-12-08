@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualização: 07/12/2026
+Atualização: 08/12/2026
 
 - Fase: M0 — Planejamento.
 - M0.1: TAP aprovado pelo idealizador (27/11/2026).
@@ -66,7 +66,7 @@ Atualização: 07/12/2026
 - M0.11.7: Segurança das dependências, repositórios e CI/CD aprovada em 07/12/2026 (DSE089–DSE106, 106 DSE acumuladas, CSE047–CSE062, 62 CSE acumulados; proteção de main e CI pendentes).
 - M0.11.8: Verificação, vulnerabilidades e resposta a incidentes aprovada em 07/12/2026 (DSE107–DSE122, 122 DSE acumuladas; CSE063–CSE074, 74 CSE acumulados; PRI001–007, EXS001–005 e SECURITY.md inicial; canal privado pendente).
 - M0.11.9: Consolidação aprovada em 07/12/2026 (DSE123–DSE132, 132 DSE, 75 CSE, 34 AME com P/I e vínculos; RA-DOC-011 v1.0.0 e correção RA-DOC-010 v1.0.1).
-- M0.12: Roadmap — próxima etapa, a retomar em outro chat por solicitação do idealizador. Não iniciado.
+- M0.12: Roadmap em elaboração. M0.12.1 aprovado em 08/12/2026 ([RA-DOC-012 v0.1.0](11-ROADMAP.md)). Próximo bloco: M0.12.2 — Fundação técnica.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -171,7 +171,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os onze documentos aprovados (RA-DOC-003–006 v1.1.0, RA-DOC-010 v1.0.1 e demais v1.0.0), SECURITY.md e ADRs pertinentes. Retome M0.12 — Roadmap (RA-DOC-012), em novo chat, iniciando por estratégia de implementação e organização incremental. Considerar fundação, PoCs/HVA01–10, motor RACS, aprendizagem/persistência, exercícios/FSRS/XP, portabilidade, dependências e preparação de MVP; divisão candidata, não aprovada. Consultar escopo MVP, arquitetura, modelo de dados, testes e segurança, atribuir pendências aos incrementos e submeter propostas à aprovação. Manter abordagem incremental sem pressa ou redundância, atualizar documentação após aprovações. Não iniciar implementação sem autorização.
+Retomar M0.12.2 — Fundação técnica a partir do [RA-DOC-012 v0.1.0](11-ROADMAP.md). Detalhar o mínimo de M1 e suas evidências para avançar a M2. Submeter o bloco à aprovação antes de versionar. Implementação e validação técnica pendentes.
 
 ## Estado do GitHub
 
@@ -184,3 +184,5 @@ RA-DOC-007 v1.0.0 aprovado em 06/12/2026 (160 DES); planejamento documental 7/14
 RA-DOC-008 v1.0.0 aprovado em 06/12/2026 (281 DDM, 100 INV, 158 TDM e 15 POC-DM planejadas); progresso documental 8/14. Próxima etapa M0.9. Nenhuma validação técnica ou implementação executada.
 
 RA-DOC-011 v1.0.0 aprovado em 07/12/2026 (132 DSE, 75 CSE, 34 AME com classificação inerente e controles, 7 PRI, 5 EXS, SECURITY.md). RA-DOC-010 v1.0.1 corrige HVA10/POC-VID sem alteração de escopo. Planejamento documental 11/14; próximo M0.12 em novo chat. Pendências técnicas e legais de segurança preservadas, main não protegida, canal privado a configurar/verificar. Nenhuma implementação, teste ou release.
+
+M0.12.1 aprovado em 08/12/2026. RA-DOC-012 em elaboração, 11/14 documentos integralmente aprovados.

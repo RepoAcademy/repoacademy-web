@@ -117,4 +117,6 @@
 
 - RA-DOC-011 v1.0.0 aprovado integralmente em 07/12/2026: M0.11.9, DSE123–DSE132, CSE075, 132 DSE, 75 CSE e 34 AME com P/I e vínculos; checklist QG004 e pendências para incrementos. RA-DOC-010 v1.0.1 corrige HVA10/POC-VID conforme autorização, sem mudança de escopo. Próximo M0.12 — Roadmap em outro chat, não iniciado. Nenhum controle, teste ou software implementado.
 
+- M0.12.1 aprovado em 08/12/2026: RA-DOC-012 v0.1.0 iniciado. Fundação mínima, PoCs orientadas por risco, incrementos por fluxo e decisão do beta em M9. Próximo M0.12.2 — Fundação técnica.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
