@@ -97,4 +97,6 @@
 
 - Automação, CI e Quality Gates (M0.10.9) aprovados em 07/12/2026: RA-DOC-010 v0.9.0, DTE134–DTE147, QG001–QG004 consolidados. Próximo M0.10.10. Nenhum pipeline, proteção de branch ou teste implementado/executado.
 
+- RA-DOC-010 v1.0.0 aprovado integralmente em 07/12/2026: M0.10.10 concluído, DTE148–DTE155, 155 DTE acumuladas, 12 PQT, 99 TUN, 12 PTU, 54 TRC, 8 PRC e 4 QG. Rastreabilidade incremental e pendências transferidas aos incrementos. Próximo M0.11 — Segurança, elaboração incremental. Nenhum teste da aplicação executado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-010 |
-| Versão documental | 0.9.0 |
+| Versão documental | 1.0.0 |
 | Data | 07/12/2026 |
-| Estado | Em elaboração; M0.10.1–M0.10.9 aprovados |
+| Estado | Aprovado integralmente pelo idealizador; M0.10.1–M0.10.10 concluídos |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007–009 v1.0.0; ADR-0032/0033/0038/0040 |
 
 ## 1. Objetivo
@@ -679,6 +679,41 @@ Definition of Done por entrega (critérios aplicáveis): escopo/requisitos aprov
 
 Matriz, fluxo de branches e checklist aprovados documentalmente. Configuração efetiva de workflows, checks e proteção de main no incremento de fundação autorizado; nenhum pipeline, proteção, código, teste ou deploy implementado/executado. Sem novo ADR/dependência.
 
+### 2.10. M0.10.10 — Rastreabilidade e consolidação (aprovado em 07/12/2026)
+
+Inventário final: 12 PQT, 155 DTE, 99 TUN, 12 PTU, 54 TRC, 8 PRC e 4 QG. Reutilizar 81 RF (65 no MVP), 46 RNF, 46 RN, 37 CA, 20 AMVP, 18 UC, 9 HVA, 20 CONF, 100 INV, 158 TDM, 15 POC-DM, 172 TUX e 5 JUX, além das decisões e ADRs pertinentes. Séries próprias verificadas no v0.9.0 sem lacunas/duplicações; contagem não equivale a auditoria semântica de cobertura nem a número de testes executados.
+
+Rastreabilidade bidirecional e incremental: objetivos → RF/RNF → RN/UC/ADR e critérios → cenários → issues → código/testes → evidências → QG → release. Relações muitos-para-muitos; registrar IDs em código, issue ou documentação conforme conveniência, evitando redundância. Exemplo conceitual UC006, TUN018/075/076, TDM109, INV054/055, JUX002, AMVP005/011/013. Não requer uma issue/teste independente por ID.
+
+| Hipótese | Evidência planejada |
+|---|---|
+| HVA01 | REST/Raw, CORS e limites sem credenciais, navegador real |
+| HVA02 | Dois repositórios compatíveis sem alteração da aplicação |
+| HVA03 | Validadores Standalone e Markdown restrito sob CSP |
+| HVA04 | Cache/importação seletiva e limites de memória/quota |
+| HVA05 | Dexie, atomicidade, concorrência e migrações |
+| HVA06 | Backup válido em outro perfil; inválido preserva estado |
+| HVA07 | FSRS reproduzível sob configuração controlada |
+| HVA08 | Build SPA, URLs diretas, cabeçalhos e publicação controlada Vercel |
+| HVA09 | Acessibilidade/desempenho nos ambientes definidos |
+
+Todas HVA pendentes de validação técnica. Estados: planejado, implementado, aprovado/reprovado em execução, bloqueado, não aplicável justificado. Evidência: ID/requisito, commit/versão, ambiente/configuração, esperado/observado, status e artefatos necessários; relatórios CI aproveitados diretamente. Aprovação documental não altera estado de execução.
+
+Pendências transferidas: versões exatas/licenças/compatibilidade das dependências (fundação/incrementos); schemas e fixtures RACS (motor); schema físico IndexedDB (persistência); FSRS versão/modelo (repetição espaçada); ambiente/hardware de medição (desempenho); matriz real e avaliação com voluntários (incrementos/releases); CI e proteção main (fundação); testes e rastreabilidade detalhada (cada incremento). Resolver antes de aceitar entregas correspondentes. Preservar demais pendências normativas da RACS, PoCs, riscos e políticas de segurança/release. Não confundir autorização de planejamento com implementação. Não há auditoria semântica exaustiva de todos os vínculos; verificar e corrigir divergências de referência explicitamente durante implementação, sem alterar requisito aprovado silenciosamente.
+
+| ID | Decisão aprovada |
+|---|---|
+| DTE148 | Manter rastreabilidade bidirecional entre requisitos e testes. |
+| DTE149 | Reutilizar os identificadores existentes nos artefatos de implementação. |
+| DTE150 | Permitir relações muitos-para-muitos entre requisitos, issues e testes. |
+| DTE151 | Atualizar a rastreabilidade incrementalmente durante o desenvolvimento. |
+| DTE152 | Vincular evidências de testes às versões e commits avaliados. |
+| DTE153 | Diferenciar aprovação documental de aprovação técnica. |
+| DTE154 | Transferir pendências técnicas para os incrementos correspondentes. |
+| DTE155 | Consolidar o RA-DOC-010 v1.0.0 como referência oficial da estratégia de testes. |
+
+Consolidação integral aprovada pelo idealizador. Manter método incremental, sem apressar planejamento ou criar burocracia redundante. Próxima etapa M0.11 — Segurança, em blocos proporcionais à complexidade. Sem novo ADR, código, teste, workflow ou deploy.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -692,7 +727,7 @@ Matriz, fluxo de branches e checklist aprovados documentalmente. Configuração 
 | M0.10.7 Acessibilidade, usabilidade e compatibilidade | Aprovado; DTE110–DTE121; TUX/JUX/RNF/CA reutilizados |
 | M0.10.8 Desempenho, resiliência e recuperação | Aprovado; DTE122–DTE133; TDM/INV/TRC/TUX/POC-DM reutilizados |
 | M0.10.9 Automação, CI e Quality Gates | Aprovado; DTE134–DTE147; QG001–QG004 consolidados |
-| M0.10.10 Rastreabilidade e consolidação | Próximo |
+| M0.10.10 Rastreabilidade e consolidação | Aprovado; DTE148–DTE155; RA-DOC-010 v1.0.0 consolidado |
 
 ## 4. Histórico
 
@@ -707,3 +742,4 @@ Matriz, fluxo de branches e checklist aprovados documentalmente. Configuração 
 | 0.7.0 | 07/12/2026 | M0.10.7 aprovado; 12 DTE, reutilização de TUX/JUX/RNF/CA; 121 DTE acumuladas. Nenhum teste executado. |
 | 0.8.0 | 07/12/2026 | M0.10.8 aprovado; 12 DTE, reutilização de TDM/INV/TRC/TUX/POC-DM; 133 DTE acumuladas. Nenhum teste executado. |
 | 0.9.0 | 07/12/2026 | M0.10.9 aprovado; 14 DTE, QG001–QG004 consolidados; 147 DTE acumuladas. Nenhum pipeline/teste executado. |
+| 1.0.0 | 07/12/2026 | Aprovação integral; M0.10.10, 8 DTE adicionais, 155 acumuladas; rastreabilidade incremental. Nenhum teste executado. |

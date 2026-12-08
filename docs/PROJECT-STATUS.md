@@ -8,7 +8,7 @@ Atualização: 07/12/2026
 - M0.3: Engenharia de Requisitos (RA-DOC-003 v1.0.0) aprovada pelo idealizador (05/12/2026).
 - M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026).
 - M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026).
-- Progresso documental: 9/14 documentos aprovados.
+- Progresso documental: 10/14 documentos aprovados.
 - M0.6: Arquitetura de Software (RA-DOC-006 v1.0.0) aprovada integralmente pelo idealizador em 06/12/2026.
 - M0.6.1: Fundamentos aprovados em 06/12/2026 (ADR-0001–ADR-0004).
 - M0.6.2: Motor de conteúdos aprovado em 06/12/2026 (ADR-0005–ADR-0011; DCE001–DCE012).
@@ -45,7 +45,7 @@ Atualização: 07/12/2026
 - M0.9.7: Flashcards e repetição espaçada aprovados em 06/12/2026 (DUX190–DUX225, UI014–UI016, TUX106–TUX132 planejadas).
 - M0.9.8: Configurações, backups e estados de exceção aprovados em 06/12/2026 (DUX226–DUX264, UI017–UI023, TUX133–TUX162 planejadas).
 - M0.9.9: Wireframes, protótipos e consolidação aprovados (DUX265–DUX278, TUX163–TUX172 planejadas, JUX001–JUX005); HTML Aurora e SVGs versionados em docs/ui-ux/.
-- M0.10: Estratégia de Testes (RA-DOC-010 v0.9.0) em elaboração.
+- M0.10: Estratégia de Testes (RA-DOC-010 v1.0.0) aprovada integralmente em 07/12/2026.
 - M0.10.1: Política de qualidade e estratégia geral aprovada em 06/12/2026 (PQT001–PQT012, DTE001–DTE025, QG001–QG004 candidatos).
 - M0.10.2: Testes unitários e regras de negócio aprovados em 07/12/2026 (DTE026–DTE053, TUN001–TUN099 e PTU001–PTU012 planejados; 53 DTE acumuladas).
 - M0.10.3: Testes da especificação RACS e validação aprovados em 07/12/2026 (DTE054–DTE075; 20 CONF reutilizados, 54 TRC e 8 PRC planejados; 75 DTE acumuladas).
@@ -55,7 +55,8 @@ Atualização: 07/12/2026
 - M0.10.7: Acessibilidade, usabilidade e compatibilidade aprovadas em 07/12/2026 (DTE110–DTE121; TUX/JUX/RNF/CA reutilizados; 121 DTE acumuladas).
 - M0.10.8: Desempenho, resiliência e recuperação aprovados em 07/12/2026 (DTE122–DTE133; TDM/INV/TRC/TUX/POC-DM reutilizados; 133 DTE acumuladas).
 - M0.10.9: Automação, CI e Quality Gates aprovados em 07/12/2026 (DTE134–DTE147; QG001–QG004 consolidados; 147 DTE acumuladas).
-- M0.10.10: Rastreabilidade e consolidação — próxima etapa.
+- M0.10.10: Rastreabilidade e consolidação aprovadas em 07/12/2026 (DTE148–DTE155; 155 DTE acumuladas; RA-DOC-010 v1.0.0).
+- M0.11: Segurança — próxima etapa; manter elaboração incremental, com aprovação por blocos proporcionais à complexidade, sem pressa ou redundância.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -143,7 +144,7 @@ Atualização: 07/12/2026
 
 - UI/UX aprovado: Aurora Liquid Glass em ambos os temas; HTML e quatro SVGs em docs/ui-ux/, 278 DUX, 172 TUX planejadas, 23 UI e 5 jornadas. Validar contraste, desempenho, acessibilidade, navegadores e usabilidade com participantes; PNGs locais pendentes de transferência, Figma anterior não sincronizado.
 
-- Estratégia de testes: 12 princípios, 25 decisões, níveis de teste, riscos, cobertura 80/70 como meta, fixtures, determinismo, gates, evidências e DoD. Testes unitários: 28 decisões adicionais, 99 TUN e 12 PTU planejados; 53 DTE acumuladas. RACS: 22 decisões adicionais, 20 CONF reutilizados, 54 TRC e 8 PRC planejados; 75 DTE acumuladas. Integração: 12 decisões adicionais, 158 TDM, 100 INV e 15 POC-DM reutilizados; 87 DTE acumuladas. Abordagem enxuta, reaproveitando cenários existentes. FSRS e XP: 10 decisões adicionais, reutilização dos cenários existentes; 97 DTE acumuladas. Versão/modelo FSRS e resultados de referência pendentes de PoC. E2E: 12 decisões adicionais, 5 jornadas JUX e UC/AMVP/TUX reutilizados; 109 DTE acumuladas. Acessibilidade/UX/compatibilidade: 12 decisões adicionais; 121 DTE acumuladas; matriz real e voluntários pendentes de validação. Desempenho/resiliência/recuperação: 12 decisões adicionais; 133 DTE acumuladas; ambiente de medição e PoCs pendentes. Automação/CI: 14 decisões adicionais, quatro QG consolidados, 147 DTE acumuladas; workflows e proteção de main pendentes de fundação autorizada. Nenhuma implementação de testes; próxima consolidação documental.
+- Estratégia de testes: 12 princípios, 25 decisões, níveis de teste, riscos, cobertura 80/70 como meta, fixtures, determinismo, gates, evidências e DoD. Testes unitários: 28 decisões adicionais, 99 TUN e 12 PTU planejados; 53 DTE acumuladas. RACS: 22 decisões adicionais, 20 CONF reutilizados, 54 TRC e 8 PRC planejados; 75 DTE acumuladas. Integração: 12 decisões adicionais, 158 TDM, 100 INV e 15 POC-DM reutilizados; 87 DTE acumuladas. Abordagem enxuta, reaproveitando cenários existentes. FSRS e XP: 10 decisões adicionais, reutilização dos cenários existentes; 97 DTE acumuladas. Versão/modelo FSRS e resultados de referência pendentes de PoC. E2E: 12 decisões adicionais, 5 jornadas JUX e UC/AMVP/TUX reutilizados; 109 DTE acumuladas. Acessibilidade/UX/compatibilidade: 12 decisões adicionais; 121 DTE acumuladas; matriz real e voluntários pendentes de validação. Desempenho/resiliência/recuperação: 12 decisões adicionais; 133 DTE acumuladas; ambiente de medição e PoCs pendentes. Automação/CI: 14 decisões adicionais, quatro QG consolidados, 147 DTE acumuladas; workflows e proteção de main pendentes de fundação autorizada. Consolidação: 8 decisões adicionais, 155 DTE acumuladas, RA-DOC-010 v1.0.0 aprovado; rastreabilidade detalhada e evidências nos incrementos. Nenhuma implementação de testes; próxima etapa segurança.
 
 ## Decisões ainda a detalhar
 
@@ -160,7 +161,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os nove documentos aprovados (RA-DOC-003–006 v1.1.0 e RA-DOC-007–009 v1.0.0) e ADRs pertinentes. Leia RA-DOC-010 v0.9.0. Retome M0.10.10 — Rastreabilidade e consolidação. Submeter decisões à aprovação, atualizar RA-DOC-010, índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
+Leia os dez documentos aprovados (RA-DOC-003–006 v1.1.0 e demais v1.0.0) e ADRs pertinentes, especialmente RA-DOC-010 e ADR-0034–0041. Retome M0.11 — Segurança, iniciando pelos fundamentos, ativos e fronteiras de confiança. Elaborar incrementalmente RA-DOC-011, submeter decisões à aprovação, atualizar índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
 
 ## Estado do GitHub
 
