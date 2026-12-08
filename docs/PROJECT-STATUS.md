@@ -2,13 +2,13 @@
 
 Atualização: 08/12/2026
 
-- Fase: M0 — Planejamento.
+- Fase: planejamento documental de M0 concluído em 08/12/2026. M1 — Fundação técnica aguarda autorização do idealizador.
 - M0.1: TAP aprovado pelo idealizador (27/11/2026).
 - M0.2: Visão do Produto aprovada pelo idealizador (27/11/2026).
 - M0.3: Engenharia de Requisitos (RA-DOC-003 v1.0.0) aprovada pelo idealizador (05/12/2026).
 - M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026).
 - M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026).
-- Progresso documental: 13/14 documentos aprovados.
+- Progresso documental: 14/14 documentos aprovados.
 - M0.6: Arquitetura de Software (RA-DOC-006 v1.0.0) aprovada integralmente pelo idealizador em 06/12/2026.
 - M0.6.1: Fundamentos aprovados em 06/12/2026 (ADR-0001–ADR-0004).
 - M0.6.2: Motor de conteúdos aprovado em 06/12/2026 (ADR-0005–ADR-0011; DCE001–DCE012).
@@ -68,7 +68,7 @@ Atualização: 08/12/2026
 - M0.11.9: Consolidação aprovada em 07/12/2026 (DSE123–DSE132, 132 DSE, 75 CSE, 34 AME com P/I e vínculos; RA-DOC-011 v1.0.0 e correção RA-DOC-010 v1.0.1).
 - M0.12: Roadmap de Implementação ([RA-DOC-012 v1.0.0](11-ROADMAP.md)) aprovado integralmente pelo idealizador em 08/12/2026. Consolida M0.12.1–M0.12.4, incrementos, backlog candidato, critérios, Quality Gates, pendências e preparação do beta em M9 e da versão estável em M10.
 - M0.13: [Registro de Riscos (RA-DOC-013 v1.0.0)](12-RISK-REGISTER.md) aprovado integralmente pelo idealizador em 08/12/2026. Inventário de 24 riscos abertos e vínculos com 34 ameaças. As avaliações residuais aguardam evidências.
-- M0.14: Estratégia de Releases (RA-DOC-014), próxima etapa do planejamento.
+- M0.14: [Estratégia de Releases (RA-DOC-014 v1.0.0)](13-RELEASE-STRATEGY.md) aprovada integralmente pelo idealizador em 08/12/2026. Define canais, suporte, promoção sob QG004 e recuperação compatível com os dados locais.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -173,7 +173,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Retomar M0.14 — Estratégia de Releases (RA-DOC-014). Usar o [roadmap](11-ROADMAP.md), o [registro de riscos](12-RISK-REGISTER.md) e os critérios do QG004 para detalhar a publicação do beta em M9 e da versão estável em M10, a compatibilidade dos dados locais e a recuperação.
+A próxima decisão do idealizador é autorizar o início de M1 — Fundação técnica. Após autorização, seguir o [roadmap](11-ROADMAP.md), acompanhar os [riscos](12-RISK-REGISTER.md) e validar as condições de preview e promoção da [estratégia de releases](13-RELEASE-STRATEGY.md).
 
 ## Estado do GitHub
 
@@ -192,3 +192,5 @@ M0.12.1 aprovado em 08/12/2026. RA-DOC-012 em elaboração, 11/14 documentos int
 RA-DOC-012 v1.0.0 aprovado em 08/12/2026. Planejamento documental 12/14. Próxima etapa M0.13 — Registro de Riscos.
 
 RA-DOC-013 v1.0.0 aprovado em 08/12/2026. Planejamento documental 13/14. Próxima etapa M0.14 — Estratégia de Releases.
+
+RA-DOC-014 v1.0.0 aprovado em 08/12/2026. Planejamento documental de M0 concluído com 14/14 documentos aprovados. M1 aguarda autorização.

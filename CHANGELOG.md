@@ -129,4 +129,6 @@
 
 - RA-DOC-013 v1.0.0 aprovado integralmente em 08/12/2026. O registro vincula 24 riscos de projeto a tratamentos e marcos de revisão, e relaciona os cenários às 34 ameaças do RA-DOC-011. Os 24 riscos estão abertos, com avaliação residual pendente de evidência. Planejamento documental 13/14. Próximo M0.14 — Estratégia de Releases.
 
+- RA-DOC-014 v1.0.0 aprovado integralmente em 08/12/2026. Define canais, versionamento, suporte, promoção e recuperação compatível com os dados locais. Guia de contribuição alinhado à política de licenças aprovada. Planejamento documental de M0 concluído com 14/14 documentos aprovados.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
