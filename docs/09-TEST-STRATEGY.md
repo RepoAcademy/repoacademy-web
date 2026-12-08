@@ -3,7 +3,7 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-010 |
-| Versão documental | 1.0.0 |
+| Versão documental | 1.0.1 |
 | Data | 07/12/2026 |
 | Estado | Aprovado integralmente pelo idealizador; M0.10.1–M0.10.10 concluídos |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007–009 v1.0.0; ADR-0032/0033/0038/0040 |
@@ -681,7 +681,7 @@ Matriz, fluxo de branches e checklist aprovados documentalmente. Configuração 
 
 ### 2.10. M0.10.10 — Rastreabilidade e consolidação (aprovado em 07/12/2026)
 
-Inventário final: 12 PQT, 155 DTE, 99 TUN, 12 PTU, 54 TRC, 8 PRC e 4 QG. Reutilizar 81 RF (65 no MVP), 46 RNF, 46 RN, 37 CA, 20 AMVP, 18 UC, 9 HVA, 20 CONF, 100 INV, 158 TDM, 15 POC-DM, 172 TUX e 5 JUX, além das decisões e ADRs pertinentes. Séries próprias verificadas no v0.9.0 sem lacunas/duplicações; contagem não equivale a auditoria semântica de cobertura nem a número de testes executados.
+Inventário final: 12 PQT, 155 DTE, 99 TUN, 12 PTU, 54 TRC, 8 PRC e 4 QG. Reutilizar 81 RF (65 no MVP), 46 RNF, 46 RN, 37 CA, 20 AMVP, 18 UC, 10 HVA, 10 POC-VID (03–05 exploratórios), 20 CONF, 100 INV, 158 TDM, 15 POC-DM, 172 TUX e 5 JUX, além das decisões e ADRs pertinentes. Séries próprias verificadas no v0.9.0 sem lacunas/duplicações; contagem não equivale a auditoria semântica de cobertura nem a número de testes executados.
 
 Rastreabilidade bidirecional e incremental: objetivos → RF/RNF → RN/UC/ADR e critérios → cenários → issues → código/testes → evidências → QG → release. Relações muitos-para-muitos; registrar IDs em código, issue ou documentação conforme conveniência, evitando redundância. Exemplo conceitual UC006, TUN018/075/076, TDM109, INV054/055, JUX002, AMVP005/011/013. Não requer uma issue/teste independente por ID.
 
@@ -696,8 +696,9 @@ Rastreabilidade bidirecional e incremental: objetivos → RF/RNF → RN/UC/ADR e
 | HVA07 | FSRS reproduzível sob configuração controlada |
 | HVA08 | Build SPA, URLs diretas, cabeçalhos e publicação controlada Vercel |
 | HVA09 | Acessibilidade/desempenho nos ambientes definidos |
+| HVA10 | Reprodução audiovisual controlada respeita segurança, privacidade e acessibilidade; POC-VID01–02 e 06–10 |
 
-Todas HVA pendentes de validação técnica. Estados: planejado, implementado, aprovado/reprovado em execução, bloqueado, não aplicável justificado. Evidência: ID/requisito, commit/versão, ambiente/configuração, esperado/observado, status e artefatos necessários; relatórios CI aproveitados diretamente. Aprovação documental não altera estado de execução.
+Correção documental autorizada em M0.11.9 (RA-DOC-011 v1.0.0, DSE127): HVA10 de RA-DOC-006 v1.1.0 e ADR-0041 recuperada na matriz. POC-VID01/02: YouTube público/não listado; 06: mobile; 07: privado/indisponível; 08: CSP/isolamento; 09: ausência de conexão prévia; 10: sem login obrigatório. POC-VID03–05 são experimentos exploratórios Drive/OneDrive, sem compromisso de entrega ou inclusão em contrato inicial. Validar em navegadores reais; se YouTube não for viável, submeter revisão de escopo. Sem novo teste, ADR ou alteração de escopo. Todas HVA pendentes de validação técnica. Estados: planejado, implementado, aprovado/reprovado em execução, bloqueado, não aplicável justificado. Evidência: ID/requisito, commit/versão, ambiente/configuração, esperado/observado, status e artefatos necessários; relatórios CI aproveitados diretamente. Aprovação documental não altera estado de execução.
 
 Pendências transferidas: versões exatas/licenças/compatibilidade das dependências (fundação/incrementos); schemas e fixtures RACS (motor); schema físico IndexedDB (persistência); FSRS versão/modelo (repetição espaçada); ambiente/hardware de medição (desempenho); matriz real e avaliação com voluntários (incrementos/releases); CI e proteção main (fundação); testes e rastreabilidade detalhada (cada incremento). Resolver antes de aceitar entregas correspondentes. Preservar demais pendências normativas da RACS, PoCs, riscos e políticas de segurança/release. Não confundir autorização de planejamento com implementação. Não há auditoria semântica exaustiva de todos os vínculos; verificar e corrigir divergências de referência explicitamente durante implementação, sem alterar requisito aprovado silenciosamente.
 
@@ -743,3 +744,4 @@ Consolidação integral aprovada pelo idealizador. Manter método incremental, s
 | 0.8.0 | 07/12/2026 | M0.10.8 aprovado; 12 DTE, reutilização de TDM/INV/TRC/TUX/POC-DM; 133 DTE acumuladas. Nenhum teste executado. |
 | 0.9.0 | 07/12/2026 | M0.10.9 aprovado; 14 DTE, QG001–QG004 consolidados; 147 DTE acumuladas. Nenhum pipeline/teste executado. |
 | 1.0.0 | 07/12/2026 | Aprovação integral; M0.10.10, 8 DTE adicionais, 155 acumuladas; rastreabilidade incremental. Nenhum teste executado. |
+| 1.0.1 | 07/12/2026 | Correção autorizada M0.11.9: incluir HVA10 e POC-VID01–10 na rastreabilidade (03–05 exploratórios), preservando escopo e 155 DTE. Nenhum teste executado. |

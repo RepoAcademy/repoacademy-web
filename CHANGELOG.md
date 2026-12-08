@@ -115,4 +115,6 @@
 
 - Verificação, vulnerabilidades e resposta a incidentes (M0.11.8) aprovada em 07/12/2026: RA-DOC-011 v0.8.0, DSE107–DSE122, CSE063–CSE074, PRI001–007, EXS001–005, SECURITY.md inicial. Próximo M0.11.9. Canal privado pendente; nenhum controle ou exercício executado.
 
+- RA-DOC-011 v1.0.0 aprovado integralmente em 07/12/2026: M0.11.9, DSE123–DSE132, CSE075, 132 DSE, 75 CSE e 34 AME com P/I e vínculos; checklist QG004 e pendências para incrementos. RA-DOC-010 v1.0.1 corrige HVA10/POC-VID conforme autorização, sem mudança de escopo. Próximo M0.12 — Roadmap em outro chat, não iniciado. Nenhum controle, teste ou software implementado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

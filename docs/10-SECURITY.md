@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versão documental | 0.8.0 |
+| Versão documental | 1.0.0 |
 | Data | 07/12/2026 |
-| Estado | Em elaboração; M0.11.1–M0.11.8 aprovados |
+| Estado | Aprovado integralmente pelo idealizador; M0.11.1–M0.11.9 concluídos |
 
 ## 1. Objetivo e escopo
 
@@ -713,6 +713,106 @@ Referências externas:
 
 16 DSE adicionais, 122 acumuladas; 12 CSE adicionais, 74 acumulados; 7 PRI, 5 EXS. SECURITY.md inicial versionado; canal privado e proteção de main ainda pendentes de configuração/verificação. Nenhum incidente, vulnerabilidade, exercício, controle ou teste comprovado/executado. HVA10 pendente de correção documental autorizada.
 
+### 2.9. M0.11.9 — Consolidação e aprovação (aprovado em 07/12/2026)
+
+Revisão cruzada: RA-DOC-011 v0.8.0, RA-DOC-003/006 v1.1.0, RA-DOC-007/008/010, ADR-0041. Auditoria documental prévia confirmou 11 séries de identificadores sequenciais sem lacunas/duplicações nas definições: 12 PSE, 19 AST, 6 ZCF, 10 FCT, 7 ATM, 34 AME, 4 CLD, 74 CSE, 7 PRI, 5 EXS e 122 DSE. 31/34 AME com P/I explicitados, 33/34 com vínculo explícito a CSE. Não é auditoria exaustiva de eficácia ou cobertura semântica.
+
+#### Complementação do risco inerente
+
+| Ameaça | P | I | R | Justificativa |
+|---|---:|---:|---|---|
+| AME003 | 3 | 3 | 9 Alto | Abertura a origens independentes; conflitos de identidade podem associar materiais/históricos incorretos. |
+| AME014 | 2 | 3 | 6 Moderado | Origem de XP não identificável prejudica consistência e investigação; sem competição pública. |
+| AME026 | 3 | 3 | 9 Alto | Operações volumosas e conteúdos complexos podem bloquear interface em dispositivos limitados. |
+
+Total consolidado: 34/34 ameaças com P/I; 13 críticas, 19 altas, 2 moderadas, 0 baixas. Estimativas qualitativas inerentes, não vulnerabilidades comprovadas nem riscos residuais medidos.
+
+#### Controle complementar
+
+| ID | Controle | Ameaças relacionadas |
+|---|---|---|
+| CSE075 | Rastreabilidade dos eventos individuais de aprendizagem e XP | AME009, AME014 |
+
+Reutilizar RA-DOC-008: XPEvent com RewardKey determinística, origem efetiva elegível (LessonProgress ou ReviewLog), tipo, valor, instante e versão da política, unicidade e atomicidade. Sem auditoria remota, assinatura, não repúdio criptográfico ou certificação da aprendizagem.
+
+#### Vínculos complementares dos controles operacionais
+
+| Controle | Ameaças principais |
+|---|---|
+| CSE063 | AME015, AME029, AME032–034 |
+| CSE064 | AME015, AME029, AME032 |
+| CSE065 | AME008, AME015, AME029, AME032 |
+| CSE066 | AME015, AME017, AME029 |
+| CSE067 | AME015, AME017, AME029 |
+| CSE068 | AME015, AME029, AME032 |
+| CSE069 | AME004, AME007–008, AME011, AME028, AME032–034 |
+| CSE070 | AME012–013, AME020 |
+| CSE071 | AME004, AME008, AME011, AME028, AME034 |
+| CSE072 | AME015–021 |
+| CSE073 | AME008, AME011, AME017, AME029, AME032 |
+| CSE074 | Todas as ameaças pertinentes ao incidente |
+
+Relações muitos-para-muitos, não criar teste ou issue por vínculo. Matriz de grupos:
+
+| Grupo | Controles | Referências |
+|---|---|---|
+| Origem e identidade | CSE001–005 | ADR-0005/0007, RACS |
+| Importação | CSE006–012 | RNF022–024/029–030, CA032/034 |
+| Navegador | CSE013–022 | ADR-0034/0035, AMVP016, HVA03 |
+| Privacidade e persistência | CSE023–034 | ADR-0037, RNF027–028/031–036 |
+| Comunicação externa | CSE035–046 | ADR-0031/0041, HVA01/10 |
+| Dependências e CI/CD | CSE047–062 | ADR-0038/0039, RNF025/043–045 |
+| Vulnerabilidades e incidentes | CSE063–074 | QG002–004, SECURITY.md |
+| Rastreabilidade de aprendizagem | CSE075 | RA-DOC-008/010 |
+
+34/34 ameaças vinculadas a controles planejados. Detalhar vínculos a ativos, fronteiras, requisitos, testes e evidências por incremento, sem declarar validação prévia.
+
+#### Correção documental HVA10
+
+Aprovação final inclui correção autorizada de RA-DOC-010 v1.0.0 para v1.0.1: recuperar HVA10 e POC-VID01–10 já definidos em RA-DOC-006 v1.1.0/ADR-0041. POC-VID01–02 e 06–10 para YouTube; POC-VID03–05 Drive/OneDrive exclusivamente exploratórios. Sem escopo novo, ADR ou teste executado. Esta revisão resolve a pendência histórica de HVA10 mencionada nos blocos anteriores; validação técnica permanece pendente.
+
+#### Checklist de segurança pré-release (QG004)
+
+- [ ] Validação RACS implementada e verificada.
+- [ ] Conteúdos externos não executam código arbitrário.
+- [ ] Limites de importação validados.
+- [ ] CSP e cabeçalhos verificados no ambiente publicado.
+- [ ] Ausência de transmissão automática de dados individuais.
+- [ ] Atomicidade, concorrência e restauração verificadas.
+- [ ] Aviso de privacidade disponibilizado.
+- [ ] Avaliação das obrigações legais concluída.
+- [ ] Contas de mantenedores protegidas.
+- [ ] Branch principal protegida.
+- [ ] CI/CD com permissões mínimas.
+- [ ] Ausência de credenciais privadas no frontend.
+- [ ] Vulnerabilidades bloqueantes tratadas.
+- [ ] Canal privado de vulnerabilidades configurado.
+- [ ] SECURITY.md atualizado para as versões suportadas e canal verificado.
+- [ ] Exercícios de resposta a incidentes realizados.
+- [ ] Riscos residuais avaliados.
+- [ ] Publicação explicitamente autorizada.
+
+Modelo de checklist, não evidências atuais; não substitui demais gates e aceitação MVP. Risco residual somente após implementação e evidência de eficácia; reavaliar P/I, registrar justificativa, responsável, evidência e decisão de aceitação; não contrariar Must Have ou QG silenciosamente. Revisar controles ineficazes e modelo após mudanças/incidentes. Consolidar riscos em RA-DOC-013.
+
+#### Pendências transferidas
+
+Fundação técnica: MFA e permissões, proteção main, CI/CD, Dependabot/segredos, canal privado, CSP/cabeçalhos; motor de conteúdos: schemas/validadores, parsing, limites e sanitização; integração GitHub: REST/Raw/CORS, redirecionamentos, quotas/backoff; PoCs audiovisuais: player, permissões, referrer e acessibilidade; persistência: concorrência, quota, migrações; portabilidade: RABF; pré-release: aviso de privacidade, avaliação jurídica/provedores, exercícios EXS e validação de controles/gates; contínuo: riscos residuais, testes e rastreabilidade. Preservar demais pendências dos blocos anteriores e critérios de aceitação.
+
+| ID | Decisão aprovada |
+|---|---|
+| DSE123 | Consolidar a classificação inerente das 34 ameaças identificadas. |
+| DSE124 | Garantir vínculo documental entre todas as ameaças e controles de segurança. |
+| DSE125 | Introduzir CSE075 para rastreabilidade lógica dos eventos de aprendizagem e XP. |
+| DSE126 | Consolidar os vínculos dos controles operacionais às ameaças pertinentes. |
+| DSE127 | Corrigir a rastreabilidade da HVA10 no RA-DOC-010 v1.0.1. |
+| DSE128 | Adotar checklist de segurança integrado ao QG004. |
+| DSE129 | Avaliar riscos residuais somente mediante evidências adequadas. |
+| DSE130 | Transferir pendências técnicas aos incrementos responsáveis. |
+| DSE131 | Preservar revisão contínua da engenharia de segurança. |
+| DSE132 | Consolidar o RA-DOC-011 v1.0.0 como referência oficial de segurança. |
+
+Inventário final: 132 DSE, 75 CSE, 34 AME, 19 AST, 12 PSE, 10 FCT, 7 ATM, 7 PRI, 5 EXS, 6 ZCF, 4 CLD e SECURITY.md. Aprovação integral documental; nenhuma implementação, configuração administrativa, teste ou exercício executado. Próximo M0.12 — Roadmap (RA-DOC-012), a ser retomado em outro chat por solicitação do idealizador. Divisão de blocos do roadmap apenas candidata, a discutir na etapa própria; não iniciar roadmap ou implementação neste fechamento.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -725,9 +825,9 @@ Referências externas:
 | M0.11.6 Comunicação externa, GitHub e vídeos | Aprovado; DSE073–DSE088, CSE035–CSE046 |
 | M0.11.7 Segurança das dependências, repositórios e CI/CD | Aprovado; DSE089–DSE106, CSE047–CSE062 |
 | M0.11.8 Verificação, vulnerabilidades e resposta a incidentes | Aprovado; DSE107–DSE122, CSE063–CSE074, PRI001–PRI007, EXS001–EXS005, SECURITY.md |
-| M0.11.9 Consolidação e aprovação | Próximo |
+| M0.11.9 Consolidação e aprovação | Aprovado; DSE123–DSE132, CSE075, HVA10 corrigida em RA-DOC-010 v1.0.1 |
 
-Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum novo ADR ou implementação. Próximo: consolidação e aprovação.
+Todos os nove blocos aprovados. Nenhum novo ADR ou implementação. Próximo: M0.12 — Roadmap, a retomar em outro chat. Pendências históricas HVA10 resolvidas pela revisão documental v1.0.1; validação técnica pendente.
 
 ## 4. Histórico
 
@@ -741,3 +841,4 @@ Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum nov
 | 0.6.0 | 07/12/2026 | M0.11.6 aprovado; 16 DSE adicionais, 88 acumuladas; 12 CSE adicionais, 46 acumulados. Integrações e limites pendentes de PoC. Nenhum controle testado. |
 | 0.7.0 | 07/12/2026 | M0.11.7 aprovado; 18 DSE adicionais, 106 acumuladas; 16 CSE adicionais, 62 acumulados. Proteções de CI e infraestrutura pendentes. Nenhum controle testado. |
 | 0.8.0 | 07/12/2026 | M0.11.8 aprovado; 16 DSE adicionais, 122 acumuladas; 12 CSE adicionais, 74 acumulados; 7 PRI, 5 EXS; SECURITY.md inicial. Canal privado pendente. Nenhum controle testado. |
+| 1.0.0 | 07/12/2026 | Aprovação integral; M0.11.9, 132 DSE, 75 CSE, 34 AME com P/I e vínculos; HVA10 corrigida em RA-DOC-010 v1.0.1. Nenhum controle testado. |

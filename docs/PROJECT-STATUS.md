@@ -8,7 +8,7 @@ Atualização: 07/12/2026
 - M0.3: Engenharia de Requisitos (RA-DOC-003 v1.0.0) aprovada pelo idealizador (05/12/2026).
 - M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026).
 - M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026).
-- Progresso documental: 10/14 documentos aprovados.
+- Progresso documental: 11/14 documentos aprovados.
 - M0.6: Arquitetura de Software (RA-DOC-006 v1.0.0) aprovada integralmente pelo idealizador em 06/12/2026.
 - M0.6.1: Fundamentos aprovados em 06/12/2026 (ADR-0001–ADR-0004).
 - M0.6.2: Motor de conteúdos aprovado em 06/12/2026 (ADR-0005–ADR-0011; DCE001–DCE012).
@@ -45,7 +45,7 @@ Atualização: 07/12/2026
 - M0.9.7: Flashcards e repetição espaçada aprovados em 06/12/2026 (DUX190–DUX225, UI014–UI016, TUX106–TUX132 planejadas).
 - M0.9.8: Configurações, backups e estados de exceção aprovados em 06/12/2026 (DUX226–DUX264, UI017–UI023, TUX133–TUX162 planejadas).
 - M0.9.9: Wireframes, protótipos e consolidação aprovados (DUX265–DUX278, TUX163–TUX172 planejadas, JUX001–JUX005); HTML Aurora e SVGs versionados em docs/ui-ux/.
-- M0.10: Estratégia de Testes (RA-DOC-010 v1.0.0) aprovada integralmente em 07/12/2026.
+- M0.10: Estratégia de Testes aprovada integralmente em 07/12/2026 (RA-DOC-010 v1.0.0; revisão documental autorizada v1.0.1 inclui HVA10/POC-VID, sem alteração de escopo).
 - M0.10.1: Política de qualidade e estratégia geral aprovada em 06/12/2026 (PQT001–PQT012, DTE001–DTE025, QG001–QG004 candidatos).
 - M0.10.2: Testes unitários e regras de negócio aprovados em 07/12/2026 (DTE026–DTE053, TUN001–TUN099 e PTU001–PTU012 planejados; 53 DTE acumuladas).
 - M0.10.3: Testes da especificação RACS e validação aprovados em 07/12/2026 (DTE054–DTE075; 20 CONF reutilizados, 54 TRC e 8 PRC planejados; 75 DTE acumuladas).
@@ -56,16 +56,17 @@ Atualização: 07/12/2026
 - M0.10.8: Desempenho, resiliência e recuperação aprovados em 07/12/2026 (DTE122–DTE133; TDM/INV/TRC/TUX/POC-DM reutilizados; 133 DTE acumuladas).
 - M0.10.9: Automação, CI e Quality Gates aprovados em 07/12/2026 (DTE134–DTE147; QG001–QG004 consolidados; 147 DTE acumuladas).
 - M0.10.10: Rastreabilidade e consolidação aprovadas em 07/12/2026 (DTE148–DTE155; 155 DTE acumuladas; RA-DOC-010 v1.0.0).
-- M0.11: Segurança (RA-DOC-011 v0.8.0) em elaboração incremental, sem pressa ou redundância.
+- M0.11: Segurança (RA-DOC-011 v1.0.0) aprovada integralmente em 07/12/2026.
 - M0.11.1: Fundamentos, ativos e fronteiras de confiança aprovados em 07/12/2026 (DSE001–DSE014, 12 PSE, 19 AST, 6 ZCF, 10 FCT).
-- M0.11.2: Modelagem de ameaças aprovada em 07/12/2026 (DSE015–DSE028, 28 DSE acumuladas, 7 ATM, 34 AME, STRIDE e matriz 4 × 4; riscos preliminares). Pendência: HVA10/POC-VID de RA-DOC-006 v1.1.0 omitida da consolidação de RA-DOC-010 v1.0.0; revisão explícita autorizada necessária.
+- M0.11.2: Modelagem de ameaças aprovada em 07/12/2026 (DSE015–DSE028, 28 DSE acumuladas, 7 ATM, 34 AME, STRIDE e matriz 4 × 4; riscos preliminares). Divergência histórica HVA10/POC-VID resolvida em RA-DOC-010 v1.0.1 por autorização em M0.11.9; PoCs pendentes.
 - M0.11.3: Segurança da importação e dos conteúdos RACS aprovada em 07/12/2026 (DSE029–DSE042, 42 DSE acumuladas, CSE001–CSE012; limites e parsing pendentes de PoC).
 - M0.11.4: Segurança do navegador, CSP e renderização aprovada em 07/12/2026 (DSE043–DSE056, 56 DSE acumuladas, CSE013–CSE022, 22 CSE acumulados; CSP e player pendentes de PoC).
 - M0.11.5: Privacidade, persistência e backups aprovada em 07/12/2026 (DSE057–DSE072, 72 DSE acumuladas, CSE023–CSE034, 34 CSE acumulados, CLD001–CLD004; avaliação jurídica e técnica pendentes).
 - M0.11.6: Comunicação externa, GitHub e vídeos aprovada em 07/12/2026 (DSE073–DSE088, 88 DSE acumuladas, CSE035–CSE046, 46 CSE acumulados; integrações e limites pendentes de PoC).
 - M0.11.7: Segurança das dependências, repositórios e CI/CD aprovada em 07/12/2026 (DSE089–DSE106, 106 DSE acumuladas, CSE047–CSE062, 62 CSE acumulados; proteção de main e CI pendentes).
 - M0.11.8: Verificação, vulnerabilidades e resposta a incidentes aprovada em 07/12/2026 (DSE107–DSE122, 122 DSE acumuladas; CSE063–CSE074, 74 CSE acumulados; PRI001–007, EXS001–005 e SECURITY.md inicial; canal privado pendente).
-- M0.11.9: Consolidação e aprovação — próxima etapa.
+- M0.11.9: Consolidação aprovada em 07/12/2026 (DSE123–DSE132, 132 DSE, 75 CSE, 34 AME com P/I e vínculos; RA-DOC-011 v1.0.0 e correção RA-DOC-010 v1.0.1).
+- M0.12: Roadmap — próxima etapa, a retomar em outro chat por solicitação do idealizador. Não iniciado.
 - Implementação: não iniciada.
 
 ## Linha de base
@@ -170,7 +171,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Leia os dez documentos aprovados (RA-DOC-003–006 v1.1.0 e demais v1.0.0) e ADRs pertinentes, especialmente RA-DOC-010 e ADR-0034–0041. Leia RA-DOC-011 v0.8.0 e SECURITY.md. Retome M0.11.9 — Consolidação e aprovação. Elaborar incrementalmente RA-DOC-011, submeter decisões à aprovação, atualizar índice, estado e histórico após cada aprovação. Preservar escopo, RACS, modelo de dados e restrições. Não inicie implementação.
+Leia os onze documentos aprovados (RA-DOC-003–006 v1.1.0, RA-DOC-010 v1.0.1 e demais v1.0.0), SECURITY.md e ADRs pertinentes. Retome M0.12 — Roadmap (RA-DOC-012), em novo chat, iniciando por estratégia de implementação e organização incremental. Considerar fundação, PoCs/HVA01–10, motor RACS, aprendizagem/persistência, exercícios/FSRS/XP, portabilidade, dependências e preparação de MVP; divisão candidata, não aprovada. Consultar escopo MVP, arquitetura, modelo de dados, testes e segurança, atribuir pendências aos incrementos e submeter propostas à aprovação. Manter abordagem incremental sem pressa ou redundância, atualizar documentação após aprovações. Não iniciar implementação sem autorização.
 
 ## Estado do GitHub
 
@@ -181,3 +182,5 @@ Revisão aprovada em 06/12/2026: RA-DOC-003–006 v1.1.0, ADR-0041 (41 ADRs acei
 RA-DOC-007 v1.0.0 aprovado em 06/12/2026 (160 DES); planejamento documental 7/14. Próxima etapa M0.8. Não há RACS normativa executável publicada nem software implementado.
 
 RA-DOC-008 v1.0.0 aprovado em 06/12/2026 (281 DDM, 100 INV, 158 TDM e 15 POC-DM planejadas); progresso documental 8/14. Próxima etapa M0.9. Nenhuma validação técnica ou implementação executada.
+
+RA-DOC-011 v1.0.0 aprovado em 07/12/2026 (132 DSE, 75 CSE, 34 AME com classificação inerente e controles, 7 PRI, 5 EXS, SECURITY.md). RA-DOC-010 v1.0.1 corrige HVA10/POC-VID sem alteração de escopo. Planejamento documental 11/14; próximo M0.12 em novo chat. Pendências técnicas e legais de segurança preservadas, main não protegida, canal privado a configurar/verificar. Nenhuma implementação, teste ou release.
