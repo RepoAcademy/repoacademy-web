@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versão documental | 0.2.0 |
+| Versão documental | 0.3.0 |
 | Data | 07/12/2026 |
-| Estado | Em elaboração; M0.11.1–M0.11.2 aprovados |
+| Estado | Em elaboração; M0.11.1–M0.11.3 aprovados |
 
 ## 1. Objetivo e escopo
 
@@ -261,21 +261,89 @@ Tratamento: evitar (formatos executáveis proibidos), mitigar (CSP, validação,
 
 34 AME (S4/T7/R3/I7/D7/E6), 7 ATM e 14 DSE adicionais. Preservar Quality Gates. Pendência explícita de rastreabilidade: RA-DOC-010 v1.0.0 consolida HVA01–09, mas RA-DOC-006 v1.1.0 também define HVA10/POC-VID01–10 (ADR-0041). Corrigir de forma explícita em revisão documental autorizada, sem alterar silenciosamente documento aprovado. Nenhum controle ou vulnerabilidade comprovado por testes; detalhar P/I, controles e vínculos nos blocos seguintes e RA-DOC-013.
 
+### 2.3. M0.11.3 — Segurança da importação e dos conteúdos RACS (aprovado em 07/12/2026)
+
+Referências: RA-DOC-007/008/010 v1.0.0; ADR-0034/0036/0041; FCT001–003. Não redefinir a RACS. Fluxo: validar origem, resolver identidade/SHA, obter manifesto, verificar compatibilidade, estrutura/semântica/referências, recursos/limites, concluir verificações obrigatórias, apresentar prévia, confirmação explícita, transação IndexedDB e ativação. Falha impeditiva preserva estado válido. Adaptador de origem obtém recursos; Content Engine coordena validação estrutural, semântica, referencial e de recursos; caso de uso coordena preparação/confirmação, persistência transacional e apresentação. Conteúdo não controla execução, persistência ou regras de aprendizagem.
+
+Identidade: provider github + repositoryId obtido externamente + contentId contextualizado; SnapshotKey acrescenta commitSha. Fork independente, renomeação/transferência exige verificar identidade real (PoC), branch atualizada não altera snapshot, mesmo ID em outra origem distinto, conflito versão/SHA conforme contrato. Catálogo não dispensa validação. SHA não certifica qualidade/segurança.
+
+Caminhos: relativos à raiz, case-sensitive, ASCII conforme RA-DOC-007; até 512 caracteres/20 segmentos; rejeitar absoluto, segmento vazio, . ou .., barra invertida, espaço, controle, percent encoding, query/fragmento e URL arbitrária como caminho. Construir destinos HTTPS GitHub no adaptador a partir de origem verificada, revisão fixada e caminho validado; rejeitar redirecionamento inesperado, sem credenciais privadas no frontend. Validar comportamento de redirecionamentos/renomeações/transferências em PoC; sem acesso automático a links externos.
+
+VAL01–VAL07 preservados, responsabilidades não sequência rígida. JSON UTF-8, rejeitar chaves duplicadas antes da perda de informação, tipo/campo incompatível e desconhecido, sem coerção, mutação, remoção ou defaults. Ajv strict Standalone compilado no build a partir de schemas oficiais; registro de versões explícito, sem carregar/compilar schema arbitrário. Limites antes/durante processamento, parser concreto a selecionar após experimentação; nenhuma dependência nova. Verificar relações, pertencimento e referências. Markdown conforme perfil RACS, código como texto; sem HTML/CSS/JS executável, SVG externo, MDX ou frames arbitrários. PNG/JPEG/WebP estático, imagens declaradas, bytes/formato/estrutura/dimensões validados antes de apresentação; verificar dimensões antes de decodificação custosa. YouTube declarativo conforme ADR-0041; PDF/áudio por links. Obter todo JSON/Markdown obrigatório; bytes de imagens seletivos somente quando verificações obrigatórias já satisfeitas; autoria verifica todos recursos locais.
+
+Limites simultâneos experimentais: manifesto 256 KiB, JSON 2 MiB, Markdown 512 KiB, imagem 5 MiB, total local 50 MiB, JSON 32 níveis, 50 cursos/50 trilhas/100 módulos/1000 aulas/10000 questões/10000 flashcards/500 imagens/1000 vídeos/10000 recursos locais referenciados/200 diagnósticos por repositório ou execução conforme contrato, 4 downloads simultâneos. Imagem 4096 px por dimensão e 8388608 pixels, buffer RGBA ilustrativo 32 MiB no máximo dimensional, não limite real de memória. Demais limites RACS aplicáveis. Contar bytes efetivos, não confiar somente em Content-Length; interromper acima do limite, orçamento agregado, profundidade, cancelamento, timeout e concorrência; limite de diagnósticos não autoriza sucesso. Valores a validar; formalização de contagem, gramática e orçamento de processamento pendentes.
+
+Staging temporário limitado, sem inclusão ativa; proteger recursos em operação, confirmar condições e geração dentro da transação, rede fora de transação de escrita, preservar histórico e referências, limpar staging conforme RA-DOC-008. Cache por snapshot/recurso e versão de validador; revalidar/recuperar ou descartar incompatível/corrompido; ausência de recursos obrigatórios não autoriza sucesso; liberar cache recuperável em quota sem apagar dados individuais. valid permite prosseguir à confirmação após verificações obrigatórias; invalid violação demonstrada, unsupported versão/recurso não suportado, incomplete verificações obrigatórias não concluídas sem violação impeditiva demonstrada. Precedência de causas simultâneas pendente de formalização. Não confirmar parcial.
+
+#### Controles CSE
+
+| ID | Controle | Ameaças relacionadas |
+|---|---|---|
+| CSE001 | Validação de origem e identidade | AME001–003 |
+| CSE002 | Fixação de revisão por SHA | AME003, AME005 |
+| CSE003 | Construção controlada de destinos | AME002, AME030 |
+| CSE004 | Validação restritiva de JSON | AME005, AME029 |
+| CSE005 | Verificação semântica e referencial | AME003, AME005 |
+| CSE006 | Validação de formatos educacionais | AME015, AME029–031 |
+| CSE007 | Validação de imagens | AME022–023, AME029–030 |
+| CSE008 | Limites de bytes e complexidade | AME022–023, AME026 |
+| CSE009 | Controle de concorrência e interrupções | AME025–026 |
+| CSE010 | Staging e confirmação transacional | AME008, AME010, AME024 |
+| CSE011 | Validação e recuperação do cache | AME005, AME024–025 |
+| CSE012 | Diagnósticos e rejeição segura | AME005, AME022, AME029 |
+
+#### Refinamento de riscos inerentes (qualitativo)
+
+| Ameaça | P | I | R |
+|---|---:|---:|---|
+| AME001 | 2 | 4 | 8 Alto |
+| AME005 | 3 | 3 | 9 Alto |
+| AME022 | 3 | 3 | 9 Alto |
+| AME023 | 3 | 3 | 9 Alto |
+| AME024 | 3 | 3 | 9 Alto |
+| AME025 | 3 | 3 | 9 Alto |
+| AME029 | 3 | 4 | 12 Crítico |
+
+Exposição a repositórios públicos/arquivos externos e recursos limitados; impactos sobre dados/disponibilidade/fluxos essenciais. Residual pendente de evidência.
+
+#### Verificação planejada
+
+Caminhos CONF011/TRC021–023; JSON CONF014–015/TRC001–010; semântica/referências CONF009–010/020/TRC011–020; executável CONF019/TRC024–026; imagens CONF012/TRC029–030; vídeo CONF007/016/TRC031–035; limites/falhas CONF017–018/TRC038–040; catálogo TRC043–048; memória HVA04/POC-DM09; quota POC-DM10; atomicidade HVA05/TDM pertinentes. Fixtures controladas, sem executar código de autores.
+
+| ID | Decisão aprovada |
+|---|---|
+| DSE029 | Manter a RACS como contrato oficial da importação. |
+| DSE030 | Determinar a identidade técnica por meio do adaptador de origem. |
+| DSE031 | Vincular os recursos educacionais à revisão fixada. |
+| DSE032 | Construir destinos externos exclusivamente por adaptadores controlados. |
+| DSE033 | Preservar a gramática restritiva de caminhos. |
+| DSE034 | Validar JSON sem coerção, mutação ou schemas externos arbitrários. |
+| DSE035 | Detectar codificação inválida e chaves duplicadas antes da perda de informação. |
+| DSE036 | Validar formatos e características reais dos recursos educacionais. |
+| DSE037 | Aplicar limites simultâneos antes e durante o processamento. |
+| DSE038 | Permitir interrupção segura de operações de importação. |
+| DSE039 | Preservar staging temporário e confirmação transacional. |
+| DSE040 | Verificar compatibilidade e integridade dos recursos em cache. |
+| DSE041 | Preservar resultados normativos e impedir sucesso falso. |
+| DSE042 | Introduzir controles CSE rastreáveis às ameaças e evidências existentes. |
+
+14 DSE adicionais, 42 acumuladas; 12 CSE. Limites, parsing, orçamento, adaptadores e risco residual pendentes de validação técnica. Pendência HVA10 preservada. Sem novo ADR, dependência ou implementação.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
 |---|---|
 | M0.11.1 Fundamentos, ativos e fronteiras de confiança | Aprovado; DSE001–DSE014, PSE001–PSE012, AST001–AST019, ZCF001–ZCF006, FCT001–FCT010 |
 | M0.11.2 Modelagem de ameaças | Aprovado; DSE015–DSE028, ATM001–ATM007, AME001–AME034, STRIDE e matriz 4 × 4 |
-| M0.11.3 Segurança da importação e dos conteúdos RACS | Próximo |
-| M0.11.4 Segurança do navegador, CSP e renderização | Pendente |
+| M0.11.3 Segurança da importação e dos conteúdos RACS | Aprovado; DSE029–DSE042, CSE001–CSE012 |
+| M0.11.4 Segurança do navegador, CSP e renderização | Próximo |
 | M0.11.5 Privacidade, persistência e backups | Pendente |
 | M0.11.6 Comunicação externa, GitHub e vídeos | Pendente |
 | M0.11.7 Segurança das dependências, repositórios e CI/CD | Pendente |
 | M0.11.8 Verificação, vulnerabilidades e resposta a incidentes | Pendente |
 | M0.11.9 Consolidação e aprovação | Pendente |
 
-Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum novo ADR ou implementação. Próximo: segurança da importação e dos conteúdos RACS.
+Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum novo ADR ou implementação. Próximo: segurança do navegador, CSP e renderização.
 
 ## 4. Histórico
 
@@ -283,3 +351,4 @@ Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum nov
 |---|---|---|
 | 0.1.0 | 07/12/2026 | M0.11.1 aprovado; 14 DSE, 12 PSE, 19 AST, 6 ZCF, 10 FCT. Nenhum controle implementado/testado. |
 | 0.2.0 | 07/12/2026 | M0.11.2 aprovado; 14 DSE adicionais, 28 acumuladas, 7 ATM, 34 AME, STRIDE e matriz 4 × 4. Classificações preliminares; nenhum controle testado. |
+| 0.3.0 | 07/12/2026 | M0.11.3 aprovado; 14 DSE adicionais, 42 acumuladas, 12 CSE. Refinamentos de risco e evidências planejadas. Nenhum controle testado. |

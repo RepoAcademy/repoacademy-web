@@ -103,4 +103,6 @@
 
 - Modelagem de ameaças (M0.11.2) aprovada em 07/12/2026: RA-DOC-011 v0.2.0, DSE015–DSE028, 7 ATM, 34 AME, STRIDE e matriz 4 × 4. Próximo M0.11.3. Pendência de rastreabilidade HVA10; nenhum controle implementado/testado.
 
+- Segurança da importação e dos conteúdos RACS (M0.11.3) aprovada em 07/12/2026: RA-DOC-011 v0.3.0, DSE029–DSE042, CSE001–CSE012. Próximo M0.11.4. Nenhum controle implementado/testado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
