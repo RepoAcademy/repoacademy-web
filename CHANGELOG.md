@@ -91,4 +91,6 @@
 
 - Testes End-to-End (M0.10.6) aprovados em 07/12/2026: RA-DOC-010 v0.6.0, DTE098–DTE109, reutilização de UC/AMVP/JUX/TUX. Próximo M0.10.7. Nenhum teste implementado/executado.
 
+- Acessibilidade, usabilidade e compatibilidade (M0.10.7) aprovadas em 07/12/2026: RA-DOC-010 v0.7.0, DTE110–DTE121, reutilização de TUX/JUX/RNF/CA. Próximo M0.10.8. Nenhum teste implementado/executado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

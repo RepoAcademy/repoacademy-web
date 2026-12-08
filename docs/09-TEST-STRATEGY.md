@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-010 |
-| Versão documental | 0.6.0 |
+| Versão documental | 0.7.0 |
 | Data | 07/12/2026 |
-| Estado | Em elaboração; M0.10.1–M0.10.6 aprovados |
+| Estado | Em elaboração; M0.10.1–M0.10.7 aprovados |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007–009 v1.0.0; ADR-0032/0033/0038/0040 |
 
 ## 1. Objetivo
@@ -572,6 +572,33 @@ Matriz automatizada: Chromium principal, Firefox, WebKit e viewports móveis. RN
 
 Reutilizar UC, AMVP, JUX e TUX, sem novo catálogo redundante, ADR ou dependência. Conjuntos e estrutura de diretórios candidatos; matriz CI pendente de M0.10.9. Nenhum código/teste implementado ou executado.
 
+### 2.7. M0.10.7 — Acessibilidade, usabilidade e compatibilidade (aprovado em 07/12/2026)
+
+Referências: RA-DOC-003 v1.1.0 (RNF010–016, RNF037–039; CA031/035), RA-DOC-009 v1.0.0 (172 TUX, 23 UI, 5 JUX), AMVP017, ADR-0032/0040. WCAG 2.2 AA como referência, sem declaração prévia de conformidade. Combinar axe-core, React Testing Library, Playwright e verificações manuais de teclado, leitores de tela, ordem/visibilidade/retorno do foco, semântica, nomes/estados/mensagens acessíveis, contraste e informação não dependente de cor. Contraste texto normal 4,5:1, texto grande e não textual 3:1 quando aplicável; alt apropriado, movimento reduzido, redimensionamento, meta de toque 44 × 44 px CSS em controles móveis principais conforme design.
+
+Aurora Liquid Glass: validar transparência/contraste composto, gradientes, blur, sombras, temas claro/escuro, diálogos, foco, seleção, erro/sucesso, movimento reduzido e alternativa opaca sem filtro. Priorizar acessibilidade, usabilidade e desempenho sobre consistência visual e decoração; simplificar efeitos problemáticos sem perder identidade aprovada. Verificar larguras candidatas 320 (refluxo aplicável), 360 (mínimo RNF011), 390, 768, 1024, 1440 e 1920 px CSS, texto 200%, refluxo equivalente a 320 px, tabelas/blocos de código, barras fixas, menus e diálogos sem sobreposição de controles. Cobertura proporcional ao risco e alterações, não produto cartesiano a cada PR.
+
+RNF037: duas versões estáveis mais recentes de Chrome, Firefox, Edge e Safari na data da release; registrar versões concretas. Playwright Chromium/Firefox/WebKit e emulação complementares, não equivalentes à matriz real. Plataformas físicas candidatas Linux/Windows/macOS/Android/iOS; confirmar disponibilidade de dispositivos e leitores de tela. Se parte obrigatória não puder ser validada, manter pendência, não declarar aprovação. Verificar funcionamento sem extensões e interface pt-BR.
+
+Avaliações exploratórias com 3–5 voluntários no protótipo e depois no MVP, distinguindo evidências; tarefas JUX001–005 (descobrir/importar, iniciar/concluir/retomar aula, questionário, estudar/revisar cartões, exportar/restaurar). Observar conclusão, tempo, erros, pedidos de ajuda, abandono e feedback qualitativo; sem metas arbitrárias antes da avaliação nem generalização estatística. Minimizar registros, participação voluntária e dados fictícios. Reutilizar TUX/JUX/RNF/CA/AMVP pertinentes sem novo catálogo redundante.
+
+| ID | Decisão aprovada |
+|---|---|
+| DTE110 | Preservar WCAG 2.2 AA como referência, sem declarar conformidade antes de avaliação adequada. |
+| DTE111 | Combinar testes automatizados com verificações manuais de acessibilidade. |
+| DTE112 | Verificar navegação por teclado, foco e leitores de tela. |
+| DTE113 | Validar contraste, semântica e feedback nos temas claro e escuro. |
+| DTE114 | Validar os efeitos Aurora Liquid Glass e suas alternativas opacas. |
+| DTE115 | Priorizar acessibilidade, usabilidade e desempenho sobre efeitos decorativos. |
+| DTE116 | Adotar a matriz candidata de larguras, incluindo zoom e refluxo. |
+| DTE117 | Preservar integralmente a matriz RNF037. |
+| DTE118 | Distinguir emulação de validação em navegadores e dispositivos reais. |
+| DTE119 | Realizar avaliações exploratórias com 3 a 5 voluntários. |
+| DTE120 | Registrar dificuldades, resultados e evidências de usabilidade, preservando a privacidade. |
+| DTE121 | Reutilizar TUX, JUX, RNF e critérios de aceitação existentes. |
+
+Matriz de larguras e plataformas físicas candidatas, disponibilidade de dispositivos/leitores/participantes pendente. Nenhuma dependência/ADR novo. Nenhum teste de acessibilidade, compatibilidade ou avaliação com voluntários executado na aplicação.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -582,8 +609,8 @@ Reutilizar UC, AMVP, JUX e TUX, sem novo catálogo redundante, ADR ou dependênc
 | M0.10.4 Testes de integração e persistência | Aprovado; DTE076–DTE087; TDM/INV/POC-DM reutilizados |
 | M0.10.5 Testes do FSRS e gamificação | Aprovado; DTE088–DTE097; TUN/TDM/INV/POC-DM reutilizados |
 | M0.10.6 Testes End-to-End | Aprovado; DTE098–DTE109; UC/AMVP/JUX/TUX reutilizados |
-| M0.10.7 Acessibilidade, usabilidade e compatibilidade | Próximo |
-| M0.10.8 Desempenho, resiliência e recuperação | Pendente |
+| M0.10.7 Acessibilidade, usabilidade e compatibilidade | Aprovado; DTE110–DTE121; TUX/JUX/RNF/CA reutilizados |
+| M0.10.8 Desempenho, resiliência e recuperação | Próximo |
 | M0.10.9 Automação, CI e Quality Gates | Pendente |
 | M0.10.10 Rastreabilidade e consolidação | Pendente |
 
@@ -597,3 +624,4 @@ Reutilizar UC, AMVP, JUX e TUX, sem novo catálogo redundante, ADR ou dependênc
 | 0.4.0 | 07/12/2026 | M0.10.4 aprovado; 12 DTE, 158 TDM, 100 INV e 15 POC-DM reutilizados; 87 DTE acumuladas. Nenhum teste executado. |
 | 0.5.0 | 07/12/2026 | M0.10.5 aprovado; 10 DTE, reutilização de TUN/TDM/INV/POC-DM; 97 DTE acumuladas. Nenhum teste executado. |
 | 0.6.0 | 07/12/2026 | M0.10.6 aprovado; 12 DTE, reutilização de UC/AMVP/JUX/TUX; 109 DTE acumuladas. Nenhum teste executado. |
+| 0.7.0 | 07/12/2026 | M0.10.7 aprovado; 12 DTE, reutilização de TUX/JUX/RNF/CA; 121 DTE acumuladas. Nenhum teste executado. |
