@@ -12,10 +12,12 @@
 | RA-DOC-008 | Modelagem de Dados | [07-DATA-MODEL.md](07-DATA-MODEL.md) | Aprovado 1.0.0 |
 | RA-DOC-009 | Design UI/UX | [08-UI-UX-DESIGN.md](08-UI-UX-DESIGN.md) | Aprovado 1.0.0 |
 | RA-DOC-010 | Estratégia de Testes | [09-TEST-STRATEGY.md](09-TEST-STRATEGY.md) | Aprovado 1.0.0 |
-| RA-DOC-011 | Segurança | [10-SECURITY.md](10-SECURITY.md) | Em elaboração 0.7.0; M0.11.1–M0.11.7 aprovados |
+| RA-DOC-011 | Segurança | [10-SECURITY.md](10-SECURITY.md) | Em elaboração 0.8.0; M0.11.1–M0.11.8 aprovados |
 | RA-DOC-012 | Roadmap | 11-ROADMAP.md | Pendente |
 | RA-DOC-013 | Registro de Riscos | 12-RISK-REGISTER.md | Pendente |
 | RA-DOC-014 | Estratégia de Releases | 13-RELEASE-STRATEGY.md | Pendente |
+
+Política pública de segurança: [SECURITY.md](../SECURITY.md) (canal privado planejado, ainda não verificado).
 
 Registros de decisões: [ADRs](adr/README.md).
 

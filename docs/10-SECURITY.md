@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versão documental | 0.7.0 |
+| Versão documental | 0.8.0 |
 | Data | 07/12/2026 |
-| Estado | Em elaboração; M0.11.1–M0.11.7 aprovados |
+| Estado | Em elaboração; M0.11.1–M0.11.8 aprovados |
 
 ## 1. Objetivo e escopo
 
@@ -615,6 +615,104 @@ Estimativas inerentes, não evidência de comprometimento. Verificar npm ci, rel
 
 18 DSE adicionais, 106 acumuladas; 16 CSE adicionais, 62 acumulados. Proteção de main, política npm, permissões concretas, recursos GitHub/Vercel e detecção de segredos pendentes. HVA10 permanece como divergência documental a corrigir mediante autorização. Sem novo ADR, dependências, alterações administrativas, workflows, deployments ou testes.
 
+### 2.8. M0.11.8 — Verificação, vulnerabilidades e resposta a incidentes (aprovado em 07/12/2026)
+
+Referências: RA-DOC-010 v1.0.0, ADR-0037/0038/0039/0040, todas FCT. Revisão de código obrigatória, SAST incremental, SCA via npm audit/Dependabot, DAST por testes controlados, Vitest/Playwright, exploração manual, secret scanning conforme disponibilidade, revisão de ameaças em mudanças relevantes. Sem introduzir ferramentas especializadas indiscriminadamente.
+
+| Verificação | PR | Incremento | Release |
+|---|---|---|---|
+| Revisão de código/dependências/segredos/testes de segurança aplicáveis | Sim | Sim | Sim |
+| CSP e tráfego | Conforme alteração | Sim | Sim |
+| Exploração manual | Conforme risco | Sim | Sim |
+| Modelo de ameaças | Conforme alteração | Conforme risco | Sim |
+| Risco residual | Conforme risco | Sim | Sim |
+
+Preservar QG001–004 e critérios de bloqueio; verificação de segredos por mecanismos disponíveis e revisão, sem afirmar scanner habilitado. Ameaça não equivale a vulnerabilidade; vulnerabilidade não comprova incidente. Ciclo: identificação, triagem, classificação, tratamento, validação, distribuição autorizada, encerramento. Estados: reportada, em triagem, confirmada, em tratamento, mitigada, corrigida (validada no código), publicada (distribuída), encerrada, descartada com justificativa. Severidade S1–S4 conforme RA-DOC-010; CVSS complementar para vulnerabilidade concreta, risco contextual e prioridade distintos.
+
+| Severidade | Meta interna de triagem | Tratamento |
+|---|---|---|
+| S1 crítica | Até 24 horas | Imediatamente após confirmação |
+| S2 alta | Até 3 dias úteis | Prioritário |
+| S3 média | Até 7 dias úteis | Incremento adequado |
+| S4 baixa | Até 10 dias úteis | Backlog planejado |
+
+Metas candidatas internas, não SLA público, disponibilidade 24h ou prazo legal. Divulgação coordenada; GitHub Private Vulnerability Reporting canal principal planejado, confirmar disponibilidade antes de anunciá-lo como ativo. Issues públicas inadequadas para detalhes exploráveis; e-mail dedicado alternativa a avaliar, sem inventar contato; bug bounty fora da necessidade inicial. Relatos: versão/commit, descrição, reprodução controlada, esperado/observado, impacto e evidência minimizada; não solicitar credenciais, backups reais ou dados pessoais desnecessários. Política pública inicial em ../SECURITY.md; sem recompensa financeira, promessa de imunidade jurídica ou autorização irrestrita de testes.
+
+Resposta a incidentes adaptada do NIST SP 800-61 Rev. 3 (2025), integrada ao risco: preparação, detecção, análise, contenção, erradicação, recuperação e aprendizado. Detecção via Dependabot/CI, alertas de provedores, relatos privados/voluntários, testes; sem introduzir telemetria remota ou monitoramento individual. Limitação: não observar todos eventos no navegador.
+
+#### Procedimentos PRI
+
+| ID | Cenário | Ações |
+|---|---|---|
+| PRI001 | Credencial exposta | Revogar/rotacionar, identificar permissões e sistemas, investigar uso, remover referências, revisar acessos, documentar. Remover último commit não elimina histórico. |
+| PRI002 | Dependência comprometida | Identificar versões/builds, suspender distribuição afetada, avaliar exposição, substituir/atualizar/remover, reconstruir em ambiente confiável, testar, autorizar publicação segura e comunicar. |
+| PRI003 | Build ou deployment comprometido | Interromper distribuição quando possível, preservar evidências, investigar Git/CI/credenciais, identificar versão confiável, verificar compatibilidade de armazenamento, restaurar distribuição, comunicar afetados. |
+| PRI004 | Conteúdo educacional malicioso | Identificar origem/SHA, avaliar execução/exposição, suspender recomendação no catálogo, corrigir motor, avaliar invalidação de cache/snapshot, preservar aprendizagem não comprometida, comunicar. Remover do catálogo não revoga cópias já importadas. |
+| PRI005 | Corrupção ou perda de dados | Interromper operações agravantes, identificar versões/ações, preservar registros recuperáveis, corrigir causa, validar recuperação, orientar backup disponível. |
+| PRI006 | Exposição de dados pessoais | Conter, identificar dados e titulares afetados, preservar evidência necessária, avaliar riscos/obrigações, comunicar autoridades e titulares quando exigido, corrigir/revisar. |
+| PRI007 | Conta de mantenedor comprometida | Recuperar/restringir acesso, revogar sessões/tokens/integrações suspeitas, revisar alterações, identificar builds/publicações afetados, restabelecer permissões confiáveis, revisar MFA/recuperação. |
+
+LGPD art. 48 e Resolução CD/ANPD 15/2024: avaliar natureza dos dados, risco/dano relevante aos titulares, cronologia, controlador/operadores e obrigação de comunicação. Regra geral: comunicação pelo controlador à ANPD e titulares em três dias úteis do conhecimento do incidente que afetou dados pessoais, quando exigida, observadas condições/exceções aplicáveis. Não substituir prazo legal por meta interna. Confirmar aplicabilidade e obrigações na avaliação jurídica pré-release e no incidente. Preservar evidências necessárias e minimizadas.
+
+VUL e INC reservados a ocorrências concretas, sem inventar registros. Modelo: ID, data, descrição, versões/ativos afetados, AME/CSE, severidade, evidências, tratamento, estado e risco residual. Detalhes exploráveis, credenciais e dados pessoais em ambiente privado/restrito; publicação sanitizada e coordenada. Revisão pós-incidente dos controles e ameaças.
+
+#### Exercícios EXS
+
+| ID | Cenário simulado |
+|---|---|
+| EXS001 | Credencial publicada acidentalmente |
+| EXS002 | Dependência com vulnerabilidade crítica |
+| EXS003 | Deployment comprometido |
+| EXS004 | Repositório educacional malicioso |
+| EXS005 | Corrupção de dados após atualização |
+
+Tabletop antes da primeira release pública; verificar procedimentos sem ataque real ou infraestrutura especializada.
+
+#### Controles CSE
+
+| ID | Controle | Finalidade |
+|---|---|---|
+| CSE063 | Verificações contínuas de segurança | Detectar regressões |
+| CSE064 | Triagem de vulnerabilidades | Confirmar exposição e impacto |
+| CSE065 | Tratamento e reteste | Comprovar correções |
+| CSE066 | Divulgação coordenada | Evitar exposição prematura |
+| CSE067 | Canal privado de comunicação | Receber relatos |
+| CSE068 | Política pública SECURITY.md | Orientar pesquisadores |
+| CSE069 | Procedimentos de resposta | Reduzir impacto de incidentes |
+| CSE070 | Preservação de evidências | Permitir investigação |
+| CSE071 | Contenção e recuperação | Restabelecer estado seguro |
+| CSE072 | Avaliação de obrigações legais | Tratar incidentes de privacidade |
+| CSE073 | Exercícios simulados | Verificar procedimentos |
+| CSE074 | Revisão pós-incidente | Promover melhoria contínua |
+
+Relacionar CSE063–074 a AME pertinentes na consolidação, especialmente AME004/006–008/011/015–021/028–029/032–034.
+
+| ID | Decisão aprovada |
+|---|---|
+| DSE107 | Incorporar verificações contínuas de segurança ao desenvolvimento. |
+| DSE108 | Reutilizar Quality Gates e ferramentas existentes. |
+| DSE109 | Estabelecer ciclo de tratamento de vulnerabilidades. |
+| DSE110 | Diferenciar severidade, risco e prioridade. |
+| DSE111 | Adotar metas internas proporcionais de triagem. |
+| DSE112 | Estabelecer política de divulgação coordenada. |
+| DSE113 | Utilizar GitHub Private Vulnerability Reporting como canal principal planejado. |
+| DSE114 | Versionar a política pública SECURITY.md. |
+| DSE115 | Não solicitar dados pessoais ou credenciais desnecessárias em relatos. |
+| DSE116 | Adotar processo de resposta a incidentes adaptado do NIST. |
+| DSE117 | Manter os procedimentos PRI001–PRI007. |
+| DSE118 | Preservar evidências de maneira restrita e minimizada. |
+| DSE119 | Avaliar obrigações legais de comunicação de incidentes. |
+| DSE120 | Registrar vulnerabilidades e incidentes concretos mediante VUL e INC. |
+| DSE121 | Realizar exercícios simulados antes do lançamento público. |
+| DSE122 | Revisar ameaças, controles e riscos após incidentes. |
+
+Referências externas:
+- https://csrc.nist.gov/pubs/sp/800/61/r3/final
+- https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/configuring-private-vulnerability-reporting-for-a-repository
+- https://www.gov.br/anpd/pt-br/assuntos/incidente-de-seguranca
+
+16 DSE adicionais, 122 acumuladas; 12 CSE adicionais, 74 acumulados; 7 PRI, 5 EXS. SECURITY.md inicial versionado; canal privado e proteção de main ainda pendentes de configuração/verificação. Nenhum incidente, vulnerabilidade, exercício, controle ou teste comprovado/executado. HVA10 pendente de correção documental autorizada.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -626,10 +724,10 @@ Estimativas inerentes, não evidência de comprometimento. Verificar npm ci, rel
 | M0.11.5 Privacidade, persistência e backups | Aprovado; DSE057–DSE072, CSE023–CSE034, CLD001–CLD004 |
 | M0.11.6 Comunicação externa, GitHub e vídeos | Aprovado; DSE073–DSE088, CSE035–CSE046 |
 | M0.11.7 Segurança das dependências, repositórios e CI/CD | Aprovado; DSE089–DSE106, CSE047–CSE062 |
-| M0.11.8 Verificação, vulnerabilidades e resposta a incidentes | Próximo |
-| M0.11.9 Consolidação e aprovação | Pendente |
+| M0.11.8 Verificação, vulnerabilidades e resposta a incidentes | Aprovado; DSE107–DSE122, CSE063–CSE074, PRI001–PRI007, EXS001–EXS005, SECURITY.md |
+| M0.11.9 Consolidação e aprovação | Próximo |
 
-Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum novo ADR ou implementação. Próximo: verificação, vulnerabilidades e resposta a incidentes.
+Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum novo ADR ou implementação. Próximo: consolidação e aprovação.
 
 ## 4. Histórico
 
@@ -642,3 +740,4 @@ Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum nov
 | 0.5.0 | 07/12/2026 | M0.11.5 aprovado; 16 DSE adicionais, 72 acumuladas; 12 CSE adicionais, 34 acumulados; 4 CLD. Avaliação legal e técnica pendentes. Nenhum controle testado. |
 | 0.6.0 | 07/12/2026 | M0.11.6 aprovado; 16 DSE adicionais, 88 acumuladas; 12 CSE adicionais, 46 acumulados. Integrações e limites pendentes de PoC. Nenhum controle testado. |
 | 0.7.0 | 07/12/2026 | M0.11.7 aprovado; 18 DSE adicionais, 106 acumuladas; 16 CSE adicionais, 62 acumulados. Proteções de CI e infraestrutura pendentes. Nenhum controle testado. |
+| 0.8.0 | 07/12/2026 | M0.11.8 aprovado; 16 DSE adicionais, 122 acumuladas; 12 CSE adicionais, 74 acumulados; 7 PRI, 5 EXS; SECURITY.md inicial. Canal privado pendente. Nenhum controle testado. |

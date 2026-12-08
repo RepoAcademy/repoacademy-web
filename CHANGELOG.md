@@ -113,4 +113,6 @@
 
 - Segurança das dependências, repositórios e CI/CD (M0.11.7) aprovada em 07/12/2026: RA-DOC-011 v0.7.0, DSE089–DSE106, CSE047–CSE062. Próximo M0.11.8. Proteções de infraestrutura pendentes; nenhum controle implementado/testado.
 
+- Verificação, vulnerabilidades e resposta a incidentes (M0.11.8) aprovada em 07/12/2026: RA-DOC-011 v0.8.0, DSE107–DSE122, CSE063–CSE074, PRI001–007, EXS001–005, SECURITY.md inicial. Próximo M0.11.9. Canal privado pendente; nenhum controle ou exercício executado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
