@@ -17,7 +17,7 @@ M0 — Planejamento. Não há aplicação implementada nesta etapa.
 - [Contribuição](CONTRIBUTING.md)
 - [Política de segurança](SECURITY.md)
 
-Arquitetura aprovada: monólito modular client-side, React, TypeScript, Vite, IndexedDB/Dexie, LocalStorage, FSRS, GitHub REST + Raw e hospedagem Vercel. Consulte [RA-DOC-006](docs/05-SOFTWARE-ARCHITECTURE.md) e [ADRs](docs/adr/README.md). [Especificação de Conteúdos RA-DOC-007 v1.0.0](docs/06-CONTENT-SPECIFICATION.md) aprovada; [Modelagem de Dados RA-DOC-008 v1.0.0](docs/07-DATA-MODEL.md) aprovada; [Design UI/UX RA-DOC-009 v1.0.0](docs/08-UI-UX-DESIGN.md) aprovado; [Estratégia de Testes RA-DOC-010 v1.0.1](docs/09-TEST-STRATEGY.md) aprovada; [Segurança RA-DOC-011 v1.0.0](docs/10-SECURITY.md) aprovada; próxima etapa: roadmap de implementação. Implementação e validação técnica pendentes.
+Arquitetura aprovada: monólito modular client-side, React, TypeScript, Vite, IndexedDB/Dexie, LocalStorage, FSRS, GitHub REST + Raw e hospedagem Vercel. Consulte [RA-DOC-006](docs/05-SOFTWARE-ARCHITECTURE.md) e [ADRs](docs/adr/README.md). [Especificação de Conteúdos RA-DOC-007 v1.0.0](docs/06-CONTENT-SPECIFICATION.md) aprovada; [Modelagem de Dados RA-DOC-008 v1.0.0](docs/07-DATA-MODEL.md) aprovada; [Design UI/UX RA-DOC-009 v1.0.0](docs/08-UI-UX-DESIGN.md) aprovado; [Estratégia de Testes RA-DOC-010 v1.0.1](docs/09-TEST-STRATEGY.md) aprovada; [Segurança RA-DOC-011 v1.0.0](docs/10-SECURITY.md) aprovada. [Roadmap de Implementação RA-DOC-012 v1.0.0](docs/11-ROADMAP.md) aprovado. A próxima etapa é o Registro de Riscos (RA-DOC-013). Implementação e validação técnica pendentes.
 
 ## Licenciamento
 

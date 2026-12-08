@@ -125,4 +125,6 @@
 
 - M0.12.4 aprovado em 08/12/2026. RA-DOC-012 v0.4.0 registra a ordem de ativação dos repositórios, o contrato inicial e o caminho preferencial de autoria para o segundo conteúdo de M2. Próximo passo: revisão da minuta completa do roadmap.
 
+- RA-DOC-012 v1.0.0 aprovado integralmente em 08/12/2026. O roadmap consolida os marcos M1–M10, experimentos, ativação dos repositórios, 28 itens candidatos de backlog, matriz dos 20 AMVP, Quality Gates e preparação do beta público. Progresso documental 12/14. Próximo M0.13 — Registro de Riscos.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.
