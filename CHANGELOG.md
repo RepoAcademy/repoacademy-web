@@ -111,4 +111,6 @@
 
 - Comunicação externa, GitHub e vídeos (M0.11.6) aprovada em 07/12/2026: RA-DOC-011 v0.6.0, DSE073–DSE088, CSE035–CSE046. Próximo M0.11.7. Integrações e limites pendentes de PoC; nenhum controle implementado/testado.
 
+- Segurança das dependências, repositórios e CI/CD (M0.11.7) aprovada em 07/12/2026: RA-DOC-011 v0.7.0, DSE089–DSE106, CSE047–CSE062. Próximo M0.11.8. Proteções de infraestrutura pendentes; nenhum controle implementado/testado.
+
 Ainda não existe release do software. As versões dos documentos são independentes da versão da aplicação.

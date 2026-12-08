@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versão documental | 0.6.0 |
+| Versão documental | 0.7.0 |
 | Data | 07/12/2026 |
-| Estado | Em elaboração; M0.11.1–M0.11.6 aprovados |
+| Estado | Em elaboração; M0.11.1–M0.11.7 aprovados |
 
 ## 1. Objetivo e escopo
 
@@ -542,6 +542,79 @@ Risco inerente qualitativo; residual pendente de evidência. Verificar status, c
 
 16 DSE adicionais, 88 acumuladas; 12 CSE adicionais, 46 acumulados. Redirecionamentos, orçamento REST, backoff, CORS, player e quotas dependem de validação. Pendência de correção HVA10 permanece. Sem novo ADR, dependência, implementação ou teste.
 
+### 2.7. M0.11.7 — Segurança das dependências, repositórios e CI/CD (aprovado em 07/12/2026)
+
+Referências: ADR-0033/0038/0039/0040, RA-DOC-010 v1.0.0, RNF025/043–045, FCT007–009, QG002–004, HVA08. Proteger toda cadeia: dependências diretas/transitivas, ferramentas e ambiente de desenvolvimento, GitHub, workflows, artefatos, Vercel e execução no navegador.
+
+Dependências: avaliar necessidade, alternativas nativas, manutenção, reputação, licenças, vulnerabilidades, transitivas, bundle, arquitetura/CSP. Popularidade não garante segurança. Versionar package-lock.json; npm ci no CI, sem atualizações silenciosas do manifesto/lockfile; fixação não comprova segurança. Revisar scripts de instalação e avaliar npm ci --ignore-scripts quando compatível, sem impor antes de PoC. npm audit e Dependabot conforme disponibilidade; analisar exposição real e impacto, atualizar em branch e testar, mitigar/substituir quando necessário, não aplicar npm audit fix --force indiscriminadamente. Patch/minor/major com revisão proporcional, sem integração automática inicial. Bloquear publicação com vulnerabilidade alta/crítica conhecida explorável sem tratamento ou mitigação adequada documentada, conforme QG004; ausência de alertas não prova segurança.
+
+Organização: MFA para mantenedores, preferir passkeys quando disponíveis, recuperação segura, sem contas compartilhadas, mínimo privilégio administrativo, revisar apps conectados e escopo/expiração de tokens. Preservar separação de plataforma, especificação, catálogo e repositórios educacionais; nomes de repositórios futuros ilustrativos/candidatos, não autorização de criação. Autor de conteúdo não obtém automaticamente permissão de software/publicação. Na fundação autorizada proteger main de force push/exclusão, alterações de software via PR, checks obrigatórios, revisão do mantenedor sem segundo aprovador artificial, restringir bypass e registrar exceções; verificar recursos do plano. Revisão reforçada de workflows, manifesto/lockfile, configuração de build/deploy, schemas, validadores/sanitizadores e AGENTS.md. main ainda sem proteção na data do planejamento.
+
+CI: workflows de verificação com permissions contents: read como candidato, conceder escrita e OIDC apenas a jobs que necessitem; sem administração da organização. Separar PR não confiável de publicação privilegiada, sem segredos de produção ou permissões de escrita na validação externa; não usar pull_request_target para executar código de contribuição com privilégios. Fixar Actions de terceiros por SHA completo e verificar origem; títulos, comentários, branches e outros dados externos não interpolados diretamente como comandos. Curadoria obtém arquivos como dados, usa validador confiável, revisão editorial/licenciamento e SHA, PR de catálogo; não executar scripts, workflows, dependências ou configurações executáveis de autores, nem compilar código arbitrário do material.
+
+Segredos: considerar tudo distribuído ao frontend público, inclusive variáveis VITE_; URLs/configurações públicas permitidas, tokens/chaves/credenciais privadas proibidos. Segredos somente em mecanismos restritos de infraestrutura quando necessários, menor privilégio; avaliar secret scanning/push protection conforme disponibilidade; exposição exige revogação/rotação e avaliação de comprometimento, não apenas remoção do código.
+
+Ambientes Development, Preview, Production separados por origem; dados fictícios para validação. Merge, build, deployment, promoção e release distintos. Preservar aprovação explícita de produção, validar controle no plano Vercel; preferir promover artefato validado, identificar commit SHA, lockfile, Node/npm, execução CI, deployment e versão. Se houver novo build, verificar novamente. Rollback de código não reverte IndexedDB; verificar compatibilidade antes, detalhar RA-DOC-014. Sem contratação/configuração/deploy agora.
+
+#### Controles CSE
+
+| ID | Controle | Ameaças relacionadas |
+|---|---|---|
+| CSE047 | Revisão de dependências diretas e transitivas | AME032 |
+| CSE048 | Versionamento de lockfile e instalação reproduzível | AME011, AME032 |
+| CSE049 | Monitoramento de vulnerabilidades conhecidas | AME032 |
+| CSE050 | Revisão de atualizações de dependências | AME011, AME032 |
+| CSE051 | Proteção multifator de mantenedores | AME004, AME006 |
+| CSE052 | Permissões administrativas mínimas | AME004, AME034 |
+| CSE053 | Proteção da branch principal | AME006, AME011–013 |
+| CSE054 | Fixação de Actions por SHA | AME032–033 |
+| CSE055 | Permissões mínimas dos workflows | AME033–034 |
+| CSE056 | Isolamento de contribuições não confiáveis | AME011, AME033 |
+| CSE057 | Curadoria sem execução de código externo | AME029, AME032–033 |
+| CSE058 | Proteção e detecção de segredos | AME017, AME020 |
+| CSE059 | Rastreabilidade de builds e deployments | AME011–012, AME034 |
+| CSE060 | Promoção explícita para produção | AME034 |
+| CSE061 | Separação entre ambientes | AME016, AME034 |
+| CSE062 | Verificação de compatibilidade antes de rollback | AME008, AME028 |
+
+#### Refinamento qualitativo
+
+| Ameaça | P | I | R |
+|---|---:|---:|---|
+| AME004 | 3 | 4 | 12 Crítico |
+| AME006 | 3 | 4 | 12 Crítico |
+| AME011 | 3 | 4 | 12 Crítico |
+| AME012 | 3 | 3 | 9 Alto |
+| AME013 | 3 | 3 | 9 Alto |
+| AME032 | 3 | 4 | 12 Crítico |
+| AME033 | 3 | 4 | 12 Crítico |
+| AME034 | 3 | 4 | 12 Crítico |
+
+Estimativas inerentes, não evidência de comprometimento. Verificar npm ci, relatórios/tratamento de vulnerabilidades, fixação e permissões de Actions, ausência de segredos em PRs externos e build, configuração efetiva de main, curadoria sem execução externa, autorização/rastreabilidade de deployment e compatibilidade de rollback; QG002–004, RNF025/043–045, HVA08. Risco residual pendente de evidência.
+
+| ID | Decisão aprovada |
+|---|---|
+| DSE089 | Aplicar segurança à cadeia completa de produção do software. |
+| DSE090 | Revisar dependências diretas e transitivas antes de sua adoção. |
+| DSE091 | Preservar lockfile versionado e instalação por npm ci. |
+| DSE092 | Avaliar e restringir scripts de instalação quando viável. |
+| DSE093 | Monitorar vulnerabilidades por npm audit e Dependabot. |
+| DSE094 | Submeter atualizações de dependências à revisão e testes. |
+| DSE095 | Preservar os critérios de bloqueio por vulnerabilidades exploráveis. |
+| DSE096 | Proteger contas de mantenedores com autenticação multifator. |
+| DSE097 | Restringir permissões administrativas e de contribuição. |
+| DSE098 | Habilitar proteção da branch principal na fundação técnica. |
+| DSE099 | Fixar Actions de terceiros por SHA completo. |
+| DSE100 | Aplicar privilégio mínimo aos workflows. |
+| DSE101 | Separar execução de contribuições não confiáveis de processos privilegiados. |
+| DSE102 | Não executar código de autores durante a curadoria educacional. |
+| DSE103 | Proteger credenciais e impedir inclusão de segredos no frontend. |
+| DSE104 | Preservar ambientes de desenvolvimento, preview e produção separados. |
+| DSE105 | Rastrear builds e deployments aos respectivos commits e evidências. |
+| DSE106 | Exigir autorização explícita para promoção oficial à produção. |
+
+18 DSE adicionais, 106 acumuladas; 16 CSE adicionais, 62 acumulados. Proteção de main, política npm, permissões concretas, recursos GitHub/Vercel e detecção de segredos pendentes. HVA10 permanece como divergência documental a corrigir mediante autorização. Sem novo ADR, dependências, alterações administrativas, workflows, deployments ou testes.
+
 ## 3. Estado dos blocos
 
 | Bloco | Estado |
@@ -552,11 +625,11 @@ Risco inerente qualitativo; residual pendente de evidência. Verificar status, c
 | M0.11.4 Segurança do navegador, CSP e renderização | Aprovado; DSE043–DSE056, CSE013–CSE022 |
 | M0.11.5 Privacidade, persistência e backups | Aprovado; DSE057–DSE072, CSE023–CSE034, CLD001–CLD004 |
 | M0.11.6 Comunicação externa, GitHub e vídeos | Aprovado; DSE073–DSE088, CSE035–CSE046 |
-| M0.11.7 Segurança das dependências, repositórios e CI/CD | Próximo |
-| M0.11.8 Verificação, vulnerabilidades e resposta a incidentes | Pendente |
+| M0.11.7 Segurança das dependências, repositórios e CI/CD | Aprovado; DSE089–DSE106, CSE047–CSE062 |
+| M0.11.8 Verificação, vulnerabilidades e resposta a incidentes | Próximo |
 | M0.11.9 Consolidação e aprovação | Pendente |
 
-Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum novo ADR ou implementação. Próximo: segurança das dependências, repositórios e CI/CD.
+Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum novo ADR ou implementação. Próximo: verificação, vulnerabilidades e resposta a incidentes.
 
 ## 4. Histórico
 
@@ -568,3 +641,4 @@ Divisão candidata, ajustável com aprovação conforme necessidades. Nenhum nov
 | 0.4.0 | 07/12/2026 | M0.11.4 aprovado; 14 DSE adicionais, 56 acumuladas; 10 CSE adicionais, 22 acumulados. CSP candidata e verificações planejadas. Nenhum controle testado. |
 | 0.5.0 | 07/12/2026 | M0.11.5 aprovado; 16 DSE adicionais, 72 acumuladas; 12 CSE adicionais, 34 acumulados; 4 CLD. Avaliação legal e técnica pendentes. Nenhum controle testado. |
 | 0.6.0 | 07/12/2026 | M0.11.6 aprovado; 16 DSE adicionais, 88 acumuladas; 12 CSE adicionais, 46 acumulados. Integrações e limites pendentes de PoC. Nenhum controle testado. |
+| 0.7.0 | 07/12/2026 | M0.11.7 aprovado; 18 DSE adicionais, 106 acumuladas; 16 CSE adicionais, 62 acumulados. Proteções de CI e infraestrutura pendentes. Nenhum controle testado. |
