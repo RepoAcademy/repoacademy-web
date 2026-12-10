@@ -9,6 +9,7 @@
 - Preparados o schema independente do catálogo e sua primeira entrada candidata. Os metadados do guia oficial foram conferidos por SHA no GitHub.
 - Publicados o schema do catálogo 1.0.0 e a primeira entrada aprovada. O workflow remoto confirmou a correspondência com a revisão pública do curso de referência.
 - Adicionada a tela Explorar com catálogo oficial, cache local e verificação do manifesto no SHA recomendado antes da inclusão na biblioteca. O guia oficial e Leitura de mapas foram adicionados por fluxos distintos no mesmo preview local.
+- Verificadas as duas importações no preview protegido de M2. Registrados volumes, amostras de heap e a preservação da biblioteca sob cancelamento, falha de quota simulada e perda parcial de cache.
 
 - M1 — Fundação técnica iniciada em 10/12/2026 com autorização do idealizador. Adicionadas a SPA mínima, a configuração de qualidade e CI e a configuração estática para preview.
 - M1 aceita e integrada em 10/12/2026. Build reproduzido, bloqueio de integração demonstrado no PR e HVA08 verificada no preview protegido da Vercel.

@@ -8,11 +8,11 @@ O idealizador aceitou M1 e autorizou a continuidade em 10/12/2026. A fundação 
 |---|---|---|
 | M2-A | HVA01 confirmada no Chrome com leitura REST/Raw sem credenciais. | Reutilizar a estratégia REST/Raw no ensaio com cursos reais. |
 | M2-B | Contrato estrutural candidato publicado em `repoacademy-spec` no commit `0a5d55c`. | Ampliar o contrato conforme os recursos educacionais entrarem no fluxo. |
-| M2-C | Importação, biblioteca, estrutura de curso e leitura de Markdown do cache verificadas localmente no recorte teórico. | Validar o fluxo em preview com origens reais e concluir HVA03/HVA04, incluindo disponibilidade e descarte do cache. |
-| M2-D | [Curso oficial](https://github.com/RepoAcademy/course-repoacademy-guide/tree/ee4ca800a5f5a6d429bb82858814621a2ea3a6d0), [segundo curso](https://github.com/RepoAcademy/course-leitura-de-mapas/tree/7fedda543bb969a750e9a1f14f69dbeb32258cfe) e [template teórico](https://github.com/RepoAcademy/repoacademy-template/tree/c90817c64b966cfc049eaf4124b1facacc57c305) públicos. HVA02 passou no build local com duas origens públicas. | Revalidar em preview hospedado e completar o template com os recursos previstos quando o motor os suportar. |
-| M2-E | [Schema independente](https://github.com/RepoAcademy/repoacademy-spec/tree/27f13e496673020090399bfc5f12c0a6fd8f1d5b/schemas/catalog/v1.0.0) e [catálogo público](https://github.com/RepoAcademy/repoacademy-catalog/tree/2bbd735ca117e6d3a30ac9eddc4f3b778a2e8cae) publicados. O workflow passou. A tela Explorar e a importação por SHA recomendado foram verificadas no preview local. | Revalidar a jornada oficial e a importação independente no preview hospedado. |
+| M2-C | Estrutura de curso e leitura de Markdown verificadas localmente e no preview protegido. HVA04 confirmou preservação da biblioteca sob cancelamento, erro de quota simulado e perda controlada de um recurso. | Implementar e validar recuperação seletiva e descarte automático. Medir limites com volumes maiores e quota real. |
+| M2-D | [Curso oficial](https://github.com/RepoAcademy/course-repoacademy-guide/tree/ee4ca800a5f5a6d429bb82858814621a2ea3a6d0), [segundo curso](https://github.com/RepoAcademy/course-leitura-de-mapas/tree/7fedda543bb969a750e9a1f14f69dbeb32258cfe) e [template teórico](https://github.com/RepoAcademy/repoacademy-template/tree/c90817c64b966cfc049eaf4124b1facacc57c305) públicos. HVA02 passou no build local. As duas importações também passaram no preview protegido. | Completar o template com os recursos previstos quando o motor os suportar. |
+| M2-E | [Schema independente](https://github.com/RepoAcademy/repoacademy-spec/tree/27f13e496673020090399bfc5f12c0a6fd8f1d5b/schemas/catalog/v1.0.0) e [catálogo público](https://github.com/RepoAcademy/repoacademy-catalog/tree/2bbd735ca117e6d3a30ac9eddc4f3b778a2e8cae) publicados com workflow aprovado. O catálogo, o SHA recomendado e a importação independente foram verificados no mesmo preview protegido. | Levar a evidência ao aceite de M2 quando as pendências do motor forem concluídas. |
 
-**Próximo passo de execução.** Revalidar a jornada do catálogo, a importação independente e a leitura de aulas no preview hospedado. Concluir os ensaios de disponibilidade e descarte do cache em HVA04.
+**Próximo passo de execução.** Implementar a recuperação seletiva e o descarte automático previstos no modelo de dados. Completar HVA04 com medições próximas aos limites operacionais e uma falha de quota imposta pelo navegador.
 
 ## M2-A — Distribuição pública sem credenciais
 
@@ -138,4 +138,21 @@ O idealizador aprovou a curadoria da primeira entrada e autorizou a publicação
 
 `npm run check` e `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e` passaram. Os 15 testes incluem a seleção do SHA recomendado mesmo quando a branch avançou, a preservação do catálogo após uma revisão inválida, a reconsulta após 24 h e o bloqueio de um manifesto divergente. No preview local sob a CSP da aplicação, o Chrome abriu a tela em 375 px, adicionou Primeiros passos no RepoAcademy no SHA `ee4ca80` pelo catálogo público e adicionou Leitura de mapas pelo fluxo independente. Foram 25 requisições públicas, sem credenciais ou referenciador. O repositório do guia recebeu 13 requisições, iniciadas após a ação de verificação e sem consulta à branch do curso.
 
-A primeira entrada não declara capa. A exibição de capas fica para um incremento com recursos de imagem validados. A jornada em preview hospedado e as medições de disponibilidade e descarte em HVA04 estão pendentes.
+A primeira entrada não declara capa. A exibição de capas fica para um incremento com recursos de imagem validados.
+
+## Preview protegido e HVA04
+
+O [deployment protegido da Vercel](https://vercel.com/samuel-0vs-projects/repoacademy-web/79A2ZVrjQE8TPkKChS82UYYGbEkH) serviu os arquivos versionados do commit `59f86ff6df3ece7d2773db4bfc961172df562e39`. O acesso anônimo a `/explorar` retornou 302. O Chrome 157.0.8103.78, com viewport de 375 × 812 px, recebeu 200 e confirmou `script-src 'self'` na CSP. Foram adicionados o guia oficial em `ee4ca80` pelo catálogo e Leitura de mapas em `7fedda5` pela importação independente. O guia foi consultado somente após a ação de verificação e sem ler a branch do curso. Nenhuma requisição externa levou credencial, cookie ou referenciador. A credencial temporária da Vercel foi revogada e voltou a receber 302. A API confirmou zero credenciais de automação e o deployment ficou sem aliases.
+
+| Snapshot | Arquivos educacionais validados e gravados | Bytes lógicos gravados | Heap JS antes / pico amostrado |
+|---|---:|---:|---:|
+| Primeiros passos no RepoAcademy (`ee4ca80`) | 12 | 5.909 | 3.386.988 / 5.333.788 B |
+| Leitura de mapas (`7fedda5`) | 7 | 2.685 | 4.883.624 / 5.774.932 B |
+
+Os arquivos e bytes vêm do manifesto e dos recursos no IndexedDB e excluem catálogo e índices. A medição de heap usa `Runtime.getHeapUsage` antes da verificação e amostras a cada 30 ms até a confirmação. São medidas do heap JS da página em uma execução com dois cursos pequenos, sem inferência sobre memória total ou desempenho próximo aos limites.
+
+- **Interrupção.** A requisição inicial de Leitura de mapas foi retida até o cancelamento. As referências, inclusões e caches permaneceram iguais aos do guia já confirmado.
+- **Falha de quota.** Um `QuotaExceededError` simulado na gravação de `libraryEntries` reverteu a transação. A interface informou a falha e manteve os dados anteriores. Depois de retirar a simulação, uma nova confirmação adicionou o segundo curso. A tentativa de impor quota pelo CDP não provocou uma falha real no IndexedDB.
+- **Perda parcial.** Após a retirada controlada de um Markdown no perfil de teste, a aula dependente informou indisponibilidade. A aula seguinte abriu com o cache restante, sem consultar o GitHub. As duas referências e inclusões e o catálogo permaneceram disponíveis.
+
+HVA04 tem evidência parcial para o recorte teórico. A recuperação sob demanda, o descarte automático por prioridade e LRU, os volumes próximos aos limites e a quota real ainda precisam de implementação ou validação.
