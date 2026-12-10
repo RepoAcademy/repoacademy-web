@@ -9,10 +9,10 @@ O idealizador aceitou M1 e autorizou a continuidade em 10/12/2026. A fundação 
 | M2-A | HVA01 confirmada no Chrome com leitura REST/Raw sem credenciais. | Reutilizar a estratégia REST/Raw no ensaio com cursos reais. |
 | M2-B | Contrato estrutural candidato publicado em `repoacademy-spec` no commit `0a5d55c`. | Ampliar o contrato conforme os recursos educacionais entrarem no fluxo. |
 | M2-C | Importação, biblioteca, estrutura de curso e leitura de Markdown do cache verificadas localmente no recorte teórico. | Validar o fluxo em preview com origens reais e concluir HVA03/HVA04, incluindo disponibilidade e descarte do cache. |
-| M2-D | [Primeiros passos no RepoAcademy](https://github.com/RepoAcademy/course-repoacademy-guide/tree/ee4ca800a5f5a6d429bb82858814621a2ea3a6d0) publicado e importado no Chrome via GitHub real. | Preparar o template e um segundo conteúdo independente para HVA02. |
+| M2-D | [Primeiros passos no RepoAcademy](https://github.com/RepoAcademy/course-repoacademy-guide/tree/ee4ca800a5f5a6d429bb82858814621a2ea3a6d0) publicado. Template teórico e curso Leitura de mapas preparados e validados localmente. Os três foram importados pelo mesmo build. | Publicar os dois candidatos após autorização, habilitar o template no GitHub e repetir HVA02 com duas origens reais. |
 | M2-E | Pendente de um curso de referência revisado e aprovado. | Preparar e validar a primeira entrada do catálogo curado. |
 
-**Próximo passo de execução.** Preparar o template de autoria e um segundo conteúdo independente para importar pelo mesmo build. O ensaio dos dois cursos em preview, a publicação de outros repositórios e a entrada no catálogo seguem os respectivos aceites do idealizador.
+**Próximo passo de execução.** Após autorização, publicar `repoacademy-template` e `course-leitura-de-mapas`, habilitar o primeiro como template no GitHub e conferir o workflow dos dois. Com os SHAs públicos, repetir o ensaio de duas origens reais. O deploy do preview e a entrada no catálogo seguem os respectivos aceites do idealizador.
 
 ## M2-A — Distribuição pública sem credenciais
 
@@ -105,3 +105,12 @@ A decisão foi registrada no [escopo do MVP v1.2.0](03-MVP-SCOPE.md), em DES157 
 **Evidência.** O build local da aplicação no commit `e65359f` importou os arquivos do candidato no Google Chrome 157.0.8103.78 sob a CSP de produção, com REST e Raw simulados. A confirmação salvou o curso no IndexedDB. As quatro aulas foram abertas na ordem prevista e a última foi recarregada. Houve 14 requisições simuladas na importação e nenhuma consulta ao GitHub durante a leitura. O ensaio confirma a compatibilidade do candidato com o recorte atual e mantém HVA02 e a verificação em preview como pendências.
 
 **Verificação após a publicação.** No build local da aplicação em `9d1a267`, o Chrome 157.0.8103.78 importou a revisão pública sob a CSP da aplicação usando GitHub real. Foram 14 requisições com HTTP 200 durante a importação: duas à REST para identificar a origem e resolver a revisão, e doze à Raw fixadas pelo SHA. Nenhuma enviou credenciais ou referenciador. O navegador abriu as quatro aulas e recarregou a última, sem novas requisições ao GitHub. Esta evidência cobre a primeira origem real. O segundo repositório e a validação em preview hospedado seguem pendentes.
+
+### Template teórico e segundo conteúdo
+
+- **`repoacademy-template`**, commit local `c90817c64b966cfc049eaf4124b1facacc57c305`. Inclui manifesto, curso, módulo, aula em Markdown, instruções de autoria, licenças e workflow estrutural. O workflow usa Actions fixadas por SHA, somente leitura, checkout sem persistência de credenciais e instalação pelo lockfile com scripts de instalação desativados. Os validadores Standalone vêm de `repoacademy-spec` no SHA `0a5d55c6fdf67a4ef8f89ae20c0fcdfd471a0035`. Atividades e flashcards seguem pendentes para completar o template previsto no roadmap.
+- **`course-leitura-de-mapas`**, commit local `7fedda543bb969a750e9a1f14f69dbeb32258cfe`. Foi gerado a partir da estrutura técnica desse template. Usa identidade própria, `leitura-de-mapas`, e duas aulas autorais sobre legenda e escala, em CC BY 4.0.
+
+`npm ci --ignore-scripts` e `npm run validate` passaram nos dois candidatos. A validação também passou numa extração limpa do template e rejeitou um ID de aula divergente em caso controlado. Ela cobre estrutura e referências locais. O motor da aplicação complementa com as verificações do conteúdo Markdown e do JSON.
+
+Com o mesmo build local da aplicação no commit `93ac58a`, no Chrome 157.0.8103.78 sob a CSP da aplicação, foram importados o guia oficial pelo GitHub real (14 requisições), Leitura de mapas com REST/Raw simulados a partir dos arquivos do candidato (9) e o exemplo do template com REST/Raw simulados (7). Os três ficaram na mesma biblioteca, cada um com seu SHA. O Chrome abriu a primeira aula de cada curso e recarregou a segunda aula de Leitura de mapas sem novas consultas ao GitHub. O ensaio ainda não confirma HVA02 com duas origens públicas, o workflow remoto ou a criação pelo botão **Use this template**.
