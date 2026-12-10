@@ -32,6 +32,14 @@ O navegador recebeu as respostas locais 403 com cota restante zero e horário de
 
 ### Continuidade
 
-O ensaio sustenta REST + Raw como transporte inicial conforme [ADR-0005](adr/ADR-0005-content-distribution.md). A comparação de transferência, memória e segurança de ZIP e assets de Releases permanece pendente. O resultado usa um arquivo da aplicação e não comprova compatibilidade RACS. A próxima entrega é M2-B, primeiro contrato executável no repositório `repoacademy-spec`, com schemas do fluxo inicial e exemplos válidos e inválidos. A integração do adaptador, os limites operacionais e as hipóteses HVA02–HVA04 seguem no escopo de M2.
+O ensaio sustenta REST + Raw como transporte inicial conforme [ADR-0005](adr/ADR-0005-content-distribution.md). A comparação de transferência, memória e segurança de ZIP e assets de Releases permanece pendente. O resultado usa um arquivo da aplicação e não comprova compatibilidade RACS. A integração do adaptador, os limites operacionais e as hipóteses HVA02–HVA04 seguem no escopo de M2.
 
 Referências de comportamento do provedor: [CORS](https://docs.github.com/en/rest/using-the-rest-api/using-cors-and-jsonp-to-make-cross-origin-requests), [cotas REST](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api), [Git commits](https://docs.github.com/en/rest/git/commits) e [arquivos de repositório](https://docs.github.com/en/rest/repos/contents).
+
+## M2-B — Primeiro contrato executável da RACS
+
+Foi preparado o candidato `@repoacademy/spec` 0.1.0 no repositório local independente, commit `0a5d55c6fdf67a4ef8f89ae20c0fcdfd471a0035`. O recorte RACS 1.0.0 inclui definições compartilhadas, manifesto, trilha, curso, módulo, aula e referência de vídeo em JSON Schema Draft 2020-12. Inclui também um curso mínimo com Markdown autoral e exemplos de entradas inválidas.
+
+Com Node.js 24.20.0 e npm 11.19.0, `npm ci` instalou o lockfile e `npm test` passou nos nove casos. Ajv 8.20.0 gerou validadores Standalone em modo estrito, sem coerção ou mutação de dados. A suíte utilizou o código gerado com compilação dinâmica desabilitada. Inclui verificações estruturais associadas a CONF001, CONF004, CONF008, CONF011 e CONF014. Os formatos usam `bcp-47` 3.0.1 e `spdx-license-ids` 3.0.24; versões, licenças e finalidade constam no README do candidato.
+
+O pacote cobre forma e formatos. Validação semântica e referencial, leitura de JSON com detecção de duplicatas, demais tipos de recursos, equivalência entre autoria e aplicativo e HVA03 permanecem pendentes. O repositório `RepoAcademy/repoacademy-spec` ainda não existe no GitHub. O candidato está pronto para revisão e aguarda autorização de publicação para obter uma referência pública que o motor possa consumir.
