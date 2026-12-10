@@ -173,7 +173,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-M1 foi aceito e integrado no [PR #1](https://github.com/RepoAcademy/repoacademy-web/pull/1). HVA08 foi verificada no preview protegido. M2-A confirmou a leitura pública sem credenciais via GitHub REST e Raw nas condições do ensaio HVA01. M2-B tem um contrato estrutural candidato validado localmente e pronto para revisão antes da publicação em `repoacademy-spec`. Consulte o [registro de M2](M2-CONTENT-ENGINE.md) e o [roadmap](11-ROADMAP.md).
+M1 foi aceito e integrado no [PR #1](https://github.com/RepoAcademy/repoacademy-web/pull/1). HVA08 foi verificada no preview protegido. M2-A confirmou a leitura pública sem credenciais via GitHub REST e Raw nas condições do ensaio HVA01. O contrato estrutural candidato de M2-B foi publicado para revisão no [repoacademy-spec, commit 0a5d55c](https://github.com/RepoAcademy/repoacademy-spec/tree/0a5d55c6fdf67a4ef8f89ae20c0fcdfd471a0035). Consulte o [registro de M2](M2-CONTENT-ENGINE.md) e o [roadmap](11-ROADMAP.md).
 
 ## Estado do GitHub
 
