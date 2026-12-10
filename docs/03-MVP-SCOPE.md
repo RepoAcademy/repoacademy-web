@@ -5,9 +5,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-004 |
-| Versão | 1.1.1 |
-| Data | 08/12/2026 |
-| Status | Revisão documental aprovada em 08/12/2026 |
+| Versão | 1.2.0 |
+| Data | 10/12/2026 |
+| Status | Revisão do curso de referência aprovada pelo idealizador em 10/12/2026 |
 | Fase | M0.4 — Definição do Escopo do MVP |
 | Arquivo | docs/03-MVP-SCOPE.md |
 | Referências | RA-DOC-001/002 v1.0.0; RA-DOC-003 v1.1.0 |
@@ -376,9 +376,9 @@ A estrutura dos arquivos, schemas, identificadores e políticas de compatibilida
 
 ## 9. Conteúdo educacional de referência
 
-Propõe-se utilizar um curso introdutório de Redes de Computadores.
+O curso de referência aprovado é **Primeiros passos no RepoAcademy**, no repositório planejado `course-repoacademy-guide`. O guia ensina a escolher um repositório público compatível, conferir e confirmar a importação, navegar pelas aulas e gerenciar versões na biblioteca. A leitura introdutória no README orienta o primeiro acesso antes da importação.
 
-O objetivo inicial não será produzir um curso completo da disciplina, mas disponibilizar conteúdo suficiente para validar a plataforma.
+O objetivo é validar o uso da plataforma com conteúdo autoral que o estudante pode aplicar no próprio fluxo. O primeiro recorte de M2-D tem dois módulos e quatro aulas teóricas. Os demais tipos de recursos serão exercitados conforme o motor avançar.
 
 Escopo sugerido:
 
@@ -601,8 +601,8 @@ O MVP somente poderá ser considerado concluído quando:
 |---|---|
 | Responsável | Idealizador do RepoAcademy |
 | Status | Aprovado integralmente |
-| Versão aprovada | 1.1.1 |
-| Data da aprovação | 08/12/2026 |
+| Versão aprovada | 1.2.0 |
+| Data da aprovação | 10/12/2026 |
 
 ### Registro das dez decisões aprovadas
 
@@ -613,11 +613,11 @@ O MVP somente poderá ser considerado concluído quando:
 5. Pontuação inicial de 10 XP por primeira conclusão de aula e 5 XP por revisão elegível.
 6. Questionários com correção após confirmação de cada questão.
 7. Estatísticas básicas integradas ao dashboard.
-8. Redes de Computadores como curso de referência.
+8. Primeiros passos no RepoAcademy como curso de referência, por revisão aprovada em 10/12/2026.
 9. Segundo repositório mínimo para validar a independência dos conteúdos.
 10. Avaliação exploratória com três a cinco participantes voluntários.
 
-A aprovação preserva as condições de validação, os refinamentos e as decisões técnicas pendentes explicitados neste documento. Não autoriza o início da implementação durante M0.
+A revisão preserva as condições de validação, os 65 requisitos funcionais selecionados, as 14 entregas e os 20 critérios de aceitação do MVP.
 
 ## 21. Histórico de revisões
 
@@ -627,3 +627,4 @@ A aprovação preserva as condições de validação, os refinamentos e as decis
 | 1.0.0 | 05/12/2026 | Aprovação integral pelo idealizador, registro das dez decisões e atualização do controle documental. |
 | 1.1.0 | 06/12/2026 | Mudança de escopo aprovada: vídeo incorporado YouTube em MVP04, com restrições e critérios RF013/CA007/AMVP016; contagem de RF e entregas preservada. |
 | 1.1.1 | 08/12/2026 | Alinha as seções 4.2 e 17 ao AMVP020 e à estratégia de releases aprovada. |
+| 1.2.0 | 10/12/2026 | Idealizador aprovou Primeiros passos no RepoAcademy como curso de referência em lugar de Redes de Computadores. Preservados os requisitos, critérios de aceitação e o segundo conteúdo independente. |

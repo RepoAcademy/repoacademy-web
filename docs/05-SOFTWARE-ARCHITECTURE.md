@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-006 |
-| Versão | 1.1.0 |
-| Data | 06/12/2026 |
-| Estado | Aprovado integralmente pelo idealizador em 06/12/2026 |
+| Versão | 1.1.1 |
+| Data | 10/12/2026 |
+| Estado | Arquitetura aprovada em 06/12/2026. Referência de conteúdo atualizada conforme decisão de 10/12/2026. |
 | Referências | RA-DOC-001/002 v1.0.0; RA-DOC-003–005 v1.1.0 |
 
 ## 1. Objetivo e restrições
@@ -79,7 +79,7 @@ Separações internas domain/application/infrastructure/presentation e testes se
 - repoacademy-spec: contrato e schemas públicos (planejado).
 - repoacademy-catalog: catálogo oficial curado (planejado).
 - repoacademy-template: modelo de autoria (planejado).
-- course-computer-networks e demais course-*: conteúdos próprios independentes (planejados).
+- `course-repoacademy-guide` e demais `course-*`: conteúdos próprios independentes (planejados).
 - Repositórios de terceiros compatíveis permanecem sob controle dos autores.
 
 Não criar um repositório por módulo interno. Novos conteúdos compatíveis não devem exigir alteração no código da aplicação.
@@ -454,3 +454,4 @@ O contrato definitivo dos manifestos, refinamentos de distribuição, cache e se
 | 0.7.0 | 06/12/2026 | Segurança, qualidade e infraestrutura aprovadas (ADR-0034–0040); proposta de consolidação, vistas, fluxos, rastreabilidade e hipóteses. |
 | 1.0.0 | 06/12/2026 | Aprovação integral da arquitetura pelo idealizador, preservando os 40 ADRs, as hipóteses técnicas e pendências. Avanço para RA-DOC-007. |
 | 1.1.0 | 06/12/2026 | ADR-0041 aprovado: incorporação controlada de YouTube no MVP, refinando ADR-0011/0034/0035; demais provedores condicionados à PoC. |
+| 1.1.1 | 10/12/2026 | Atualizada a referência ao primeiro repositório de conteúdo conforme RA-DOC-004 v1.2.0 e RA-DOC-012 v1.1.0. A separação arquitetural dos repositórios foi preservada. |

@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-010 |
-| Versão documental | 1.0.1 |
-| Data | 07/12/2026 |
-| Estado | Aprovado integralmente pelo idealizador; M0.10.1–M0.10.10 concluídos |
+| Versão documental | 1.0.2 |
+| Data | 10/12/2026 |
+| Estado | Estratégia aprovada em 07/12/2026. Referência de HVA02 atualizada conforme decisão de 10/12/2026. |
 | Referências | RA-DOC-003–006 v1.1.0; RA-DOC-007–009 v1.0.0; ADR-0032/0033/0038/0040 |
 
 ## 1. Objetivo
@@ -313,7 +313,7 @@ Propriedades aplicáveis ao domínio de entradas válidas, com conjuntos determi
 
 Preservar RA-DOC-007 v1.0.0, ADR-0007/0009/0011/0029/0034/0036/0041 e VAL01–VAL07. Núcleo compartilhado com fontes locais simuladas e adaptadores remotos; JSON Schema Draft 2020-12 e Ajv Standalone strict, sem coerção, remoção ou defaults, sem mutação, complementados por regras semânticas, referenciais e de segurança. Testes dos schemas oficiais por versão (common, manifest, trail, course, module, lesson, activity, question, flashcard, flashcard-collection, asset-inventory, video-resource; catalog independente), mínimos/completos, campos, tipos, cardinalidades, enumerações, valores vazios e null quando não autorizado. Validar bytes UTF-8 e chaves duplicadas antes de parser que descarte ocorrências. Verificar limites antes/durante processamento; níveis não impõem sequência rígida.
 
-Compatibilidade: schemaVersion seleciona versão explicitamente suportada; versão bem formada não suportada = unsupported; versão ausente/inválida = invalid quando obrigatória. $schema opcional não seleciona contrato em runtime. Distinguir schemaVersion, contentVersion, commitSha e revision. Manter regressões das versões suportadas. Reutilizar CONF001–CONF020 normativos de RA-DOC-007, sem renumerar ou duplicar implementação. Organização candidata em repoacademy-spec: schemas/v1.0.0/, examples/, conformance/{valid,invalid,unsupported,incomplete,expected}/. Fixtures mínimas, completas, inválidas, bytes originais e fontes simuladas para falhas; expectativas independentes da implementação, códigos e severidades, sem acoplamento a mensagens localizadas. Dois repositórios de referência para HVA02 (Redes de Computadores e segundo mínimo), sem rede na suíte principal. Formato de expectativas ilustrativo, não novo contrato.
+Compatibilidade: schemaVersion seleciona versão explicitamente suportada; versão bem formada não suportada = unsupported; versão ausente/inválida = invalid quando obrigatória. $schema opcional não seleciona contrato em runtime. Distinguir schemaVersion, contentVersion, commitSha e revision. Manter regressões das versões suportadas. Reutilizar CONF001–CONF020 normativos de RA-DOC-007, sem renumerar ou duplicar implementação. Organização candidata em repoacademy-spec: schemas/v1.0.0/, examples/, conformance/{valid,invalid,unsupported,incomplete,expected}/. Fixtures mínimas, completas, inválidas, bytes originais e fontes simuladas para falhas; expectativas independentes da implementação, códigos e severidades, sem acoplamento a mensagens localizadas. Dois repositórios de referência para HVA02 (Primeiros passos no RepoAcademy e segundo conteúdo mínimo independente), sem rede na suíte principal. Formato de expectativas ilustrativo, não novo contrato.
 
 Limites experimentais existentes: manifesto 256 KiB, JSON 2 MiB, Markdown 512 KiB, imagem 5 MiB, total local 50 MiB, profundidade JSON 32; 50 cursos, 50 trilhas, 100 módulos, 1000 aulas, 10000 questões, 10000 cartões, 500 imagens, 1000 vídeos, 10000 recursos locais por repositório; 20 atividades/aula, 200 questões/atividade, 500 cartões/aula, 50 imagens/Markdown, 20 vídeos/aula, 50 autores, 30 tags/entidade, 200 diagnósticos, 4 downloads simultâneos; imagem 4096 px por dimensão, 8388608 pixels, alt 500 caracteres; caminho 512 caracteres e 20 segmentos. Exercitar L-1/L/L+1 e combinações; dentro do limite não implica validade. Demais limites normativos conforme RA-DOC-007. Convenções detalhadas de contagem, gramática e precedência de causas simultâneas ainda pendentes de formalização, não definir silenciosamente. Viabilidade em PoC/M0.10.8. Limites de diagnóstico não mascaram falhas. Apenas valid autoriza importação; invalid para violação obrigatória demonstrada, unsupported para versão/recurso não suportado, incomplete quando verificações não concluídas sem violação impeditiva demonstrada.
 
@@ -745,3 +745,4 @@ Consolidação integral aprovada pelo idealizador. Manter método incremental, s
 | 0.9.0 | 07/12/2026 | M0.10.9 aprovado; 14 DTE, QG001–QG004 consolidados; 147 DTE acumuladas. Nenhum pipeline/teste executado. |
 | 1.0.0 | 07/12/2026 | Aprovação integral; M0.10.10, 8 DTE adicionais, 155 acumuladas; rastreabilidade incremental. Nenhum teste executado. |
 | 1.0.1 | 07/12/2026 | Correção autorizada M0.11.9: incluir HVA10 e POC-VID01–10 na rastreabilidade (03–05 exploratórios), preservando escopo e 155 DTE. Nenhum teste executado. |
+| 1.0.2 | 10/12/2026 | Atualizada a referência de HVA02 para Primeiros passos no RepoAcademy. Preservados o segundo conteúdo independente e os critérios de teste. |

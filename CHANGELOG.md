@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- O idealizador aprovou **Primeiros passos no RepoAcademy** como curso de referência do MVP em 10/12/2026. Escopo, especificação, roadmap e documentos correlatos registram a decisão e seu histórico.
+
 - M1 — Fundação técnica iniciada em 10/12/2026 com autorização do idealizador. Adicionadas a SPA mínima, a configuração de qualidade e CI e a configuração estática para preview.
 - M1 aceita e integrada em 10/12/2026. Build reproduzido, bloqueio de integração demonstrado no PR e HVA08 verificada no preview protegido da Vercel.
 - M2 iniciada em 10/12/2026. O ensaio HVA01 confirmou leitura pública sem credenciais pelo GitHub REST e Raw nas condições observadas.

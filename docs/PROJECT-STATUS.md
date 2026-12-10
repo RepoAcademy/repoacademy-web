@@ -6,10 +6,10 @@ Atualização: 10/12/2026
 - M0.1: TAP aprovado pelo idealizador (27/11/2026).
 - M0.2: Visão do Produto aprovada pelo idealizador (27/11/2026).
 - M0.3: Engenharia de Requisitos (RA-DOC-003 v1.0.0) aprovada pelo idealizador (05/12/2026). Versão vigente v1.1.1.
-- M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026). Versão vigente v1.1.1.
+- M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026). Versão vigente v1.2.0.
 - M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026). Versão vigente v1.1.0.
 - Progresso documental: 14/14 documentos aprovados.
-- M0.6: Arquitetura de Software (RA-DOC-006 v1.0.0) aprovada integralmente pelo idealizador em 06/12/2026. Versão vigente v1.1.0.
+- M0.6: Arquitetura de Software (RA-DOC-006 v1.0.0) aprovada integralmente pelo idealizador em 06/12/2026. Versão vigente v1.1.1.
 - M0.6.1: Fundamentos aprovados em 06/12/2026 (ADR-0001–ADR-0004).
 - M0.6.2: Motor de conteúdos aprovado em 06/12/2026 (ADR-0005–ADR-0011; DCE001–DCE012).
 - M0.6.3: Persistência, consistência e estado aprovados em 06/12/2026 (ADR-0012–ADR-0019; DPE001–DPE015).
@@ -88,7 +88,7 @@ Atualização: 10/12/2026
 - Entregas: PoC técnica → MVP beta público → V1.0 estável.
 - MVP: 65 RF selecionados, 16 RF adiados, 14 entregas funcionais e 20 critérios de aceitação específicos; 40 RNF obrigatórios e seis objetivos técnicos Should Have. Todos os RF Must Have do SRS foram mantidos.
 - Exercícios com correção após confirmação de cada questão; estatísticas básicas no dashboard; gamificação inicialmente limitada a XP (10 pela primeira conclusão de aula e 5 por revisão programada elegível, sem duplicação; valores sujeitos à validação).
-- Curso de referência: introdução a Redes de Computadores, com conteúdo autoral/licenciado; segundo repositório mínimo para testar independência da aplicação; validação exploratória com três a cinco voluntários.
+- Curso de referência: **Primeiros passos no RepoAcademy**, guia autoral em CC BY 4.0 aprovado em 10/12/2026; segundo repositório mínimo para testar independência da aplicação; validação exploratória com três a cinco voluntários.
 - Casos de uso: 18 UC, 10 condições transversais, 12 cenários integrados e oito refinamentos DUC001–DUC008 aprovados; referências aos 65 RF selecionados e aos 20 AMVP verificadas documentalmente.
 - Importação idempotente por identidade e versão; versões distintas não substituem automaticamente conteúdo; remoção preserva histórico e readição compatível; conclusão de aula explícita; tentativas confirmadas sobrevivem à interrupção; primeiro estudo de cartão não recebe automaticamente XP de revisão; oferecer exportação antes de restauração ou exclusão; curadoria externa pelo mantenedor.
 
@@ -118,7 +118,7 @@ Atualização: 10/12/2026
 
 - RACS: Draft 2020-12 por versão completa, Ajv Standalone estrito sem mutação, sete níveis de validação, campos/chaves duplicadas ou desconhecidas rejeitados conforme contrato, diagnósticos e quatro resultados, limites experimentais, CLI planejada, 20 cenários CONF e YouTube normalizado; DES110–DES135 aceitos. Artefatos executáveis e evidências pendentes.
 
-- RACS: catálogo JSON independente, metadados do manifesto e SHA fixado, uma revisão recomendada, PR com validação e curadoria humana, 16 critérios CUR, template funcional e curso Redes de Computadores, MIT para software/schemas/ferramentas e CC BY 4.0 para documentação pública RACS/conteúdos autorais/metadados originais do catálogo; versões independentes e preservadas. DES136–DES160 aceitas; RA-DOC-007 v1.0.0 aprovado integralmente. DP012 política definida, formalização e verificação de direitos pendentes.
+- RACS: catálogo JSON independente, metadados do manifesto e SHA fixado, uma revisão recomendada, PR com validação e curadoria humana, 16 critérios CUR, template funcional e curso de referência Primeiros passos no RepoAcademy, MIT para software/schemas/ferramentas e CC BY 4.0 para documentação pública RACS/conteúdos autorais/metadados originais do catálogo; versões independentes e preservadas. DES136–DES160 aceitas; RA-DOC-007 v1.1.0 registra a revisão de DES157. DP012 política definida, formalização e verificação de direitos pendentes.
 
 - Modelo conceitual: separar definições educacionais, referências duráveis, dados individuais, cache e controle; sem User/userId; progresso por aula, posições por curso/snapshot, sessões e tentativas, estado e histórico de cartões, eventos XP; agregações derivadas, backup sem cache e transações. DDM001–DDM027 aprovadas; modelo lógico/físico pendente.
 
@@ -173,7 +173,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-M1 foi aceito e integrado no [PR #1](https://github.com/RepoAcademy/repoacademy-web/pull/1). HVA08 foi verificada no preview protegido. M2-A confirmou a leitura pública sem credenciais nas condições de HVA01. O contrato candidato de M2-B foi publicado para revisão no [repoacademy-spec, commit 0a5d55c](https://github.com/RepoAcademy/repoacademy-spec/tree/0a5d55c6fdf67a4ef8f89ae20c0fcdfd471a0035). O recorte teórico de M2-C já percorre biblioteca, curso e aula a partir dos arquivos salvos no IndexedDB. Em M2-D, o candidato **Primeiros passos no RepoAcademy** passou no ensaio local, e a proposta de adotá-lo como curso de referência aguarda decisão. Consulte a [retomada de M2](M2-CONTENT-ENGINE.md#retomada-de-m2) e o [roadmap](11-ROADMAP.md).
+M1 foi aceito e integrado no [PR #1](https://github.com/RepoAcademy/repoacademy-web/pull/1). HVA08 foi verificada no preview protegido. M2-A confirmou a leitura pública sem credenciais nas condições de HVA01. O contrato candidato de M2-B foi publicado para revisão no [repoacademy-spec, commit 0a5d55c](https://github.com/RepoAcademy/repoacademy-spec/tree/0a5d55c6fdf67a4ef8f89ae20c0fcdfd471a0035). O recorte teórico de M2-C já percorre biblioteca, curso e aula a partir dos arquivos salvos no IndexedDB. Em M2-D, o idealizador aprovou **Primeiros passos no RepoAcademy** como curso de referência. O primeiro recorte passou no ensaio local. O próximo passo é a publicação autorizada de `course-repoacademy-guide` para testar a importação em preview com origens reais. Consulte a [retomada de M2](M2-CONTENT-ENGINE.md#retomada-de-m2) e o [roadmap](11-ROADMAP.md).
 
 ## Estado do GitHub
 

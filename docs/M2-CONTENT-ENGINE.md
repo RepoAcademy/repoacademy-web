@@ -9,10 +9,10 @@ O idealizador aceitou M1 e autorizou a continuidade em 10/12/2026. A fundação 
 | M2-A | HVA01 confirmada no Chrome com leitura REST/Raw sem credenciais. | Reutilizar a estratégia REST/Raw no ensaio com cursos reais. |
 | M2-B | Contrato estrutural candidato publicado em `repoacademy-spec` no commit `0a5d55c`. | Ampliar o contrato conforme os recursos educacionais entrarem no fluxo. |
 | M2-C | Importação, biblioteca, estrutura de curso e leitura de Markdown do cache verificadas localmente no recorte teórico. | Validar o fluxo em preview com origens reais e concluir HVA03/HVA04, incluindo disponibilidade e descarte do cache. |
-| M2-D | Guia de uso preparado e validado localmente como candidato a curso de referência. | Decidir a substituição do curso oficial, depois publicar o candidato autorizado. O template e o segundo conteúdo independente continuam pendentes para HVA02. |
+| M2-D | Primeiros passos no RepoAcademy aprovado como curso de referência em 10/12/2026. Recorte validado localmente. | Publicar a revisão autorizada de `course-repoacademy-guide`. O template e o segundo conteúdo independente continuam pendentes para HVA02. |
 | M2-E | Pendente de um curso de referência revisado e aprovado. | Preparar e validar a primeira entrada do catálogo curado. |
 
-**Próximo passo de execução.** Revisar a proposta de mudança em M2-D. Com a decisão registrada e a publicação autorizada, usar a revisão pública do curso no ensaio de ponta a ponta. A publicação dos repositórios de conteúdo e o deploy do preview seguem os respectivos aceites do idealizador.
+**Próximo passo de execução.** Após autorização, publicar o primeiro recorte de Primeiros passos no RepoAcademy e usar seu SHA no ensaio de ponta a ponta. A publicação dos repositórios de conteúdo e o deploy do preview seguem os respectivos aceites do idealizador.
 
 ## M2-A — Distribuição pública sem credenciais
 
@@ -94,11 +94,11 @@ A biblioteca abre a visão geral do conteúdo, a estrutura do curso e a aula te�
 
 Os 13 testes no Chrome verificaram acesso, navegação e recarregamento usando o IndexedDB sem novas consultas ao GitHub depois da importação. O ensaio também confirmou a atualização quando a revisão é removida em outra aba e a rejeição de Markdown corrompido sem remover a entrada da biblioteca. A evidência ainda usa repositório simulado e o preview local com a CSP da aplicação.
 
-## M2-D — Proposta de curso de referência
+## M2-D — Curso de referência aprovado
 
-**Proposta v0.1, registrada em 10/12/2026, aguardando decisão.** Usar **Primeiros passos no RepoAcademy** como curso de referência em lugar de Redes de Computadores. O guia ensina o fluxo que o piloto precisa observar: escolher o repositório, conferir a prévia, importar, navegar e distinguir versões. O README pode ser lido antes da importação e orienta o primeiro acesso, evitando depender do próprio curso para descobrir como importá-lo.
+**Decisão v1.0, aprovada pelo idealizador em 10/12/2026.** Adotar **Primeiros passos no RepoAcademy** como curso de referência em lugar de Redes de Computadores. O guia ensina o fluxo que o piloto precisa observar: escolher o repositório, conferir a prévia, importar, navegar e distinguir versões. O README pode ser lido antes da importação e orienta o primeiro acesso, evitando depender do próprio curso para descobrir como importá-lo.
 
-A proposta altera a escolha registrada no [escopo do MVP](03-MVP-SCOPE.md), em DES157 na [especificação de conteúdos](06-CONTENT-SPECIFICATION.md) e no [roadmap de ativação dos repositórios](11-ROADMAP.md#m0124--estrutura-e-ativação-dos-repositórios). Se aprovada, versionar essas revisões com histórico. Manter um segundo conteúdo de assunto independente para HVA02 e manter os critérios do MVP. Questões, flashcards e demais recursos exigidos pelo MVP deverão ser exercitados conforme o suporte do motor.
+A decisão foi registrada no [escopo do MVP v1.2.0](03-MVP-SCOPE.md), em DES157 na [especificação de conteúdos v1.1.0](06-CONTENT-SPECIFICATION.md) e no [roadmap v1.1.0](11-ROADMAP.md#m0124--estrutura-e-ativação-dos-repositórios). O segundo conteúdo de assunto independente continua previsto para HVA02, e os critérios do MVP permanecem vigentes. Questões, flashcards e demais recursos exigidos pelo MVP deverão ser exercitados conforme o suporte do motor.
 
 **Candidato preparado.** `course-repoacademy-guide`, versão educacional `0.1.0`, RACS `1.0.0`, conteúdo autoral em português sob CC BY 4.0. Commit local `ee4ca800a5f5a6d429bb82858814621a2ea3a6d0`. Contém dois módulos e quatro aulas teóricas, com prática orientada em Markdown.
 
