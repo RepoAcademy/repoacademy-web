@@ -9,10 +9,10 @@ O idealizador aceitou M1 e autorizou a continuidade em 10/12/2026. A fundação 
 | M2-A | HVA01 confirmada no Chrome com leitura REST/Raw sem credenciais. | Reutilizar a estratégia REST/Raw no ensaio com cursos reais. |
 | M2-B | Contrato estrutural candidato publicado em `repoacademy-spec` no commit `0a5d55c`. | Ampliar o contrato conforme os recursos educacionais entrarem no fluxo. |
 | M2-C | Importação, biblioteca, estrutura de curso e leitura de Markdown do cache verificadas localmente no recorte teórico. | Validar o fluxo em preview com origens reais e concluir HVA03/HVA04, incluindo disponibilidade e descarte do cache. |
-| M2-D | Primeiros passos no RepoAcademy aprovado como curso de referência em 10/12/2026. Recorte validado localmente. | Publicar a revisão autorizada de `course-repoacademy-guide`. O template e o segundo conteúdo independente continuam pendentes para HVA02. |
+| M2-D | [Primeiros passos no RepoAcademy](https://github.com/RepoAcademy/course-repoacademy-guide/tree/ee4ca800a5f5a6d429bb82858814621a2ea3a6d0) publicado e importado no Chrome via GitHub real. | Preparar o template e um segundo conteúdo independente para HVA02. |
 | M2-E | Pendente de um curso de referência revisado e aprovado. | Preparar e validar a primeira entrada do catálogo curado. |
 
-**Próximo passo de execução.** Após autorização, publicar o primeiro recorte de Primeiros passos no RepoAcademy e usar seu SHA no ensaio de ponta a ponta. A publicação dos repositórios de conteúdo e o deploy do preview seguem os respectivos aceites do idealizador.
+**Próximo passo de execução.** Preparar o template de autoria e um segundo conteúdo independente para importar pelo mesmo build. O ensaio dos dois cursos em preview, a publicação de outros repositórios e a entrada no catálogo seguem os respectivos aceites do idealizador.
 
 ## M2-A — Distribuição pública sem credenciais
 
@@ -100,6 +100,8 @@ Os 13 testes no Chrome verificaram acesso, navegação e recarregamento usando o
 
 A decisão foi registrada no [escopo do MVP v1.2.0](03-MVP-SCOPE.md), em DES157 na [especificação de conteúdos v1.1.0](06-CONTENT-SPECIFICATION.md) e no [roadmap v1.1.0](11-ROADMAP.md#m0124--estrutura-e-ativação-dos-repositórios). O segundo conteúdo de assunto independente continua previsto para HVA02, e os critérios do MVP permanecem vigentes. Questões, flashcards e demais recursos exigidos pelo MVP deverão ser exercitados conforme o suporte do motor.
 
-**Candidato preparado.** `course-repoacademy-guide`, versão educacional `0.1.0`, RACS `1.0.0`, conteúdo autoral em português sob CC BY 4.0. Commit local `ee4ca800a5f5a6d429bb82858814621a2ea3a6d0`. Contém dois módulos e quatro aulas teóricas, com prática orientada em Markdown.
+**Primeiro recorte publicado.** [`RepoAcademy/course-repoacademy-guide`](https://github.com/RepoAcademy/course-repoacademy-guide), repositório público ID `1491413998`, versão educacional `0.1.0`, RACS `1.0.0`, conteúdo autoral em português sob CC BY 4.0. A branch `main` aponta para `ee4ca800a5f5a6d429bb82858814621a2ea3a6d0`, e o [manifesto fixado por SHA](https://raw.githubusercontent.com/RepoAcademy/course-repoacademy-guide/ee4ca800a5f5a6d429bb82858814621a2ea3a6d0/repoacademy.json) pôde ser lido sem credenciais. O guia contém dois módulos e quatro aulas teóricas, com prática orientada em Markdown.
 
 **Evidência.** O build local da aplicação no commit `e65359f` importou os arquivos do candidato no Google Chrome 157.0.8103.78 sob a CSP de produção, com REST e Raw simulados. A confirmação salvou o curso no IndexedDB. As quatro aulas foram abertas na ordem prevista e a última foi recarregada. Houve 14 requisições simuladas na importação e nenhuma consulta ao GitHub durante a leitura. O ensaio confirma a compatibilidade do candidato com o recorte atual e mantém HVA02 e a verificação em preview como pendências.
+
+**Verificação após a publicação.** No build local da aplicação em `9d1a267`, o Chrome 157.0.8103.78 importou a revisão pública sob a CSP da aplicação usando GitHub real. Foram 14 requisições com HTTP 200 durante a importação: duas à REST para identificar a origem e resolver a revisão, e doze à Raw fixadas pelo SHA. Nenhuma enviou credenciais ou referenciador. O navegador abriu as quatro aulas e recarregou a última, sem novas requisições ao GitHub. Esta evidência cobre a primeira origem real. O segundo repositório e a validação em preview hospedado seguem pendentes.
