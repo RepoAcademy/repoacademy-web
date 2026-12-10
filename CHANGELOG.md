@@ -7,6 +7,7 @@
 - M2 iniciada em 10/12/2026. O ensaio HVA01 confirmou leitura pública sem credenciais pelo GitHub REST e Raw nas condições observadas.
 - O motor de conteúdos passou a pré-validar cursos teóricos fixados por SHA usando os validadores Standalone da revisão candidata da RACS.
 - O recorte teórico passou a validar e renderizar Markdown restrito. Os testes no Chrome verificaram o perfil permitido e o bloqueio de conteúdo proibido sob a CSP da aplicação.
+- Adicionadas importação com prévia e biblioteca local para o recorte teórico, com gravação atômica, controle de versões, remoção lógica e readição.
 
 - Termo de Abertura (RA-DOC-001) aprovado em 27/11/2026.
 - Visão do Produto (RA-DOC-002) aprovada em 27/11/2026.

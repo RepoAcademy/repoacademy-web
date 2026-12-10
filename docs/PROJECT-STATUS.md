@@ -69,7 +69,7 @@ Atualização: 10/12/2026
 - M0.12: Roadmap de Implementação ([RA-DOC-012 v1.0.0](11-ROADMAP.md)) aprovado integralmente pelo idealizador em 08/12/2026. Consolida M0.12.1–M0.12.4, incrementos, backlog candidato, critérios, Quality Gates, pendências e preparação do beta em M9 e da versão estável em M10.
 - M0.13: [Registro de Riscos (RA-DOC-013 v1.0.0)](12-RISK-REGISTER.md) aprovado integralmente pelo idealizador em 08/12/2026. Inventário de 24 riscos abertos e vínculos com 34 ameaças. As avaliações residuais aguardam evidências.
 - M0.14: [Estratégia de Releases (RA-DOC-014 v1.0.0)](13-RELEASE-STRATEGY.md) aprovada integralmente pelo idealizador em 08/12/2026. Define canais, suporte, promoção sob QG004 e recuperação compatível com os dados locais.
-- Implementação: fundação integrada na `main`. M2 A/B têm evidências de distribuição e contrato executável. A branch de M2 inclui a primeira pré-validação de cursos teóricos por SHA. Consulte os registros de [M1](M1-FOUNDATION.md) e [M2](M2-CONTENT-ENGINE.md).
+- Implementação: fundação integrada na `main`. Na branch de M2, o recorte teórico já tem pré-validação por SHA, importação com confirmação e biblioteca persistida localmente. Consulte os registros de [M1](M1-FOUNDATION.md) e [M2](M2-CONTENT-ENGINE.md).
 
 ## Linha de base
 
@@ -173,7 +173,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-M1 foi aceito e integrado no [PR #1](https://github.com/RepoAcademy/repoacademy-web/pull/1). HVA08 foi verificada no preview protegido. M2-A confirmou a leitura pública sem credenciais nas condições de HVA01. O contrato candidato de M2-B foi publicado para revisão no [repoacademy-spec, commit 0a5d55c](https://github.com/RepoAcademy/repoacademy-spec/tree/0a5d55c6fdf67a4ef8f89ae20c0fcdfd471a0035). O primeiro recorte de M2-C pré-valida o curso teórico e renderiza Markdown restrito sob a CSP em Chrome, em ensaio local. Continuar com a integração à biblioteca e revalidar HVA03 em preview com conteúdo representativo. Consulte o [registro de M2](M2-CONTENT-ENGINE.md) e o [roadmap](11-ROADMAP.md).
+M1 foi aceito e integrado no [PR #1](https://github.com/RepoAcademy/repoacademy-web/pull/1). HVA08 foi verificada no preview protegido. M2-A confirmou a leitura pública sem credenciais nas condições de HVA01. O contrato candidato de M2-B foi publicado para revisão no [repoacademy-spec, commit 0a5d55c](https://github.com/RepoAcademy/repoacademy-spec/tree/0a5d55c6fdf67a4ef8f89ae20c0fcdfd471a0035). O recorte teórico de M2-C pré-valida o conteúdo, renderiza Markdown restrito e salva na biblioteca após confirmação. O teste em Chrome usou respostas do GitHub simuladas. Continuar com repositórios de conteúdo representativos, acesso à estrutura do curso e verificação em preview. Consulte o [registro de M2](M2-CONTENT-ENGINE.md) e o [roadmap](11-ROADMAP.md).
 
 ## Estado do GitHub
 

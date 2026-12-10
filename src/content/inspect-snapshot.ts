@@ -10,10 +10,27 @@ type Document = Record<string, unknown> & { id: string; title: string };
 export interface SnapshotInspection {
   snapshot: Snapshot;
   contentId: string;
+  schemaVersion: "1.0.0";
   contentVersion: string;
   title: string;
+  description: string;
+  language: string;
+  authors: { name: string; url?: string }[];
+  license: string;
   courses: { id: string; title: string; modules: number; lessons: number }[];
+  manifest: Record<string, unknown>;
+  manifestBytes: number;
+  resources: InspectedResource[];
 }
+
+export type InspectedResource =
+  | {
+      path: string;
+      byteLength: number;
+      type: "json";
+      payload: Record<string, unknown>;
+    }
+  | { path: string; byteLength: number; type: "markdown"; payload: string };
 
 function unique(id: string, visited: Set<string>, file: string) {
   if (visited.has(id)) {
@@ -34,13 +51,17 @@ export async function inspectSnapshot(
   const snapshot = await source.resolve(address, signal);
   const structuralPaths = new Set(["repoacademy.json"]);
   const markdownPaths = new Set<string>();
+  const resources: InspectedResource[] = [];
+  const encoder = new TextEncoder();
+  let manifestBytes = 0;
   let totalBytes = 0;
   let moduleCount = 0;
   let lessonCount = 0;
 
   async function read(path: string, limit: number) {
     const text = await source.read(snapshot, path, limit, signal);
-    totalBytes += new TextEncoder().encode(text).byteLength;
+    const byteLength = encoder.encode(text).byteLength;
+    totalBytes += byteLength;
     if (totalBytes > 50 * 1024 * 1024) {
       throw new ContentError(
         "RACS-LIM-001",
@@ -48,7 +69,7 @@ export async function inspectSnapshot(
         path,
       );
     }
-    return text;
+    return { text, byteLength };
   }
 
   async function document(
@@ -57,7 +78,7 @@ export async function inspectSnapshot(
     expectedId?: string,
   ) {
     if (expectedId !== undefined) {
-      if (structuralPaths.has(path)) {
+      if (structuralPaths.has(path) || markdownPaths.has(path)) {
         throw new ContentError(
           "RACS-SEM-001",
           "Arquivo estrutural referenciado mais de uma vez.",
@@ -66,10 +87,11 @@ export async function inspectSnapshot(
       }
       structuralPaths.add(path);
     }
-    const data = parseContentJson(
-      await read(path, kind === "manifest" ? 256 * 1024 : 2 * 1024 * 1024),
+    const { text, byteLength } = await read(
       path,
+      kind === "manifest" ? 256 * 1024 : 2 * 1024 * 1024,
     );
+    const data = parseContentJson(text, path);
     if (
       kind === "manifest" &&
       data &&
@@ -115,6 +137,8 @@ export async function inspectSnapshot(
         path,
       );
     }
+    if (kind === "manifest") manifestBytes = byteLength;
+    else resources.push({ path, byteLength, type: "json", payload: result });
     return result;
   }
 
@@ -148,10 +172,23 @@ export async function inspectSnapshot(
         }
         const lesson = await document("lesson", lessonRef.path, lessonRef.id);
         const markdown = lesson.content as string;
+        if (structuralPaths.has(markdown)) {
+          throw new ContentError(
+            "RACS-STR-002",
+            "O recurso de teoria aponta para um arquivo estrutural.",
+            markdown,
+          );
+        }
         if (!markdownPaths.has(markdown)) {
           const theory = await read(markdown, 512 * 1024);
-          validateTheoryMarkdown(theory, markdown);
+          const payload = validateTheoryMarkdown(theory.text, markdown);
           markdownPaths.add(markdown);
+          resources.push({
+            path: markdown,
+            byteLength: theory.byteLength,
+            type: "markdown",
+            payload,
+          });
         }
       }
     }
@@ -179,8 +216,16 @@ export async function inspectSnapshot(
   return {
     snapshot,
     contentId: manifest.id,
+    schemaVersion: "1.0.0",
     contentVersion: manifest.contentVersion as string,
     title: manifest.title,
+    description: manifest.description as string,
+    language: manifest.language as string,
+    authors: manifest.authors as SnapshotInspection["authors"],
+    license: manifest.license as string,
     courses,
+    manifest,
+    manifestBytes,
+    resources,
   };
 }

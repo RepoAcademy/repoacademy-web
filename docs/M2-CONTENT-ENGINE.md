@@ -64,4 +64,14 @@ A inspeção agora interpreta a árvore do Markdown antes de aceitar o recorte t
 
 O lockfile fixa `react-markdown` 10.1.0, `remark-gfm` 4.0.1 e `rehype-sanitize` 6.0.0, bibliotecas previstas no ADR-0030. `unified` 11.0.5 e `remark-parse` 11.0.0 já integram esse pipeline e são declaradas diretamente para que a inspeção possa usar o mesmo parser fora de React. As cinco dependências diretas têm licença MIT.
 
-Na mesma configuração de Chrome e CSP, passaram os oito testes da suíte ampliada. Eles incluem renderização do perfil permitido sem requisições ao destino externo e rejeição do Markdown proibido antes de retornar um resumo da inspeção. HVA03 tem evidência local para os validadores Standalone e Markdown restrito no recorte teórico. Ainda é preciso revalidar no preview com conteúdo representativo e concluir HVA02, HVA04 e a integração à biblioteca.
+Na mesma configuração de Chrome e CSP, passaram os oito testes da suíte ampliada. Eles incluem renderização do perfil permitido sem requisições ao destino externo e rejeição do Markdown proibido antes de retornar um resumo da inspeção. HVA03 tem evidência local para os validadores Standalone e Markdown restrito no recorte teórico. Ainda é preciso revalidar no preview com conteúdo representativo e concluir HVA02 e HVA04.
+
+### Importação e biblioteca local
+
+As rotas `/explorar/importar` e `/biblioteca` já permitem verificar um repositório público, revisar metadados e confirmar a inclusão. O preparo valida todos os arquivos obrigatórios do recorte teórico antes de escrever na biblioteca. Cancelar ou falhar nessa etapa preserva o estado anterior.
+
+O banco `repoacademy`, schema físico inicial 1, usa Dexie 4.4.7 (Apache-2.0). A inclusão grava referência, entrada e caches separados em uma transação sem rede. A transação verifica a geração local e o estado de inclusão. A mesma revisão permanece única, versões distintas podem coexistir após confirmação e a mesma versão educacional com outro SHA produz conflito. Remoção lógica tem confirmação e permite readicionar a mesma revisão. O cache inicial tem teto lógico de 200 MiB e informa a falha de gravação sem descartar referências; a política de descarte e a recuperação seletiva seguem pendentes.
+
+No Chrome, sob a CSP de produção aplicada ao preview local e com as respostas GitHub simuladas, o fluxo preservou uma biblioteca vazia até a confirmação, atualizou outra aba após a gravação, manteve a inclusão após recarregar e permitiu remoção e readição sem duplicação. A suíte também verificou conflito, coexistência e reversão da transação numa falha de quota simulada. A tela de importação foi inspecionada em 390 px e 1.440 px sem rolagem horizontal. Os 11 testes de navegador passaram.
+
+A biblioteca lista e gerencia os conteúdos ativos e removidos. A navegação por cursos e aulas, a prova com repositórios educacionais independentes, a execução no preview autorizado e o descarte de cache ainda precisam de implementação ou evidência nos incrementos correspondentes.

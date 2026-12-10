@@ -33,6 +33,7 @@ async function stubRepository(page: Page) {
   const paths: string[] = [];
   const privacy: string[] = [];
   const replacements = new Map<string, string | number>();
+  const revision = { sha };
 
   await page.route(`${repoApi}**`, async (route) => {
     const url = route.request().url();
@@ -52,12 +53,15 @@ async function stubRepository(page: Page) {
               default_branch: "main",
               private: false,
             }
-          : { ref: "refs/heads/main", object: { type: "commit", sha } },
+          : {
+              ref: "refs/heads/main",
+              object: { type: "commit", sha: revision.sha },
+            },
       headers: cors,
     });
   });
   await page.route(`${raw}/**`, async (route) => {
-    expect(route.request().url()).toContain(`${raw}/${sha}/`);
+    expect(route.request().url()).toContain(`${raw}/${revision.sha}/`);
     const path = new URL(route.request().url()).pathname
       .split("/")
       .slice(4)
@@ -80,7 +84,7 @@ async function stubRepository(page: Page) {
       });
     }
   });
-  return { paths, privacy, replacements };
+  return { paths, privacy, replacements, revision };
 }
 
 async function openProbe(page: Page) {
@@ -269,4 +273,151 @@ test("a inspeção rejeita HTML no arquivo teórico antes de devolver o resumo",
   ).toEqual({
     error: { code: "RACS-SEC-003", file: "lessons/rede-local.md" },
   });
+});
+
+async function checkLibraryImport(page: Page) {
+  await page.goto("/explorar/importar");
+  await page.getByLabel("URL do repositório").fill(address);
+  await page.getByRole("button", { name: "Verificar conteúdo" }).click();
+}
+
+test("confirmar importa uma vez, atualiza outra aba e permite readição", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await stubRepository(page);
+  await checkLibraryImport(page);
+  await expect(
+    page.getByRole("heading", { name: "Uma rede pequena" }),
+  ).toBeFocused();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+
+  const second = await page.context().newPage();
+  await second.goto("/biblioteca");
+  await expect(second.getByText("Sua biblioteca está vazia.")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("Conteúdo adicionado");
+  const title = second.getByRole("heading", { name: "Uma rede pequena" });
+  await expect(title).toHaveCount(1);
+  await second.reload();
+  await expect(title).toHaveCount(1);
+
+  await checkLibraryImport(page);
+  await expect(page.getByRole("status")).toContainText(
+    "já está na sua biblioteca",
+  );
+  await expect(
+    page.getByRole("button", { name: "Adicionar à biblioteca", exact: true }),
+  ).toHaveCount(0);
+  await expect(title).toHaveCount(1);
+  await second.getByRole("button", { name: "Remover da biblioteca" }).click();
+  await second.getByRole("button", { name: "Confirmar remoção" }).click();
+  await expect(second.getByText("Sua biblioteca está vazia.")).toBeVisible();
+  await expect(second.getByText("Conteúdos removidos (1)")).toBeVisible();
+  await checkLibraryImport(page);
+  await page.getByRole("button", { name: "Readicionar à biblioteca" }).click();
+  await expect(page.getByRole("status")).toContainText("Conteúdo readicionado");
+  await expect(title).toHaveCount(1);
+});
+
+test("uma versão inválida ou com SHA conflitante preserva a anterior", async ({
+  page,
+}) => {
+  const { replacements, revision } = await stubRepository(page);
+  await checkLibraryImport(page);
+  await page
+    .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("Conteúdo adicionado");
+
+  revision.sha = "b".repeat(40);
+  replacements.set(
+    "lessons/rede-local.md",
+    '<iframe src="https://example.org"></iframe>',
+  );
+  await checkLibraryImport(page);
+  await expect(page.getByRole("alert")).toContainText("HTML do autor");
+  replacements.delete("lessons/rede-local.md");
+  await checkLibraryImport(page);
+  await expect(page.getByRole("status")).toContainText(
+    "versão com outro commit",
+  );
+  await expect(
+    page.getByRole("button", { name: "Adicionar à biblioteca", exact: true }),
+  ).toHaveCount(0);
+
+  const manifest = await record("repoacademy.json");
+  replacements.set(
+    "repoacademy.json",
+    JSON.stringify({ ...manifest, contentVersion: "1.1.0" }),
+  );
+  await checkLibraryImport(page);
+  await expect(page.getByRole("status")).toContainText(
+    "As duas versões ficarão disponíveis",
+  );
+  await page
+    .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("Conteúdo adicionado");
+  await page.getByRole("link", { name: "Abrir biblioteca" }).click();
+  const active = page.getByRole("list", { name: "Conteúdos ativos" });
+  await expect(
+    active.getByRole("heading", { name: "Uma rede pequena" }),
+  ).toHaveCount(2);
+  await expect(active.getByText(/Versão 1\.0\.0/)).toBeVisible();
+  await expect(active.getByText(/Versão 1\.1\.0/)).toBeVisible();
+});
+
+test("uma falha de escrita reverte referência, caches e entrada no IndexedDB", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const add = IDBObjectStore.prototype.add;
+    IDBObjectStore.prototype.add = function (value, key) {
+      if (this.name === "libraryEntries")
+        throw new DOMException("Falha de quota simulada", "QuotaExceededError");
+      return add.call(this, value, key);
+    };
+  });
+  await stubRepository(page);
+  await checkLibraryImport(page);
+  await page
+    .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+    .click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Não foi possível salvar",
+  );
+  const counts = await page.evaluate(
+    () =>
+      new Promise<number[]>((resolve, reject) => {
+        const request = indexedDB.open("repoacademy");
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const stores = [
+            "contentReferences",
+            "libraryEntries",
+            "manifestCache",
+            "resourceCache",
+          ];
+          const transaction = db.transaction(stores, "readonly");
+          const counters = stores.map((store) =>
+            transaction.objectStore(store).count(),
+          );
+          transaction.oncomplete = () => {
+            db.close();
+            resolve(counters.map((counter) => counter.result));
+          };
+          transaction.onabort = () => {
+            db.close();
+            reject(transaction.error);
+          };
+        };
+      }),
+  );
+  expect(counts).toEqual([0, 0, 0, 0]);
 });

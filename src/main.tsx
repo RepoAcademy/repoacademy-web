@@ -1,46 +1,69 @@
-import { StrictMode } from "react";
+import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Link, Route, Routes } from "react-router";
+import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router";
 import styles from "./app.module.css";
+
+const ImportPage = lazy(() => import("./library/ImportPage"));
+const LibraryPage = lazy(() => import("./library/LibraryPage"));
 
 function App() {
   return (
-    <main className={styles.content}>
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <>
-              <h1>RepoAcademy</h1>
-              <p>Aprendizagem guiada a partir de repositórios abertos.</p>
-              <Link to="/sobre">Sobre o projeto</Link>
-            </>
-          }
-        />
-        <Route
-          path="/sobre"
-          element={
-            <>
-              <h1>Sobre o RepoAcademy</h1>
-              <p>
-                Uma plataforma de estudo com conteúdo aberto e acesso sem
-                cadastro.
-              </p>
-              <Link to="/">Voltar ao início</Link>
-            </>
-          }
-        />
-        <Route
-          path="*"
-          element={
-            <>
-              <h1>Página não encontrada</h1>
-              <Link to="/">Voltar ao início</Link>
-            </>
-          }
-        />
-      </Routes>
-    </main>
+    <>
+      <a href="#conteudo" className={styles.skip}>
+        Ir para o conteúdo
+      </a>
+      <header className={styles.header}>
+        <div className={styles.shell}>
+          <Link to="/" className={styles.brand}>
+            RepoAcademy
+          </Link>
+          <nav aria-label="Navegação principal">
+            <NavLink to="/biblioteca">Biblioteca</NavLink>
+            <NavLink to="/explorar/importar">Importar</NavLink>
+          </nav>
+        </div>
+      </header>
+      <main id="conteudo" className={styles.content} tabIndex={-1}>
+        <Suspense fallback={<p role="status">Carregando…</p>}>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <>
+                  <h1>RepoAcademy</h1>
+                  <p>Aprendizagem guiada a partir de repositórios abertos.</p>
+                  <Link to="/sobre">Sobre o projeto</Link>
+                </>
+              }
+            />
+            <Route path="/explorar/importar" element={<ImportPage />} />
+            <Route path="/biblioteca" element={<LibraryPage />} />
+            <Route
+              path="/sobre"
+              element={
+                <>
+                  <h1>Sobre o RepoAcademy</h1>
+                  <p>
+                    Uma plataforma de estudo com conteúdo aberto e acesso sem
+                    cadastro.
+                  </p>
+                  <Link to="/">Voltar ao início</Link>
+                </>
+              }
+            />
+            <Route
+              path="*"
+              element={
+                <>
+                  <h1>Página não encontrada</h1>
+                  <Link to="/">Voltar ao início</Link>
+                </>
+              }
+            />
+          </Routes>
+        </Suspense>
+      </main>
+    </>
   );
 }
 
