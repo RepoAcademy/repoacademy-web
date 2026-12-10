@@ -1,8 +1,8 @@
 # Estado do projeto
 
-Atualização: 08/12/2026
+Atualização: 10/12/2026
 
-- Fase: planejamento documental de M0 concluído em 08/12/2026. M1 — Fundação técnica aguarda autorização do idealizador.
+- Fase: planejamento documental de M0 concluído em 08/12/2026. M1 — Fundação técnica autorizada pelo idealizador e iniciada em 10/12/2026.
 - M0.1: TAP aprovado pelo idealizador (27/11/2026).
 - M0.2: Visão do Produto aprovada pelo idealizador (27/11/2026).
 - M0.3: Engenharia de Requisitos (RA-DOC-003 v1.0.0) aprovada pelo idealizador (05/12/2026). Versão vigente v1.1.1.
@@ -69,7 +69,7 @@ Atualização: 08/12/2026
 - M0.12: Roadmap de Implementação ([RA-DOC-012 v1.0.0](11-ROADMAP.md)) aprovado integralmente pelo idealizador em 08/12/2026. Consolida M0.12.1–M0.12.4, incrementos, backlog candidato, critérios, Quality Gates, pendências e preparação do beta em M9 e da versão estável em M10.
 - M0.13: [Registro de Riscos (RA-DOC-013 v1.0.0)](12-RISK-REGISTER.md) aprovado integralmente pelo idealizador em 08/12/2026. Inventário de 24 riscos abertos e vínculos com 34 ameaças. As avaliações residuais aguardam evidências.
 - M0.14: [Estratégia de Releases (RA-DOC-014 v1.0.0)](13-RELEASE-STRATEGY.md) aprovada integralmente pelo idealizador em 08/12/2026. Define canais, suporte, promoção sob QG004 e recuperação compatível com os dados locais.
-- Implementação: não iniciada.
+- Implementação: fundação inicial validada no PR e em preview. Aceite do idealizador pendente. Consulte as [evidências de M1](M1-FOUNDATION.md).
 
 ## Linha de base
 
@@ -173,7 +173,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-A próxima decisão do idealizador é autorizar o início de M1 — Fundação técnica. Após autorização, seguir o [roadmap](11-ROADMAP.md), acompanhar os [riscos](12-RISK-REGISTER.md) e validar as condições de preview e promoção da [estratégia de releases](13-RELEASE-STRATEGY.md).
+O [PR de M1](https://github.com/RepoAcademy/repoacademy-web/pull/1) reúne as evidências de build, CI e proteção de `main`. O primeiro build na Vercel ficou em estágio sem domínio de produção. HVA08 foi verificada no preview protegido, com abertura direta, recarregamento e cabeçalhos confirmados. M1 está pronto para o aceite do idealizador. A próxima etapa após o aceite é M2 — Especificação e motor de conteúdos, conforme o [roadmap](11-ROADMAP.md). Consulte [M1 — Fundação técnica](M1-FOUNDATION.md).
 
 ## Estado do GitHub
 

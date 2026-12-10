@@ -8,7 +8,7 @@ O RepoAcademy integra trilhas, atividades interativas, flashcards, repetição e
 
 ## Estado do projeto
 
-Planejamento documental de M0 concluído com 14 de 14 documentos aprovados. M1 — Fundação técnica aguarda autorização do idealizador.
+Planejamento documental de M0 concluído com 14 de 14 documentos aprovados. M1 — Fundação técnica iniciada em 10/12/2026. Consulte o estado do projeto para acompanhar a validação.
 
 - [Documentação de engenharia](docs/README.md)
 - [Termo de Abertura](docs/00-PROJECT-CHARTER.md)
@@ -17,7 +17,19 @@ Planejamento documental de M0 concluído com 14 de 14 documentos aprovados. M1 �
 - [Contribuição](CONTRIBUTING.md)
 - [Política de segurança](SECURITY.md)
 
-Arquitetura aprovada: monólito modular client-side, React, TypeScript, Vite, IndexedDB/Dexie, LocalStorage, FSRS, GitHub REST + Raw e hospedagem Vercel. Consulte [RA-DOC-006](docs/05-SOFTWARE-ARCHITECTURE.md) e [ADRs](docs/adr/README.md). [Especificação de Conteúdos RA-DOC-007 v1.0.0](docs/06-CONTENT-SPECIFICATION.md) aprovada; [Modelagem de Dados RA-DOC-008 v1.0.0](docs/07-DATA-MODEL.md) aprovada; [Design UI/UX RA-DOC-009 v1.0.0](docs/08-UI-UX-DESIGN.md) aprovado; [Estratégia de Testes RA-DOC-010 v1.0.1](docs/09-TEST-STRATEGY.md) aprovada; [Segurança RA-DOC-011 v1.0.0](docs/10-SECURITY.md) aprovada. [Roadmap de Implementação RA-DOC-012 v1.0.0](docs/11-ROADMAP.md) aprovado. [Registro de Riscos RA-DOC-013 v1.0.0](docs/12-RISK-REGISTER.md) aprovado. [Estratégia de Releases RA-DOC-014 v1.0.0](docs/13-RELEASE-STRATEGY.md) aprovada. Implementação e validação técnica pendentes.
+Arquitetura aprovada: monólito modular client-side, React, TypeScript, Vite, IndexedDB/Dexie, LocalStorage, FSRS, GitHub REST + Raw e hospedagem Vercel. Consulte [RA-DOC-006](docs/05-SOFTWARE-ARCHITECTURE.md) e [ADRs](docs/adr/README.md). [Especificação de Conteúdos RA-DOC-007 v1.0.0](docs/06-CONTENT-SPECIFICATION.md) aprovada; [Modelagem de Dados RA-DOC-008 v1.0.0](docs/07-DATA-MODEL.md) aprovada; [Design UI/UX RA-DOC-009 v1.0.0](docs/08-UI-UX-DESIGN.md) aprovado; [Estratégia de Testes RA-DOC-010 v1.0.1](docs/09-TEST-STRATEGY.md) aprovada; [Segurança RA-DOC-011 v1.0.0](docs/10-SECURITY.md) aprovada. [Roadmap de Implementação RA-DOC-012 v1.0.0](docs/11-ROADMAP.md) aprovado. [Registro de Riscos RA-DOC-013 v1.0.0](docs/12-RISK-REGISTER.md) aprovado. [Estratégia de Releases RA-DOC-014 v1.0.0](docs/13-RELEASE-STRATEGY.md) aprovada.
+
+## Desenvolvimento local
+
+Com Node.js 24.20.0 (`nvm use`) e npm 11:
+
+```sh
+npm ci
+npm run dev
+```
+
+`npm run check` executa formatação, lint, tipagem e build. Após o build, `npm run preview` serve o resultado localmente.
+Para verificar acesso direto e recarregamento de `/sobre`, instale o navegador com `npx playwright install chromium` e execute `npm run test:e2e`.
 
 ## Licenciamento
 

@@ -1,0 +1,11 @@
+:global(body) {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.content {
+  max-inline-size: 48rem;
+  margin-inline: auto;
+  padding: 2rem 1.25rem;
+}
