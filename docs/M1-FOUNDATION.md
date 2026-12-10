@@ -14,10 +14,10 @@ O idealizador autorizou o início de M1 em 10/12/2026. O [roadmap aprovado](11-R
 | Critério | Estado |
 |---|---|
 | Instalação, tipagem e build | `npm ci` e `npm run check` concluídos no workspace e em cópia isolada sem dependências ou artefatos preexistentes, com Node.js 24.20.0 e npm 11.19.0. A auditoria da instalação reportou zero vulnerabilidades. Instalação e build reproduzidos no checkout do [PR #1](https://github.com/RepoAcademy/repoacademy-web/pull/1). |
-| Acesso direto e recarregamento | Cenário Playwright passou no build local com Google Chrome 157.0.8103.78, em cópia isolada com o canal `chrome`. Verificação da URL e dos cabeçalhos da Vercel pendente. |
+| Acesso direto e recarregamento | Cenário Playwright passou no build local, em CI e no preview protegido. No preview, `/sobre` respondeu 200 na abertura direta e no recarregamento. Navegação para a raiz e retorno pelo histórico funcionaram. |
 | CI e proteção de `main` | [Regra ativa](https://github.com/RepoAcademy/repoacademy-web/rules/29193712) exige PR, resolução de conversas e check `Qualidade da SPA` do GitHub Actions. Bloqueia exclusão e force push. O mantenedor único faz a revisão manual. O mínimo de aprovações formais no GitHub é zero para permitir a manutenção individual. |
-| Preview e HVA08 | Preview protegido criado e build estático concluído na Vercel. A URL do preview redirecionou ao login em sessão anônima. A verificação autenticada de navegação e cabeçalhos segue pendente. |
-| QG003 | Aberto até registrar as evidências e submeter o marco ao idealizador. |
+| Preview e HVA08 | Verificada no commit `0a9884704e8f1bfe25e97113f5d688b28bb02ade`. O preview exige autenticação, entregou os cabeçalhos versionados e serviu a SPA estática. O primeiro build ficou em estágio sem domínio de produção. |
+| QG003 | Evidências de M1 reunidas. Aceite formal do idealizador pendente. |
 
 ### Verificação do check obrigatório
 
@@ -31,7 +31,22 @@ Em 10/12/2026 foi criado o projeto `repoacademy-web` no plano Hobby. A configura
 
 O idealizador autorizou um primeiro build em estágio. O [build em estágio](https://vercel.com/samuel-0vs-projects/repoacademy-web/CYPL4KaYvwcZ5tY7gBTTbsTeUYvU) recebeu a classificação Production e foi criado com `--skip-domain`. A CLI informou `productionUrl: null`, a API retornou `alias: []`, os dois aliases esperados responderam 404 e a URL gerada respondeu 302 sem autenticação. A consulta ao projeto retornou `targets: {}`. A promoção permanece uma ação explícita do mantenedor.
 
-O [deployment de Preview](https://vercel.com/samuel-0vs-projects/repoacademy-web/9q8BtW8B8NTffVJXTchvxi6N6mv4) ficou `READY`, com autenticação ativa. O estágio e o preview usaram os mesmos arquivos versionados do commit `0a9884704e8f1bfe25e97113f5d688b28bb02ade`. O build em ambos instalou dependências com `npm ci` e a auditoria dessa instalação reportou zero vulnerabilidades. O acesso anônimo direto a `/sobre` no [preview](https://repoacademy-5695raaa3-samuel-0vs-projects.vercel.app/sobre) recebeu 302 para login. A CLI não obteve acesso autenticado por padrão, e o teste no Chrome chegou à tela de login. A verificação dos cabeçalhos da aplicação e do recarregamento depende de uma sessão de teste autenticada.
+O [deployment de Preview](https://vercel.com/samuel-0vs-projects/repoacademy-web/9q8BtW8B8NTffVJXTchvxi6N6mv4) ficou `READY`, com autenticação ativa. O estágio e o preview usaram os mesmos arquivos versionados do commit `0a9884704e8f1bfe25e97113f5d688b28bb02ade`. O build em ambos instalou dependências com `npm ci` e a auditoria dessa instalação reportou zero vulnerabilidades.
+
+### Resultado de HVA08
+
+Em 10/12/2026, no [preview protegido](https://repoacademy-5695raaa3-samuel-0vs-projects.vercel.app/sobre), o acesso anônimo a `/sobre` retornou 302 para login. Com a credencial de automação temporária autorizada pelo idealizador, requisições a `/` e `/sobre` retornaram 200. Um caminho de asset inexistente retornou 404. Playwright com Google Chrome 157.0.8103.78 confirmou acesso direto, recarregamento, navegação para a raiz e retorno pelo histórico, sem erro de execução da página. O teste usou as respostas do preview e restringiu a credencial à sua origem.
+
+| Cabeçalho em `/sobre` | Valor observado |
+|---|---|
+| `Content-Security-Policy` | Igual ao `vercel.json` do commit testado, incluindo `script-src 'self'`, `frame-src 'none'` e `frame-ancestors 'none'`. |
+| `X-Content-Type-Options` | `nosniff` |
+| `X-Frame-Options` | `DENY` |
+| `Referrer-Policy` | `no-referrer` |
+| `Permissions-Policy` | `camera=(), geolocation=(), microphone=()` |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains; preload`, entregue pela Vercel no domínio de preview. |
+
+A credencial temporária foi revogada. A API confirmou zero credenciais de automação restantes e a repetição da requisição com a credencial revogada retornou 302. A validação de cabeçalhos deverá ser repetida na origem pública antes da publicação. M2 deve validar Ajv Standalone e Markdown restrito sob a CSP, conforme o roadmap.
 
 ## Dependências diretas
 

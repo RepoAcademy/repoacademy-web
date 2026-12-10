@@ -69,7 +69,7 @@ Atualização: 10/12/2026
 - M0.12: Roadmap de Implementação ([RA-DOC-012 v1.0.0](11-ROADMAP.md)) aprovado integralmente pelo idealizador em 08/12/2026. Consolida M0.12.1–M0.12.4, incrementos, backlog candidato, critérios, Quality Gates, pendências e preparação do beta em M9 e da versão estável em M10.
 - M0.13: [Registro de Riscos (RA-DOC-013 v1.0.0)](12-RISK-REGISTER.md) aprovado integralmente pelo idealizador em 08/12/2026. Inventário de 24 riscos abertos e vínculos com 34 ameaças. As avaliações residuais aguardam evidências.
 - M0.14: [Estratégia de Releases (RA-DOC-014 v1.0.0)](13-RELEASE-STRATEGY.md) aprovada integralmente pelo idealizador em 08/12/2026. Define canais, suporte, promoção sob QG004 e recuperação compatível com os dados locais.
-- Implementação: fundação inicial em andamento. SPA mínima, build estático, configuração de CI e preparação do preview nos arquivos do repositório. Acompanhe as [evidências de M1](M1-FOUNDATION.md).
+- Implementação: fundação inicial validada no PR e em preview. Aceite do idealizador pendente. Consulte as [evidências de M1](M1-FOUNDATION.md).
 
 ## Linha de base
 
@@ -173,7 +173,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-O [PR de M1](https://github.com/RepoAcademy/repoacademy-web/pull/1) está aberto em rascunho. O GitHub Actions passou e a proteção de `main` está ativa. Na Vercel, o primeiro build ficou em estágio sem domínio de produção, e o preview protegido está disponível. Falta validar a navegação e os cabeçalhos da aplicação com acesso autenticado. O aceite do marco depende das evidências do [roadmap](11-ROADMAP.md) e do registro em [M1 — Fundação técnica](M1-FOUNDATION.md).
+O [PR de M1](https://github.com/RepoAcademy/repoacademy-web/pull/1) reúne as evidências de build, CI e proteção de `main`. O primeiro build na Vercel ficou em estágio sem domínio de produção. HVA08 foi verificada no preview protegido, com abertura direta, recarregamento e cabeçalhos confirmados. M1 está pronto para o aceite do idealizador. A próxima etapa após o aceite é M2 — Especificação e motor de conteúdos, conforme o [roadmap](11-ROADMAP.md). Consulte [M1 — Fundação técnica](M1-FOUNDATION.md).
 
 ## Estado do GitHub
 
