@@ -9,10 +9,10 @@ O idealizador aceitou M1 e autorizou a continuidade em 10/12/2026. A fundação 
 | M2-A | HVA01 confirmada no Chrome com leitura REST/Raw sem credenciais. | Reutilizar a estratégia REST/Raw no ensaio com cursos reais. |
 | M2-B | Contrato estrutural candidato publicado em `repoacademy-spec` no commit `0a5d55c`. | Ampliar o contrato conforme os recursos educacionais entrarem no fluxo. |
 | M2-C | Importação, biblioteca, estrutura de curso e leitura de Markdown do cache verificadas localmente no recorte teórico. | Validar o fluxo em preview com origens reais e concluir HVA03/HVA04, incluindo disponibilidade e descarte do cache. |
-| M2-D | Pendente. Os exemplos do contrato já servem de fixture local. | Preparar o curso inicial de Redes de Computadores, o template de autoria e o segundo conteúdo independente para HVA02. |
+| M2-D | Guia de uso preparado e validado localmente como candidato a curso de referência. | Decidir a substituição do curso oficial, depois publicar o candidato autorizado. O template e o segundo conteúdo independente continuam pendentes para HVA02. |
 | M2-E | Pendente de um curso de referência revisado e aprovado. | Preparar e validar a primeira entrada do catálogo curado. |
 
-**Próximo passo de execução.** Preparar o primeiro recorte autoral de Redes de Computadores com o contrato fixado, para substituir as fixtures simuladas no ensaio de ponta a ponta. A publicação dos repositórios de conteúdo e o deploy do preview seguem os respectivos aceites do idealizador.
+**Próximo passo de execução.** Revisar a proposta de mudança em M2-D. Com a decisão registrada e a publicação autorizada, usar a revisão pública do curso no ensaio de ponta a ponta. A publicação dos repositórios de conteúdo e o deploy do preview seguem os respectivos aceites do idealizador.
 
 ## M2-A — Distribuição pública sem credenciais
 
@@ -93,3 +93,13 @@ A biblioteca lista e gerencia os conteúdos ativos e removidos. A prova com repo
 A biblioteca abre a visão geral do conteúdo, a estrutura do curso e a aula teórica, nas rotas RUX014, RUX016 e RUX017. As URLs preservam a revisão escolhida. A estrutura mantém a ordem de módulos e aulas do autor, e a aula oferece anterior e próxima quando aplicável. O navegador lê apenas a revisão ativa e revalida a estrutura e o Markdown recuperados do cache antes de renderizar. Material ausente, corrompido ou marcado como removido tem estado explícito e acesso de volta à biblioteca. O recorte consulta conteúdo, sem iniciar o registro de posição ou conclusão de M3.
 
 Os 13 testes no Chrome verificaram acesso, navegação e recarregamento usando o IndexedDB sem novas consultas ao GitHub depois da importação. O ensaio também confirmou a atualização quando a revisão é removida em outra aba e a rejeição de Markdown corrompido sem remover a entrada da biblioteca. A evidência ainda usa repositório simulado e o preview local com a CSP da aplicação.
+
+## M2-D — Proposta de curso de referência
+
+**Proposta v0.1, registrada em 10/12/2026, aguardando decisão.** Usar **Primeiros passos no RepoAcademy** como curso de referência em lugar de Redes de Computadores. O guia ensina o fluxo que o piloto precisa observar: escolher o repositório, conferir a prévia, importar, navegar e distinguir versões. O README pode ser lido antes da importação e orienta o primeiro acesso, evitando depender do próprio curso para descobrir como importá-lo.
+
+A proposta altera a escolha registrada no [escopo do MVP](03-MVP-SCOPE.md), em DES157 na [especificação de conteúdos](06-CONTENT-SPECIFICATION.md) e no [roadmap de ativação dos repositórios](11-ROADMAP.md#m0124--estrutura-e-ativação-dos-repositórios). Se aprovada, versionar essas revisões com histórico. Manter um segundo conteúdo de assunto independente para HVA02 e manter os critérios do MVP. Questões, flashcards e demais recursos exigidos pelo MVP deverão ser exercitados conforme o suporte do motor.
+
+**Candidato preparado.** `course-repoacademy-guide`, versão educacional `0.1.0`, RACS `1.0.0`, conteúdo autoral em português sob CC BY 4.0. Commit local `ee4ca800a5f5a6d429bb82858814621a2ea3a6d0`. Contém dois módulos e quatro aulas teóricas, com prática orientada em Markdown.
+
+**Evidência.** O build local da aplicação no commit `e65359f` importou os arquivos do candidato no Google Chrome 157.0.8103.78 sob a CSP de produção, com REST e Raw simulados. A confirmação salvou o curso no IndexedDB. As quatro aulas foram abertas na ordem prevista e a última foi recarregada. Houve 14 requisições simuladas na importação e nenhuma consulta ao GitHub durante a leitura. O ensaio confirma a compatibilidade do candidato com o recorte atual e mantém HVA02 e a verificação em preview como pendências.

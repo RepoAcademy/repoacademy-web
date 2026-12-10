@@ -173,7 +173,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-M1 foi aceito e integrado no [PR #1](https://github.com/RepoAcademy/repoacademy-web/pull/1). HVA08 foi verificada no preview protegido. M2-A confirmou a leitura pública sem credenciais nas condições de HVA01. O contrato candidato de M2-B foi publicado para revisão no [repoacademy-spec, commit 0a5d55c](https://github.com/RepoAcademy/repoacademy-spec/tree/0a5d55c6fdf67a4ef8f89ae20c0fcdfd471a0035). O recorte teórico de M2-C já percorre biblioteca, curso e aula a partir dos arquivos salvos no IndexedDB. A evidência no Chrome usou respostas do GitHub simuladas. A próxima entrega é preparar o curso de referência de M2-D e exercitar o fluxo em preview com origens reais. Consulte a [retomada de M2](M2-CONTENT-ENGINE.md#retomada-de-m2) e o [roadmap](11-ROADMAP.md).
+M1 foi aceito e integrado no [PR #1](https://github.com/RepoAcademy/repoacademy-web/pull/1). HVA08 foi verificada no preview protegido. M2-A confirmou a leitura pública sem credenciais nas condições de HVA01. O contrato candidato de M2-B foi publicado para revisão no [repoacademy-spec, commit 0a5d55c](https://github.com/RepoAcademy/repoacademy-spec/tree/0a5d55c6fdf67a4ef8f89ae20c0fcdfd471a0035). O recorte teórico de M2-C já percorre biblioteca, curso e aula a partir dos arquivos salvos no IndexedDB. Em M2-D, o candidato **Primeiros passos no RepoAcademy** passou no ensaio local, e a proposta de adotá-lo como curso de referência aguarda decisão. Consulte a [retomada de M2](M2-CONTENT-ENGINE.md#retomada-de-m2) e o [roadmap](11-ROADMAP.md).
 
 ## Estado do GitHub
 
