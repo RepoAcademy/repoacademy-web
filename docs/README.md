@@ -25,4 +25,4 @@ Consulte [PROJECT-STATUS.md](PROJECT-STATUS.md) para retomar o trabalho. Os 14 d
 
 Registros de execução: [M1 — Fundação técnica](M1-FOUNDATION.md) e [M2 — Especificação e motor de conteúdos](M2-CONTENT-ENGINE.md). O registro de M2 inclui [estado por incremento](M2-CONTENT-ENGINE.md#retomada-de-m2), [integração à main](M2-CONTENT-ENGINE.md#integração-à-main), [testes locais de recuperação e descarte](M2-CONTENT-ENGINE.md#recuperação-seletiva-e-descarte-automático) e [revalidação no preview protegido](M2-CONTENT-ENGINE.md#revalidação-do-build-no-preview-protegido).
 
-O registro de [M3 — Ambiente de aprendizagem](M3-LEARNING.md) acompanha a conclusão de aulas, a retomada da posição e as evidências de HVA05.
+O [relatório de M3 — Ambiente de aprendizagem](M3-LEARNING.md) reúne conclusão de aulas, retomada de trilhas, vídeo sob demanda e as evidências de HVA05, HVA09 e HVA10.

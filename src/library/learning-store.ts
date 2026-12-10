@@ -189,3 +189,16 @@ export function observeLessonLearning({
     db.lessonProgress.get([snapshotKey, courseId, lessonId]),
   );
 }
+
+export function observeTrailLearning(snapshotKey: string, courseIds: string[]) {
+  return liveQuery(() =>
+    db.transaction("r", db.studyPositions, db.lessonProgress, async () => {
+      const keys = courseIds.map((id): [string, string] => [snapshotKey, id]);
+      const [positions, progress] = await Promise.all([
+        db.studyPositions.bulkGet(keys),
+        db.lessonProgress.where("[snapshotKey+courseId]").anyOf(keys).toArray(),
+      ]);
+      return { positions, progress };
+    }),
+  );
+}

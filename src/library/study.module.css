@@ -140,3 +140,20 @@
 .completion {
   margin-block-start: 2rem;
 }
+
+.video + .video {
+  margin-block-start: 1.5rem;
+}
+
+.player {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 200px;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: var(--surface-muted);
+}
+
+.outline {
+  padding: 0 1rem 1rem;
+}

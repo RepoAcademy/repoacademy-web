@@ -1,5 +1,6 @@
 import * as validators from "@repoacademy/spec/dist/validators.cjs";
 import { ContentError } from "./contracts";
+import { lessonVideos } from "./youtube";
 
 export type DocumentKind =
   "manifest" | "course" | "module" | "lesson" | "trail";
@@ -49,7 +50,7 @@ export function validateRacsDocument(
   return result;
 }
 
-export function validateTheoryDocument(
+export function validateLearningDocument(
   kind: DocumentKind,
   data: unknown,
   path: string,
@@ -60,14 +61,14 @@ export function validateTheoryDocument(
     result.cover !== undefined ||
     result.assets !== undefined ||
     result.activities !== undefined ||
-    result.flashcards !== undefined ||
-    result.videos !== undefined
+    result.flashcards !== undefined
   ) {
     throw new ContentError(
       "RACS-VER-002",
-      "Este recorte cobre aulas teóricas sem inventário de mídias.",
+      "Este recorte cobre teoria e YouTube sem inventário de mídias.",
       path,
     );
   }
+  if (kind === "lesson") lessonVideos(result.videos, path);
   return result;
 }

@@ -1,0 +1,47 @@
+import { useEffect, useState } from "react";
+import { applyTheme, readTheme, themeKey } from "./device-theme";
+import type { Theme } from "./device-theme";
+
+export default function SettingsPage() {
+  const [theme, setTheme] = useState(readTheme);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    function sync(event: StorageEvent) {
+      if (event.key === themeKey || event.key === null) setTheme(readTheme());
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+
+  function change(next: Theme) {
+    setTheme(next);
+    applyTheme(next);
+    try {
+      localStorage.setItem(themeKey, JSON.stringify({ theme: next }));
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  return (
+    <section>
+      <h1>Configurações</h1>
+      <label htmlFor="device-theme">Tema visual</label>{" "}
+      <select
+        id="device-theme"
+        value={theme}
+        onChange={(event) => change(event.target.value as Theme)}
+      >
+        <option value="system">Do sistema</option>
+        <option value="light">Claro</option>
+        <option value="dark">Escuro</option>
+      </select>
+      {failed && (
+        <p role="alert">
+          O tema foi aplicado nesta aba, mas não pôde ser salvo.
+        </p>
+      )}
+    </section>
+  );
+}

@@ -23,3 +23,20 @@ test("abre uma rota interna diretamente, recarrega e navega sem cadastro", async
     page.getByRole("heading", { name: "Sobre o RepoAcademy" }),
   ).toBeVisible();
 });
+
+test("persiste tema explícito e retorna ao tema do sistema", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/configuracoes");
+  const theme = page.getByLabel("Tema visual");
+  await expect(theme).toHaveValue("system");
+  await theme.selectOption("light");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+  await page.reload();
+  await expect(theme).toHaveValue("light");
+  await theme.selectOption("dark");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await theme.selectOption("system");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light dark");
+});

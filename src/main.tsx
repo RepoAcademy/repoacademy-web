@@ -2,12 +2,15 @@ import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router";
 import styles from "./app.module.css";
+import { applyTheme, readTheme, themeKey } from "./settings/device-theme";
 import { snapshotRoute } from "./library/study-routes";
 
 const ImportPage = lazy(() => import("./library/ImportPage"));
 const CatalogPage = lazy(() => import("./catalog/CatalogPage"));
 const LibraryPage = lazy(() => import("./library/LibraryPage"));
 const StudyPage = lazy(() => import("./library/StudyPage"));
+
+const SettingsPage = lazy(() => import("./settings/SettingsPage"));
 
 function App() {
   return (
@@ -26,6 +29,7 @@ function App() {
             </NavLink>
             <NavLink to="/biblioteca">Biblioteca</NavLink>
             <NavLink to="/explorar/importar">Importar</NavLink>
+            <NavLink to="/configuracoes">Configurações</NavLink>
           </nav>
         </div>
       </header>
@@ -48,8 +52,13 @@ function App() {
               path="/explorar/:provider/:repositoryId/:contentId"
               element={<CatalogPage />}
             />
+            <Route path="/configuracoes" element={<SettingsPage />} />
             <Route path="/biblioteca" element={<LibraryPage />} />
             <Route path={snapshotRoute} element={<StudyPage />} />
+            <Route
+              path={`${snapshotRoute}/trilhas/:trailId`}
+              element={<StudyPage />}
+            />
             <Route
               path={`${snapshotRoute}/cursos/:courseId`}
               element={<StudyPage />}
@@ -89,6 +98,11 @@ function App() {
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Elemento raiz da aplicação ausente.");
+
+applyTheme(readTheme());
+window.addEventListener("storage", (event) => {
+  if (event.key === themeKey || event.key === null) applyTheme(readTheme());
+});
 
 createRoot(root).render(
   <StrictMode>

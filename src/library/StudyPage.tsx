@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
+import { LessonVideos } from "./LessonVideos";
+import { TrailStudy } from "./TrailStudy";
 import { TheoryLesson } from "../content/TheoryLesson";
 import { ContentError } from "../content/contracts";
 import type { LessonAdmission } from "./learning-contracts";
 import { observeStudy } from "./observe-study";
 import type { StudyResult } from "./read-study";
 import { recoverStudy } from "./study-cache";
-import { coursePath, lessonPath, parseStudyRoute } from "./study-routes";
+import {
+  coursePath,
+  lessonPath,
+  parseStudyRoute,
+  trailPath,
+} from "./study-routes";
 import { CourseLessons, LessonCompletion } from "./StudyProgress";
 import styles from "./study.module.css";
 
@@ -58,6 +65,48 @@ function Unavailable({
       )}
       <Link to="/biblioteca">Voltar à biblioteca</Link>
     </section>
+  );
+}
+
+function LessonOutline({
+  snapshotKey,
+  base,
+  courseId,
+}: {
+  snapshotKey: string;
+  base: string;
+  courseId: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [result, setResult] = useState<StudyResult>();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    return observeStudy(
+      snapshotKey,
+      { kind: "course", courseId },
+      setResult,
+      () => setFailed(true),
+    );
+  }, [open, snapshotKey, courseId]);
+  return (
+    <details
+      className={styles.module}
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary>Aulas do curso</summary>
+      {open && (
+        <div className={styles.outline}>
+          {result?.kind === "course" ? (
+            <CourseLessons base={base} result={result} />
+          ) : failed || result?.kind === "unavailable" ? (
+            <p>Estrutura do curso indisponível nesta cópia.</p>
+          ) : (
+            <p role="status">Carregando aulas…</p>
+          )}
+        </div>
+      )}
+    </details>
   );
 }
 
@@ -144,6 +193,21 @@ function StudyView({ route }: { route: Route }) {
           {result.reference.contentVersion} ·{" "}
           <code>{result.reference.commitSha.slice(0, 12)}</code>
         </p>
+        {result.trails.length > 0 && (
+          <section aria-labelledby="saved-trails" className={styles.section}>
+            <h2 id="saved-trails">Trilhas</h2>
+            <ul className={styles.rows}>
+              {result.trails.map((trail) => (
+                <li key={trail.id}>
+                  <h3>
+                    <Link to={trailPath(base, trail.id)}>{trail.title}</Link>
+                  </h3>
+                  <p>{trail.description}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section aria-labelledby="saved-courses" className={styles.section}>
           <h2 id="saved-courses">Cursos</h2>
           <ul className={styles.rows}>
@@ -157,6 +221,20 @@ function StudyView({ route }: { route: Route }) {
             ))}
           </ul>
         </section>
+      </section>
+    );
+  }
+
+  if (result.kind === "trail") {
+    return (
+      <section className={styles.study}>
+        <nav className={styles.context} aria-label="Caminho da trilha">
+          <Link to={base}>{result.reference.title}</Link>
+        </nav>
+        <h1 ref={heading} tabIndex={-1}>
+          {result.trail.title}
+        </h1>
+        <TrailStudy base={base} result={result} />
       </section>
     );
   }
@@ -186,9 +264,36 @@ function StudyView({ route }: { route: Route }) {
       <h1 ref={heading} tabIndex={-1}>
         {result.lesson.title}
       </h1>
-      <div className={styles.theory}>
-        <TheoryLesson markdown={result.markdown} />
-      </div>
+      <LessonOutline
+        snapshotKey={snapshotKey}
+        base={base}
+        courseId={result.course.id}
+      />
+      {result.markdown && (
+        <div className={styles.theory}>
+          <TheoryLesson markdown={result.markdown} />
+        </div>
+      )}
+      {result.theoryMissing && (
+        <p role="alert">Teoria indisponível nesta cópia.</p>
+      )}
+      {result.videos.length > 0 && <LessonVideos videos={result.videos} />}
+      {(result.theoryMissing ||
+        result.videos.some((video) => video.transcript && !video.caption)) && (
+        <div>
+          <button
+            type="button"
+            className={styles.action}
+            disabled={recovering}
+            onClick={() => void recover()}
+          >
+            {recovering
+              ? "Recuperando arquivos…"
+              : "Recuperar arquivos da revisão"}
+          </button>
+          {recoveryError && <p role="alert">{recoveryError}</p>}
+        </div>
+      )}
       {admission ? (
         <LessonCompletion
           key={JSON.stringify([admission.generation, admission.entryVersion])}

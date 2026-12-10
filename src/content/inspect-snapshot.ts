@@ -1,9 +1,10 @@
 import { ContentError } from "./contracts";
 import type { ContentSource, Reference, Snapshot } from "./contracts";
 import { parseContentJson } from "./parse-json";
-import { validateTheoryDocument } from "./racs-structure";
+import { validateLearningDocument } from "./racs-structure";
 import type { DocumentKind } from "./racs-structure";
 import { validateTheoryMarkdown } from "./theory-markdown";
+import { lessonVideos } from "./youtube";
 
 export interface SnapshotInspection {
   snapshot: Snapshot;
@@ -89,7 +90,7 @@ export async function inspectSnapshot(
       path,
       kind === "manifest" ? 256 * 1024 : 2 * 1024 * 1024,
     );
-    const result = validateTheoryDocument(
+    const result = validateLearningDocument(
       kind,
       parseContentJson(text, path),
       path,
@@ -129,15 +130,20 @@ export async function inspectSnapshot(
           );
         }
         const lesson = await document("lesson", lessonRef.path, lessonRef.id);
-        const markdown = lesson.content as string;
-        if (structuralPaths.has(markdown)) {
-          throw new ContentError(
-            "RACS-STR-002",
-            "O recurso de teoria aponta para um arquivo estrutural.",
-            markdown,
-          );
-        }
-        if (!markdownPaths.has(markdown)) {
+        const videos = lessonVideos(lesson.videos, lessonRef.path);
+        const markdownFiles = [
+          lesson.content as string | undefined,
+          ...videos.map(({ transcript }) => transcript),
+        ];
+        for (const markdown of markdownFiles) {
+          if (!markdown || markdownPaths.has(markdown)) continue;
+          if (structuralPaths.has(markdown)) {
+            throw new ContentError(
+              "RACS-STR-002",
+              "O Markdown aponta para um arquivo estrutural.",
+              markdown,
+            );
+          }
           const theory = await read(markdown, 512 * 1024);
           const payload = validateTheoryMarkdown(theory.text, markdown);
           markdownPaths.add(markdown);
