@@ -2,8 +2,24 @@
 
 ## [Unreleased]
 
+- O idealizador aprovou **Primeiros passos no RepoAcademy** como curso de referência do MVP em 10/12/2026. Escopo, especificação, roadmap e documentos correlatos registram a decisão e seu histórico.
+- O primeiro recorte do guia foi publicado em `RepoAcademy/course-repoacademy-guide` e importado no Chrome a partir do GitHub sem credenciais.
+- Preparados o template de autoria teórica e Leitura de mapas, segundo curso independente. O mesmo build os importou com respostas simuladas e importou o guia oficial diretamente do GitHub.
+- Publicados o template teórico e Leitura de mapas. Os workflows passaram e HVA02 confirmou as duas importações públicas no mesmo build local.
+- Preparados o schema independente do catálogo e sua primeira entrada candidata. Os metadados do guia oficial foram conferidos por SHA no GitHub.
+- Publicados o schema do catálogo 1.0.0 e a primeira entrada aprovada. O workflow remoto confirmou a correspondência com a revisão pública do curso de referência.
+- Adicionada a tela Explorar com catálogo oficial, cache local e verificação do manifesto no SHA recomendado antes da inclusão na biblioteca. O guia oficial e Leitura de mapas foram adicionados por fluxos distintos no mesmo preview local.
+- Verificadas as duas importações no preview protegido de M2. Registrados volumes, amostras de heap e a preservação da biblioteca sob cancelamento, falha de quota simulada e perda parcial de cache.
+- Adicionadas recuperação seletiva pelo SHA salvo, descarte automático de cache por prioridade e último acesso, e uma nova tentativa transacional após erro de quota. A biblioteca foi preservada em ensaio com quota imposta pelo Chrome.
+- Revalidados no preview protegido de M2 a recuperação de um Markdown do guia oficial e os cenários de descarte seletivo, quota nativa e limites de conteúdo.
+
 - M1 — Fundação técnica iniciada em 10/12/2026 com autorização do idealizador. Adicionadas a SPA mínima, a configuração de qualidade e CI e a configuração estática para preview.
-- Evidências de M1 reunidas em 10/12/2026. Build reproduzido, bloqueio de integração demonstrado no PR e HVA08 verificada no preview protegido da Vercel. Aceite do idealizador pendente.
+- M1 aceita e integrada em 10/12/2026. Build reproduzido, bloqueio de integração demonstrado no PR e HVA08 verificada no preview protegido da Vercel.
+- M2 iniciada em 10/12/2026. O ensaio HVA01 confirmou leitura pública sem credenciais pelo GitHub REST e Raw nas condições observadas.
+- O motor de conteúdos passou a pré-validar cursos teóricos fixados por SHA usando os validadores Standalone da revisão candidata da RACS.
+- O recorte teórico passou a validar e renderizar Markdown restrito. Os testes no Chrome verificaram o perfil permitido e o bloqueio de conteúdo proibido sob a CSP da aplicação.
+- Adicionadas importação com prévia e biblioteca local para o recorte teórico, com gravação atômica, controle de versões, remoção lógica e readição.
+- A biblioteca agora abre a estrutura do curso e a aula teórica salvas no cache da revisão. Acrescentado o quadro de retomada de M2 ao registro de execução.
 
 - Termo de Abertura (RA-DOC-001) aprovado em 27/11/2026.
 - Visão do Produto (RA-DOC-002) aprovada em 27/11/2026.

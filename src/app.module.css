@@ -1,11 +1,122 @@
+:global(:root) {
+  color-scheme: light;
+  --background: #f8fafc;
+  --surface: #fff;
+  --surface-muted: #f1f5f9;
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --control-border: #64748b;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --on-primary: #fff;
+  --error-text: #991b1b;
+  --error-surface: #fee2e2;
+  --success-text: #166534;
+  --success-surface: #dcfce7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root) {
+    color-scheme: dark;
+    --background: #0f172a;
+    --surface: #111827;
+    --surface-muted: #1e293b;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --border: #334155;
+    --control-border: #94a3b8;
+    --primary: #93c5fd;
+    --primary-hover: #bfdbfe;
+    --on-primary: #0f172a;
+    --error-text: #fca5a5;
+    --error-surface: #7f1d1d;
+    --success-text: #86efac;
+    --success-surface: #14532d;
+  }
+}
+
+:global(*) {
+  box-sizing: border-box;
+}
+
 :global(body) {
   margin: 0;
   font-family: system-ui, sans-serif;
   line-height: 1.5;
+  color: var(--text);
+  background: var(--background);
+}
+
+:global(a) {
+  color: var(--primary);
+  text-underline-offset: 0.2em;
+}
+
+:global(:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+
+.header {
+  background: var(--surface);
+  border-block-end: 1px solid var(--border);
+}
+
+.shell,
+.content {
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+.shell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+  min-block-size: 4rem;
+  padding-block: 0.5rem;
+}
+
+.brand {
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.shell nav {
+  display: flex;
+  gap: 1rem;
+}
+
+.shell nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  font-size: 0.875rem;
+}
+
+.shell nav a[aria-current="page"] {
+  font-weight: 700;
 }
 
 .content {
-  max-inline-size: 48rem;
-  margin-inline: auto;
-  padding: 2rem 1.25rem;
+  padding-block: clamp(2rem, 6vw, 4rem);
+}
+
+.skip {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 1rem;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  z-index: 1;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
 }

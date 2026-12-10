@@ -5,15 +5,15 @@
 | RA-DOC-001 | Termo de Abertura | [00-PROJECT-CHARTER.md](00-PROJECT-CHARTER.md) | Aprovado 1.0.0 |
 | RA-DOC-002 | Visão do Produto | [01-PRODUCT-VISION.md](01-PRODUCT-VISION.md) | Aprovado 1.0.0 |
 | RA-DOC-003 | Engenharia de Requisitos | [02-PRODUCT-REQUIREMENTS.md](02-PRODUCT-REQUIREMENTS.md) | Aprovado 1.1.1 |
-| RA-DOC-004 | Escopo do MVP | [03-MVP-SCOPE.md](03-MVP-SCOPE.md) | Aprovado 1.1.1 |
+| RA-DOC-004 | Escopo do MVP | [03-MVP-SCOPE.md](03-MVP-SCOPE.md) | Aprovado 1.2.0 |
 | RA-DOC-005 | Casos de Uso | [04-USE-CASES.md](04-USE-CASES.md) | Aprovado 1.1.0 |
-| RA-DOC-006 | Arquitetura de Software | [05-SOFTWARE-ARCHITECTURE.md](05-SOFTWARE-ARCHITECTURE.md) | Aprovado 1.1.0 |
-| RA-DOC-007 | Especificação de Conteúdos | [06-CONTENT-SPECIFICATION.md](06-CONTENT-SPECIFICATION.md) | Aprovado 1.0.0 |
+| RA-DOC-006 | Arquitetura de Software | [05-SOFTWARE-ARCHITECTURE.md](05-SOFTWARE-ARCHITECTURE.md) | Aprovado 1.1.1 |
+| RA-DOC-007 | Especificação de Conteúdos | [06-CONTENT-SPECIFICATION.md](06-CONTENT-SPECIFICATION.md) | Aprovado 1.1.0 |
 | RA-DOC-008 | Modelagem de Dados | [07-DATA-MODEL.md](07-DATA-MODEL.md) | Aprovado 1.0.0 |
 | RA-DOC-009 | Design UI/UX | [08-UI-UX-DESIGN.md](08-UI-UX-DESIGN.md) | Aprovado 1.0.0 |
-| RA-DOC-010 | Estratégia de Testes | [09-TEST-STRATEGY.md](09-TEST-STRATEGY.md) | Aprovado 1.0.1 |
+| RA-DOC-010 | Estratégia de Testes | [09-TEST-STRATEGY.md](09-TEST-STRATEGY.md) | Aprovado 1.0.2 |
 | RA-DOC-011 | Segurança | [10-SECURITY.md](10-SECURITY.md) | Aprovado 1.0.0 |
-| RA-DOC-012 | Roadmap | [11-ROADMAP.md](11-ROADMAP.md) | Aprovado 1.0.0 |
+| RA-DOC-012 | Roadmap | [11-ROADMAP.md](11-ROADMAP.md) | Aprovado 1.1.0 |
 | RA-DOC-013 | Registro de Riscos | [12-RISK-REGISTER.md](12-RISK-REGISTER.md) | Aprovado 1.0.0 |
 | RA-DOC-014 | Estratégia de Releases | [13-RELEASE-STRATEGY.md](13-RELEASE-STRATEGY.md) | Aprovado 1.0.0 |
 
@@ -23,4 +23,4 @@ Registros de decisões: [ADRs](adr/README.md).
 
 Consulte [PROJECT-STATUS.md](PROJECT-STATUS.md) para retomar o trabalho. Os 14 documentos de engenharia de M0 estão aprovados.
 
-Registro de execução: [M1 — Fundação técnica](M1-FOUNDATION.md).
+Registros de execução: [M1 — Fundação técnica](M1-FOUNDATION.md) e [M2 — Especificação e motor de conteúdos](M2-CONTENT-ENGINE.md). O registro de M2 inclui [estado por incremento e próximo passo](M2-CONTENT-ENGINE.md#retomada-de-m2), [testes locais de recuperação e descarte](M2-CONTENT-ENGINE.md#recuperação-seletiva-e-descarte-automático) e [revalidação no preview protegido](M2-CONTENT-ENGINE.md#revalidação-do-build-no-preview-protegido).

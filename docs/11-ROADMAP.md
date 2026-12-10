@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-012 |
-| Versão documental | 1.0.0 |
-| Data | 08/12/2026 |
-| Estado | Aprovado integralmente pelo idealizador em 08/12/2026 |
+| Versão documental | 1.1.0 |
+| Data | 10/12/2026 |
+| Estado | Revisão da referência de M2-D aprovada pelo idealizador em 10/12/2026 |
 | Base oficial | [RA-DOC-012 v0.4.0](https://github.com/RepoAcademy/repoacademy-web/blob/7a444f2e6085e66aea12cbbd1dbca958c4c12163/docs/11-ROADMAP.md) |
 
 ## M0.12.1 — Estratégia de implementação e organização dos incrementos
@@ -87,7 +87,7 @@ Aprovado pelo idealizador em 08/12/2026. Usar o repositório existente da aplica
 |---|---|---|
 | M1 | `repoacademy-web` | Fundação da SPA e documentação de engenharia. Em M2, o motor consome revisão identificada do contrato RACS. |
 | Início de M2 | `repoacademy-spec` | Primeira revisão executável da RACS usada pelo motor, com schemas do primeiro fluxo, exemplos válidos e inválidos e instruções de validação. Identificar essa revisão nas evidências. |
-| M2, após o contrato inicial | `course-computer-networks` | Primeiro recorte autoral ou licenciado do curso oficial, com manifesto e aula navegável em revisão identificada. Ampliar nos incrementos seguintes para exercitar a trilha, exercícios e cartões. |
+| M2, após o contrato inicial | `course-repoacademy-guide` | Primeiro recorte autoral de Primeiros passos no RepoAcademy, com manifesto e quatro aulas teóricas navegáveis em revisão identificada. Ampliar a cobertura da trilha, exercícios e cartões nos incrementos seguintes. |
 | M2, após o contrato inicial | `repoacademy-template` | GitHub Template Repository funcional e validável com manifesto, curso, módulo, aula, Markdown, atividade, flashcards, instruções, licenças e workflow de validação controlado conforme RA-DOC-007. Verificar o caminho de autoria criando um conteúdo independente. |
 | M2, antes do aceite de HVA02 | Segundo repositório de conteúdo | Conteúdo mínimo com identidade e material próprios, preferencialmente de outro domínio. Importar esse conteúdo e o oficial com o mesmo build. Registrar o commit da aplicação e os SHAs dos dois conteúdos. |
 | M2, após revisão aprovada do curso oficial | `repoacademy-catalog` | Primeiro `catalog.json` válido, com metadados conferidos contra o manifesto e SHA aprovado por curadoria. Verificar descoberta pelo catálogo e importação independente como jornadas distintas. |
@@ -221,3 +221,4 @@ O idealizador aprovou integralmente o RA-DOC-012 v1.0.0 em 08/12/2026. A consoli
 | 0.3.0 | 08/12/2026 | M0.12.3 aprovado. Ordem de HVA01–HVA10, evidências e efeito dos resultados no aceite das entregas. |
 | 0.4.0 | 08/12/2026 | M0.12.4 aprovado. Ordem de ativação dos repositórios e caminho preferencial para o segundo conteúdo de M2. |
 | 1.0.0 | 08/12/2026 | Aprovação integral de M0.12. Consolidação dos incrementos, backlog, critérios de aceitação, Quality Gates, pendências e preparação do beta e da V1.0. |
+| 1.1.0 | 10/12/2026 | O idealizador aprovou `course-repoacademy-guide` como referência de M2-D. Preservados ordem, dependências, segundo conteúdo independente e critérios de saída dos incrementos. |

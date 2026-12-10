@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.content-test-dist/
 coverage/
 .env
 .env.*

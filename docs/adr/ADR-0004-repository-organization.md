@@ -24,3 +24,5 @@ Permite novos conteúdos e alterações no catálogo sem mudar código da aplica
 ## Validação e revisão
 
 Decisão aprovada pelo idealizador em 06/12/2026. Validação de viabilidade ainda pendente da PoC e dos incrementos técnicos. Mudanças relevantes devem ser propostas e registradas por ADR subsequente, preservando o histórico.
+
+Em 10/12/2026, o idealizador revisou a escolha do primeiro curso de referência para **Primeiros passos no RepoAcademy**, no repositório planejado `course-repoacademy-guide` ([RA-DOC-012 v1.1.0](../11-ROADMAP.md)). Segue vigente a decisão de distribuir aplicação, contrato, catálogo, template e cursos em repositórios independentes.

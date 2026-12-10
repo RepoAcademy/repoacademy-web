@@ -1,6 +1,6 @@
 # M1 — Fundação técnica
 
-O idealizador autorizou o início de M1 em 10/12/2026. O [roadmap aprovado](11-ROADMAP.md#m0122--fundação-técnica) define os critérios do marco. O aceite permanece em aberto.
+O idealizador autorizou o início de M1 e aceitou o marco em 10/12/2026. A fundação foi integrada no [PR #1](https://github.com/RepoAcademy/repoacademy-web/pull/1) no commit `77765f88c8f12cd8ea9a7c977cea177c7b8e14b9`, com [CI aprovado na main](https://github.com/RepoAcademy/repoacademy-web/actions/runs/48555025943). Os critérios constam no [roadmap aprovado](11-ROADMAP.md#m0122--fundação-técnica).
 
 ## Implementação
 
@@ -17,7 +17,7 @@ O idealizador autorizou o início de M1 em 10/12/2026. O [roadmap aprovado](11-R
 | Acesso direto e recarregamento | Cenário Playwright passou no build local, em CI e no preview protegido. No preview, `/sobre` respondeu 200 na abertura direta e no recarregamento. Navegação para a raiz e retorno pelo histórico funcionaram. |
 | CI e proteção de `main` | [Regra ativa](https://github.com/RepoAcademy/repoacademy-web/rules/29193712) exige PR, resolução de conversas e check `Qualidade da SPA` do GitHub Actions. Bloqueia exclusão e force push. O mantenedor único faz a revisão manual. O mínimo de aprovações formais no GitHub é zero para permitir a manutenção individual. |
 | Preview e HVA08 | Verificada no commit `0a9884704e8f1bfe25e97113f5d688b28bb02ade`. O preview exige autenticação, entregou os cabeçalhos versionados e serviu a SPA estática. O primeiro build ficou em estágio sem domínio de produção. |
-| QG003 | Evidências de M1 reunidas. Aceite formal do idealizador pendente. |
+| QG003 | M1 aceito pelo idealizador em 10/12/2026. As evidências deste registro sustentaram a decisão. |
 
 ### Verificação do check obrigatório
 

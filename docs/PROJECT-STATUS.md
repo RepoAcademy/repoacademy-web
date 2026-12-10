@@ -2,14 +2,14 @@
 
 Atualização: 10/12/2026
 
-- Fase: planejamento documental de M0 concluído em 08/12/2026. M1 — Fundação técnica autorizada pelo idealizador e iniciada em 10/12/2026.
+- Fase: M2 — Especificação e motor de conteúdos iniciada em 10/12/2026. M0 concluído em 08/12/2026 e M1 aceito em 10/12/2026.
 - M0.1: TAP aprovado pelo idealizador (27/11/2026).
 - M0.2: Visão do Produto aprovada pelo idealizador (27/11/2026).
 - M0.3: Engenharia de Requisitos (RA-DOC-003 v1.0.0) aprovada pelo idealizador (05/12/2026). Versão vigente v1.1.1.
-- M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026). Versão vigente v1.1.1.
+- M0.4: Escopo do MVP (RA-DOC-004 v1.0.0) aprovado integralmente pelo idealizador (05/12/2026). Versão vigente v1.2.0.
 - M0.5: Casos de Uso (RA-DOC-005 v1.0.0) aprovados integralmente pelo idealizador (05/12/2026). Versão vigente v1.1.0.
 - Progresso documental: 14/14 documentos aprovados.
-- M0.6: Arquitetura de Software (RA-DOC-006 v1.0.0) aprovada integralmente pelo idealizador em 06/12/2026. Versão vigente v1.1.0.
+- M0.6: Arquitetura de Software (RA-DOC-006 v1.0.0) aprovada integralmente pelo idealizador em 06/12/2026. Versão vigente v1.1.1.
 - M0.6.1: Fundamentos aprovados em 06/12/2026 (ADR-0001–ADR-0004).
 - M0.6.2: Motor de conteúdos aprovado em 06/12/2026 (ADR-0005–ADR-0011; DCE001–DCE012).
 - M0.6.3: Persistência, consistência e estado aprovados em 06/12/2026 (ADR-0012–ADR-0019; DPE001–DPE015).
@@ -69,7 +69,7 @@ Atualização: 10/12/2026
 - M0.12: Roadmap de Implementação ([RA-DOC-012 v1.0.0](11-ROADMAP.md)) aprovado integralmente pelo idealizador em 08/12/2026. Consolida M0.12.1–M0.12.4, incrementos, backlog candidato, critérios, Quality Gates, pendências e preparação do beta em M9 e da versão estável em M10.
 - M0.13: [Registro de Riscos (RA-DOC-013 v1.0.0)](12-RISK-REGISTER.md) aprovado integralmente pelo idealizador em 08/12/2026. Inventário de 24 riscos abertos e vínculos com 34 ameaças. As avaliações residuais aguardam evidências.
 - M0.14: [Estratégia de Releases (RA-DOC-014 v1.0.0)](13-RELEASE-STRATEGY.md) aprovada integralmente pelo idealizador em 08/12/2026. Define canais, suporte, promoção sob QG004 e recuperação compatível com os dados locais.
-- Implementação: fundação inicial validada no PR e em preview. Aceite do idealizador pendente. Consulte as [evidências de M1](M1-FOUNDATION.md).
+- Implementação: fundação integrada na `main`. Na branch de M2, o recorte teórico inclui importação por SHA, biblioteca persistida localmente e leitura de cursos e aulas pelo cache. Consulte os registros de [M1](M1-FOUNDATION.md) e [M2](M2-CONTENT-ENGINE.md).
 
 ## Linha de base
 
@@ -88,7 +88,7 @@ Atualização: 10/12/2026
 - Entregas: PoC técnica → MVP beta público → V1.0 estável.
 - MVP: 65 RF selecionados, 16 RF adiados, 14 entregas funcionais e 20 critérios de aceitação específicos; 40 RNF obrigatórios e seis objetivos técnicos Should Have. Todos os RF Must Have do SRS foram mantidos.
 - Exercícios com correção após confirmação de cada questão; estatísticas básicas no dashboard; gamificação inicialmente limitada a XP (10 pela primeira conclusão de aula e 5 por revisão programada elegível, sem duplicação; valores sujeitos à validação).
-- Curso de referência: introdução a Redes de Computadores, com conteúdo autoral/licenciado; segundo repositório mínimo para testar independência da aplicação; validação exploratória com três a cinco voluntários.
+- Curso de referência: **Primeiros passos no RepoAcademy**, guia autoral em CC BY 4.0 aprovado em 10/12/2026; segundo repositório mínimo para testar independência da aplicação; validação exploratória com três a cinco voluntários.
 - Casos de uso: 18 UC, 10 condições transversais, 12 cenários integrados e oito refinamentos DUC001–DUC008 aprovados; referências aos 65 RF selecionados e aos 20 AMVP verificadas documentalmente.
 - Importação idempotente por identidade e versão; versões distintas não substituem automaticamente conteúdo; remoção preserva histórico e readição compatível; conclusão de aula explícita; tentativas confirmadas sobrevivem à interrupção; primeiro estudo de cartão não recebe automaticamente XP de revisão; oferecer exportação antes de restauração ou exclusão; curadoria externa pelo mantenedor.
 
@@ -118,7 +118,7 @@ Atualização: 10/12/2026
 
 - RACS: Draft 2020-12 por versão completa, Ajv Standalone estrito sem mutação, sete níveis de validação, campos/chaves duplicadas ou desconhecidas rejeitados conforme contrato, diagnósticos e quatro resultados, limites experimentais, CLI planejada, 20 cenários CONF e YouTube normalizado; DES110–DES135 aceitos. Artefatos executáveis e evidências pendentes.
 
-- RACS: catálogo JSON independente, metadados do manifesto e SHA fixado, uma revisão recomendada, PR com validação e curadoria humana, 16 critérios CUR, template funcional e curso Redes de Computadores, MIT para software/schemas/ferramentas e CC BY 4.0 para documentação pública RACS/conteúdos autorais/metadados originais do catálogo; versões independentes e preservadas. DES136–DES160 aceitas; RA-DOC-007 v1.0.0 aprovado integralmente. DP012 política definida, formalização e verificação de direitos pendentes.
+- RACS: catálogo JSON independente, metadados do manifesto e SHA fixado, uma revisão recomendada, PR com validação e curadoria humana, 16 critérios CUR, template funcional e curso de referência Primeiros passos no RepoAcademy, MIT para software/schemas/ferramentas e CC BY 4.0 para documentação pública RACS/conteúdos autorais/metadados originais do catálogo; versões independentes e preservadas. DES136–DES160 aceitas; RA-DOC-007 v1.1.0 registra a revisão de DES157. DP012 política definida, formalização e verificação de direitos pendentes.
 
 - Modelo conceitual: separar definições educacionais, referências duráveis, dados individuais, cache e controle; sem User/userId; progresso por aula, posições por curso/snapshot, sessões e tentativas, estado e histórico de cartões, eventos XP; agregações derivadas, backup sem cache e transações. DDM001–DDM027 aprovadas; modelo lógico/físico pendente.
 
@@ -173,7 +173,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-O [PR de M1](https://github.com/RepoAcademy/repoacademy-web/pull/1) reúne as evidências de build, CI e proteção de `main`. O primeiro build na Vercel ficou em estágio sem domínio de produção. HVA08 foi verificada no preview protegido, com abertura direta, recarregamento e cabeçalhos confirmados. M1 está pronto para o aceite do idealizador. A próxima etapa após o aceite é M2 — Especificação e motor de conteúdos, conforme o [roadmap](11-ROADMAP.md). Consulte [M1 — Fundação técnica](M1-FOUNDATION.md).
+M1 foi aceito e integrado no [PR #1](https://github.com/RepoAcademy/repoacademy-web/pull/1). HVA08 foi verificada no preview protegido. M2-A confirmou a leitura pública sem credenciais nas condições de HVA01. O recorte teórico de M2-B/C usa o contrato publicado e percorre biblioteca, curso e aula a partir do IndexedDB. Em M2-D, o template teórico e Leitura de mapas foram publicados com workflows aprovados, e HVA02 passou com os dois cursos públicos no mesmo build local. Em M2-E, a primeira entrada foi aprovada e o [catálogo 1.0.0, commit 2bbd735](https://github.com/RepoAcademy/repoacademy-catalog/tree/2bbd735ca117e6d3a30ac9eddc4f3b778a2e8cae) passou no workflow remoto. O preview protegido do commit `7113178` confirmou as duas importações, a recuperação seletiva, o descarte por prioridade e último acesso e a preservação da revisão anterior sob quota nativa do Chrome. O build aceitou exatamente 50 MiB e rejeitou um byte acima do limite agregado. O próximo passo é a decisão de aceite de M2. Consulte a [evidência no preview protegido](M2-CONTENT-ENGINE.md#revalidação-do-build-no-preview-protegido) e o [roadmap](11-ROADMAP.md).
 
 ## Estado do GitHub
 

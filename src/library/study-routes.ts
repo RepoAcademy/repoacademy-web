@@ -1,0 +1,71 @@
+export const snapshotRoute =
+  "/biblioteca/:provider/:repositoryId/:contentId/:commitSha";
+
+type Identity = {
+  provider: "github";
+  repositoryId: string;
+  contentId: string;
+  commitSha: string;
+};
+
+export type StudySelection =
+  | { kind: "content" }
+  | { kind: "course"; courseId: string }
+  | { kind: "lesson"; courseId: string; lessonId: string };
+
+export function snapshotPath(identity: Identity) {
+  return `/biblioteca/${identity.provider}/${identity.repositoryId}/${identity.contentId}/${identity.commitSha}`;
+}
+
+export function coursePath(base: string, courseId: string) {
+  return `${base}/cursos/${courseId}`;
+}
+
+export function lessonPath(base: string, courseId: string, lessonId: string) {
+  return `${coursePath(base, courseId)}/aulas/${lessonId}`;
+}
+
+const id = /^(?=.{1,64}$)[a-z0-9]+(?:-[a-z0-9]+)*$(?![\s\S])/;
+const sha = /^[a-f0-9]{40}$(?![\s\S])/;
+const repositoryId = /^[1-9][0-9]{0,15}$(?![\s\S])/;
+
+export function parseStudyRoute(
+  params: Readonly<Record<string, string | undefined>>,
+) {
+  if (
+    params.provider !== "github" ||
+    !params.repositoryId ||
+    !repositoryId.test(params.repositoryId) ||
+    !Number.isSafeInteger(Number(params.repositoryId)) ||
+    !params.contentId ||
+    !id.test(params.contentId) ||
+    !params.commitSha ||
+    !sha.test(params.commitSha) ||
+    (params.courseId !== undefined && !id.test(params.courseId)) ||
+    (params.lessonId !== undefined &&
+      (!params.courseId || !id.test(params.lessonId)))
+  ) {
+    return null;
+  }
+  const identity: Identity = {
+    provider: params.provider,
+    repositoryId: params.repositoryId,
+    contentId: params.contentId,
+    commitSha: params.commitSha,
+  };
+  const selection: StudySelection = params.courseId
+    ? params.lessonId
+      ? { kind: "lesson", courseId: params.courseId, lessonId: params.lessonId }
+      : { kind: "course", courseId: params.courseId }
+    : { kind: "content" };
+  return {
+    base: snapshotPath(identity),
+    snapshotKey: JSON.stringify([
+      identity.provider,
+      identity.repositoryId,
+      identity.contentId,
+      identity.commitSha,
+    ]),
+    selection,
+  };
+}

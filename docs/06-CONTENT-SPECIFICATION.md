@@ -3,9 +3,9 @@
 | Campo | Informação |
 |---|---|
 | Identificador | RA-DOC-007 |
-| Versão documental | 1.0.0 |
-| Data | 06/12/2026 |
-| Estado | Aprovado integralmente pelo idealizador em 06/12/2026 |
+| Versão documental | 1.1.0 |
+| Data | 10/12/2026 |
+| Estado | Revisão de DES157 aprovada pelo idealizador em 10/12/2026. Contrato RACS 1.0.0 preservado. |
 | Referências | RA-DOC-001/002 v1.0.0; RA-DOC-003–006 v1.1.0; ADR-0004–0011, ADR-0023–0025, ADR-0029–0030, ADR-0034–0036, ADR-0041 |
 
 ## 1. Objetivo
@@ -753,7 +753,7 @@ Repositório repoacademy-catalog separado, catalog.json único no MVP, README, L
 
 Metadados são projeção do manifesto do snapshot aprovado; não fonte independente de verdade. CI verifica identidade, versão e correspondência dos metadados, inclusive campos opcionais quando presentes. Uma revisão recomendada por identidade contextualizada de conteúdo, histórico no Git. Entrada oficial não dispensa validação técnica no cliente. Catálogo consumido em runtime de origem oficial controlada, validado antes de substituir cache; manter última versão válida em falha ou incompatibilidade, indicar possível desatualização e indisponibilidade se não houver cache. Atualização ou remoção de entrada não substitui conteúdo da biblioteca nem apaga histórico; remoção emergencial não garante revogação de cópias offline.
 
-Exemplo ilustrativo (não registro real):
+Exemplo ilustrativo de M0 com tema de redes. O curso de referência vigente consta em DES157.
 ```json
 {
   "catalogSchemaVersion": "1.0.0",
@@ -814,14 +814,14 @@ Produtor publica repositório, valida, submete PR no catálogo; CI controlada ve
 | Validador e ferramentas de autoria | MIT |
 | Estrutura técnica do template | MIT |
 | Conteúdos educacionais de exemplo | CC BY 4.0 |
-| Curso autoral de Redes de Computadores | CC BY 4.0 |
+| Curso autoral Primeiros passos no RepoAcademy | CC BY 4.0 |
 | Metadados originais do catálogo | CC BY 4.0 |
 
 Escolha de política aprovada; aplicação formal dos textos de licença, escopo de arquivos e verificação de titularidade/compatibilidade ainda pendentes na criação/publicação autorizada. Não relicenciar materiais de terceiros; preservar atribuições e obrigações específicas. Catálogo aceita após revisão CC-BY-4.0, CC-BY-SA-4.0 (respeitar condições), CC0-1.0 e MIT/Apache-2.0 quando apropriadas aos recursos. NC/ND para avaliação individual futura; sem licença ou todos os direitos reservados não incluir sem autorização adequada, conforme política aprovada. Declaração SPDX não comprova direitos. Incorporação de vídeo requer autorização e condições do provedor; licença do curso não se estende ao vídeo. Separar licença do software e documentação/conteúdo onde coexistirem; não afirmar concessão de licença antes de formalizar a aplicação.
 
 ### Template e autoria
 
-repoacademy-template será GitHub Template Repository, exemplo mínimo funcional e validável, manifesto na raiz, curso/módulo/aula de exemplo, Markdown, atividade e flashcards, README, licença(s), instruções, workflow de validação controlado e configuração VS Code opcional. Autor cria repositório do template, personaliza manifesto, organiza unidades, escreve materiais, inclui atividades/cartões/vídeos opcionais, valida e corrige, publica, testa importação e solicita curadoria se desejar. Não criar editor visual no MVP. Primeiro curso oficial course-computer-networks, recorte candidato de fundamentos, aplicação (HTTP/DNS), transporte (TCP/UDP), rede (IPv4/roteamento), enlace (Ethernet/MAC); extensão pedagógica ainda não definida. Segundo repositório mínimo independente, preferencialmente outro domínio, para demonstrar interpretação sem alteração da aplicação.
+repoacademy-template será GitHub Template Repository, exemplo mínimo funcional e validável, manifesto na raiz, curso/módulo/aula de exemplo, Markdown, atividade e flashcards, README, licença(s), instruções, workflow de validação controlado e configuração VS Code opcional. Autor cria repositório do template, personaliza manifesto, organiza unidades, escreve materiais, inclui atividades/cartões/vídeos opcionais, valida e corrige, publica, testa importação e solicita curadoria se desejar. Não criar editor visual no MVP. O primeiro curso oficial aprovado é **Primeiros passos no RepoAcademy**, no repositório planejado `course-repoacademy-guide`. O recorte de M2-D cobre importação, navegação e versões na biblioteca. Segundo repositório mínimo independente, preferencialmente de outro domínio, demonstra interpretação sem alteração da aplicação.
 
 ### Governança e consolidação
 
@@ -852,7 +852,7 @@ Versões independentes de aplicação, RACS, validador, template, schema do cat�
 | DES154 | GitHub Template Repository |
 | DES155 | Modelo mínimo funcional e validável |
 | DES156 | Fluxo de autoria e validação |
-| DES157 | Redes de Computadores primeiro curso oficial |
+| DES157 | Primeiros passos no RepoAcademy como primeiro curso oficial, por revisão aprovada em 10/12/2026 |
 | DES158 | Versionamentos independentes |
 | DES159 | Preservar versões publicadas |
 | DES160 | Consolidação e aprovação integral do RA-DOC-007 |
@@ -885,3 +885,4 @@ Linha de base de engenharia aprovada integralmente. Permanecem pendentes schemas
 | 0.6.0 | 06/12/2026 | Ressalva resolvida: YouTube no MVP, DES096–DES109 aprovadas; ADR-0041 e documentos correlatos revisados. |
 | 0.7.0 | 06/12/2026 | Estratégia de schemas, validação e compatibilidade aprovada (DES110–DES135); avanço para catálogo, autoria e consolidação. |
 | 1.0.0 | 06/12/2026 | Catálogo, autoria, licenciamento e consolidação aprovados (DES136–DES160); aprovação integral do RA-DOC-007 e avanço para modelagem de dados. |
+| 1.1.0 | 10/12/2026 | DES157 revisada com aprovação do idealizador: o guia de uso passa a ser o curso oficial de referência. As versões de schema da RACS e do catálogo permanecem 1.0.0. |
