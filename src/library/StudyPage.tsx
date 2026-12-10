@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { TheoryLesson } from "../content/TheoryLesson";
+import { ContentError } from "../content/contracts";
 import { observeStudy } from "./observe-study";
 import type { StudyResult } from "./read-study";
+import { recoverStudy } from "./study-cache";
 import { coursePath, lessonPath, parseStudyRoute } from "./study-routes";
 import styles from "./study.module.css";
 
@@ -16,11 +18,35 @@ const messages = {
   address: "O endereço do conteúdo está incompleto ou é inválido.",
 };
 
-function Unavailable({ reason }: { reason: keyof typeof messages }) {
+function Unavailable({
+  reason,
+  recover,
+  recovering,
+  recoveryError,
+}: {
+  reason: keyof typeof messages;
+  recover?: () => void;
+  recovering?: boolean;
+  recoveryError?: string;
+}) {
   return (
     <section className={styles.study}>
       <h1>Conteúdo indisponível</h1>
       <p role="alert">{messages[reason]}</p>
+      {recover && (
+        <p>
+          <button
+            type="button"
+            className={styles.recover}
+            onClick={recover}
+            disabled={recovering}
+          >
+            Recuperar arquivos da revisão
+          </button>
+        </p>
+      )}
+      {recovering && <p role="status">Recuperando arquivos do GitHub…</p>}
+      {recoveryError && <p role="alert">{recoveryError}</p>}
       <Link to="/biblioteca">Voltar à biblioteca</Link>
     </section>
   );
@@ -29,6 +55,9 @@ function Unavailable({ reason }: { reason: keyof typeof messages }) {
 function StudyView({ route }: { route: Route }) {
   const [result, setResult] = useState<StudyResult | null>(null);
   const [storageFailed, setStorageFailed] = useState(false);
+  const [recovering, setRecovering] = useState(false);
+  const [recoveryError, setRecoveryError] = useState("");
+  const pending = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const { base, snapshotKey, selection } = route;
 
@@ -39,6 +68,28 @@ function StudyView({ route }: { route: Route }) {
       ),
     [selection, snapshotKey],
   );
+  useEffect(() => () => pending.current?.abort(), []);
+
+  async function recover() {
+    if (pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setRecovering(true);
+    setRecoveryError("");
+    try {
+      await recoverStudy(snapshotKey, selection, controller.signal);
+    } catch (error) {
+      if (!controller.signal.aborted)
+        setRecoveryError(
+          error instanceof ContentError
+            ? error.message
+            : "Não foi possível recuperar os arquivos. Tente novamente.",
+        );
+    } finally {
+      pending.current = null;
+      if (!controller.signal.aborted) setRecovering(false);
+    }
+  }
   const kind = result?.kind;
   useEffect(() => {
     if (kind && kind !== "unavailable") heading.current?.focus();
@@ -47,7 +98,14 @@ function StudyView({ route }: { route: Route }) {
   if (storageFailed) return <Unavailable reason="storage" />;
   if (!result) return <p role="status">Carregando conteúdo salvo…</p>;
   if (result.kind === "unavailable")
-    return <Unavailable reason={result.reason} />;
+    return (
+      <Unavailable
+        reason={result.reason}
+        recover={result.reason === "cache" ? recover : undefined}
+        recovering={result.reason === "cache" && recovering}
+        recoveryError={result.reason === "cache" ? recoveryError : undefined}
+      />
+    );
 
   if (result.kind === "content") {
     return (

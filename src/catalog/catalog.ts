@@ -2,7 +2,7 @@ import { catalog } from "@repoacademy/spec/dist/catalog-validator.cjs";
 import { ContentError } from "../content/contracts";
 import { githubSource } from "../content/github-source";
 import { parseContentJson } from "../content/parse-json";
-import { db } from "../library/indexed-library";
+import { db } from "../library/library-database";
 import type { CatalogCache, CatalogDocument } from "./contracts";
 import { entryPath } from "./contracts";
 

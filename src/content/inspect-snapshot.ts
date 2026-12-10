@@ -1,7 +1,7 @@
 import { ContentError } from "./contracts";
 import type { ContentSource, Reference, Snapshot } from "./contracts";
 import { parseContentJson } from "./parse-json";
-import { validateRacsDocument } from "./racs-structure";
+import { validateTheoryDocument } from "./racs-structure";
 import type { DocumentKind } from "./racs-structure";
 import { validateTheoryMarkdown } from "./theory-markdown";
 
@@ -89,25 +89,12 @@ export async function inspectSnapshot(
       path,
       kind === "manifest" ? 256 * 1024 : 2 * 1024 * 1024,
     );
-    const result = validateRacsDocument(
+    const result = validateTheoryDocument(
       kind,
       parseContentJson(text, path),
       path,
       expectedId,
     );
-    if (
-      result.cover !== undefined ||
-      result.assets !== undefined ||
-      result.activities !== undefined ||
-      result.flashcards !== undefined ||
-      result.videos !== undefined
-    ) {
-      throw new ContentError(
-        "RACS-VER-002",
-        "Esta inspeção cobre o recorte de aulas teóricas sem inventário de mídias.",
-        path,
-      );
-    }
     if (kind === "manifest") manifestBytes = byteLength;
     else resources.push({ path, byteLength, type: "json", payload: result });
     return result;

@@ -117,3 +117,22 @@
   justify-content: space-between;
   gap: 1rem;
 }
+.recover {
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--primary);
+  border-radius: 0.5rem;
+  background: var(--primary);
+  color: var(--on-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.recover:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.recover:disabled {
+  opacity: 0.65;
+  cursor: default;
+}

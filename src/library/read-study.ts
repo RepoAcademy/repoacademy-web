@@ -1,8 +1,6 @@
 import { ContentError } from "../content/contracts";
 import type { Reference } from "../content/contracts";
-import { validateRacsDocument } from "../content/racs-structure";
-import type { DocumentKind } from "../content/racs-structure";
-import { validateTheoryMarkdown } from "../content/theory-markdown";
+import type { DocumentKind, RacsDocument } from "../content/racs-structure";
 import type { TheoryMarkdown } from "../content/theory-markdown";
 import type { LibraryReference } from "./contracts";
 import type { StudySelection } from "./study-routes";
@@ -33,9 +31,14 @@ export type StudyResult =
       next?: LessonItem;
     };
 
-interface StudyCache {
-  readJson(path: string): Promise<unknown>;
-  readMarkdown(path: string): Promise<string>;
+export interface StudyCache {
+  readDocument(
+    kind: DocumentKind,
+    path: string,
+    id: string,
+    localOnly?: boolean,
+  ): Promise<RacsDocument>;
+  readMarkdown(path: string): Promise<TheoryMarkdown>;
 }
 
 function ensureUnique(references: Reference[], path: string) {
@@ -50,13 +53,11 @@ function ensureUnique(references: Reference[], path: string) {
 
 export async function readStudy(
   reference: LibraryReference,
-  manifestData: unknown,
   selection: StudySelection,
   cache: StudyCache,
 ): Promise<StudyResult> {
-  const manifest = validateRacsDocument(
+  const manifest = await cache.readDocument(
     "manifest",
-    manifestData,
     "repoacademy.json",
     reference.contentId,
   );
@@ -69,13 +70,8 @@ export async function readStudy(
   const read = async (
     kind: Exclude<DocumentKind, "manifest">,
     item: Reference,
-  ) =>
-    validateRacsDocument(
-      kind,
-      await cache.readJson(item.path),
-      item.path,
-      item.id,
-    );
+    localOnly?: boolean,
+  ) => cache.readDocument(kind, item.path, item.id, localOnly);
   const courseRefs = manifest.courses as Reference[];
   ensureUnique(courseRefs, "repoacademy.json");
 
@@ -102,6 +98,13 @@ export async function readStudy(
   if (!courseRef) return { kind: "unavailable", reason: "selection" };
   const { modules: moduleRefs, ...course } = await getCourse(courseRef);
   ensureUnique(moduleRefs, courseRef.path);
+  if (moduleRefs.length > 100) {
+    throw new ContentError(
+      "RACS-LIM-002",
+      "O curso excede o limite de módulos.",
+      courseRef.path,
+    );
+  }
   const modules = await Promise.all(
     moduleRefs.map(async (item) => {
       const module = await read("module", item);
@@ -118,8 +121,8 @@ export async function readStudy(
       courseRef.path,
     );
   }
-  async function getLesson(item: Reference) {
-    const lesson = await read("lesson", item);
+  async function getLesson(item: Reference, localOnly?: boolean) {
+    const lesson = await read("lesson", item, localOnly);
     if (
       typeof lesson.content !== "string" ||
       lesson.activities !== undefined ||
@@ -164,7 +167,7 @@ export async function readStudy(
   async function neighbor(item: Reference | undefined) {
     if (!item) return undefined;
     try {
-      return (await getLesson(item)).item;
+      return (await getLesson(item, true)).item;
     } catch (error) {
       if (error instanceof ContentError) return undefined;
       throw error;
@@ -181,7 +184,7 @@ export async function readStudy(
     reference,
     course,
     lesson: lesson.item,
-    markdown: validateTheoryMarkdown(markdown, lesson.content),
+    markdown,
     previous,
     next,
   };

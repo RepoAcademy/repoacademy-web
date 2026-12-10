@@ -48,3 +48,26 @@ export function validateRacsDocument(
   }
   return result;
 }
+
+export function validateTheoryDocument(
+  kind: DocumentKind,
+  data: unknown,
+  path: string,
+  expectedId?: string,
+) {
+  const result = validateRacsDocument(kind, data, path, expectedId);
+  if (
+    result.cover !== undefined ||
+    result.assets !== undefined ||
+    result.activities !== undefined ||
+    result.flashcards !== undefined ||
+    result.videos !== undefined
+  ) {
+    throw new ContentError(
+      "RACS-VER-002",
+      "Este recorte cobre aulas teóricas sem inventário de mídias.",
+      path,
+    );
+  }
+  return result;
+}

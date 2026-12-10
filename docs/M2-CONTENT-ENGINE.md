@@ -8,11 +8,11 @@ O idealizador aceitou M1 e autorizou a continuidade em 10/12/2026. A fundação 
 |---|---|---|
 | M2-A | HVA01 confirmada no Chrome com leitura REST/Raw sem credenciais. | Reutilizar a estratégia REST/Raw no ensaio com cursos reais. |
 | M2-B | Contrato estrutural candidato publicado em `repoacademy-spec` no commit `0a5d55c`. | Ampliar o contrato conforme os recursos educacionais entrarem no fluxo. |
-| M2-C | Estrutura de curso e leitura de Markdown verificadas localmente e no preview protegido. HVA04 confirmou preservação da biblioteca sob cancelamento, erro de quota simulado e perda controlada de um recurso. | Implementar e validar recuperação seletiva e descarte automático. Medir limites com volumes maiores e quota real. |
+| M2-C | Estrutura e leitura de Markdown verificadas no preview protegido. Recuperação seletiva, descarte automático, quota nativa do Chrome e os limites de 512 KiB por Markdown e 50 MiB por repositório foram verificados localmente. | Revalidar o novo build no preview protegido antes do aceite de M2. |
 | M2-D | [Curso oficial](https://github.com/RepoAcademy/course-repoacademy-guide/tree/ee4ca800a5f5a6d429bb82858814621a2ea3a6d0), [segundo curso](https://github.com/RepoAcademy/course-leitura-de-mapas/tree/7fedda543bb969a750e9a1f14f69dbeb32258cfe) e [template teórico](https://github.com/RepoAcademy/repoacademy-template/tree/c90817c64b966cfc049eaf4124b1facacc57c305) públicos. HVA02 passou no build local. As duas importações também passaram no preview protegido. | Completar o template com os recursos previstos quando o motor os suportar. |
 | M2-E | [Schema independente](https://github.com/RepoAcademy/repoacademy-spec/tree/27f13e496673020090399bfc5f12c0a6fd8f1d5b/schemas/catalog/v1.0.0) e [catálogo público](https://github.com/RepoAcademy/repoacademy-catalog/tree/2bbd735ca117e6d3a30ac9eddc4f3b778a2e8cae) publicados com workflow aprovado. O catálogo, o SHA recomendado e a importação independente foram verificados no mesmo preview protegido. | Levar a evidência ao aceite de M2 quando as pendências do motor forem concluídas. |
 
-**Próximo passo de execução.** Implementar a recuperação seletiva e o descarte automático previstos no modelo de dados. Completar HVA04 com medições próximas aos limites operacionais e uma falha de quota imposta pelo navegador.
+**Próximo passo de execução.** Revalidar o build de recuperação e descarte no preview protegido antes do aceite de M2.
 
 ## M2-A — Distribuição pública sem credenciais
 
@@ -155,4 +155,16 @@ Os arquivos e bytes vêm do manifesto e dos recursos no IndexedDB e excluem cat�
 - **Falha de quota.** Um `QuotaExceededError` simulado na gravação de `libraryEntries` reverteu a transação. A interface informou a falha e manteve os dados anteriores. Depois de retirar a simulação, uma nova confirmação adicionou o segundo curso. A tentativa de impor quota pelo CDP não provocou uma falha real no IndexedDB.
 - **Perda parcial.** Após a retirada controlada de um Markdown no perfil de teste, a aula dependente informou indisponibilidade. A aula seguinte abriu com o cache restante, sem consultar o GitHub. As duas referências e inclusões e o catálogo permaneceram disponíveis.
 
-HVA04 tem evidência parcial para o recorte teórico. A recuperação sob demanda, o descarte automático por prioridade e LRU, os volumes próximos aos limites e a quota real ainda precisam de implementação ou validação.
+Esse preview comprovou preservação na perda parcial de cache. Os ensaios de recuperação, descarte automático e quota nativa foram executados em um build local posterior.
+
+### Recuperação seletiva e descarte automático
+
+A tela de leitura oferece **Recuperar arquivos da revisão** quando falta um arquivo válido. A recuperação reaproveita o cache e confirma a identidade da origem pública antes de buscar os arquivos necessários no SHA salvo. JSON e Markdown passam pelos mesmos validadores usados na importação. A gravação ocorre depois da validação e revalida a inclusão e a geração do banco na transação.
+
+O cache educacional aplica teto lógico de 200 MiB e usa 80% da quota estimada como limiar preventivo quando o navegador disponibiliza a estimativa. O descarte prioriza registros com versão de validador incompatível, depois os de inclusões removidas, Markdown de inclusões ativas e sua estrutura. Em cada grupo saem primeiro os arquivos menos recentes. O cache em gravação fica protegido, e as alterações de cache, seu contador de bytes e a inclusão são atômicos. Um erro nativo de quota permite uma única nova tentativa com descarte adicional. O último catálogo válido fica preservado neste recorte.
+
+No Chrome, a recuperação substituiu um Markdown corrompido após rejeitar uma resposta remota inválida. As duas tentativas consultaram apenas esse arquivo e a identidade do repositório, sem consultar a branch. Os testes de pressão sobre o cache verificaram prioridade, data do último acesso e o contador de bytes. Um Markdown com 524.288 bytes passou; com 524.289 bytes, a prévia foi bloqueada. Com quota nativa do Chrome reduzida a 256 KiB pelo CDP, o IndexedDB reverteu a gravação da segunda revisão e a única nova tentativa. A revisão anterior continuou disponível para leitura.
+
+O ensaio agregado usou 100 aulas e 203 arquivos sintéticos, com os Markdown dimensionados para somar exatamente 52.428.800 bytes com os JSONs. No Chrome 157.0.8103.78, entre a verificação e a confirmação transcorreram 8.581 ms no preview local. O heap JS partiu de 3.010.276 bytes e atingiu pico amostrado de 6.775.932 bytes em intervalos de 100 ms. A medida cobre o heap JS amostrado, com texto sintético repetido, e serve apenas como observação dessa execução. A versão de 52.428.801 bytes foi bloqueada na inspeção e a revisão anterior permaneceu na biblioteca.
+
+`npm run check` e os 18 testes Playwright no Chrome passaram. O ensaio HVA02 voltou a importar os dois cursos públicos, abrir as seis aulas e recarregar sem requisitar o GitHub após a inclusão. A revalidação deste build no preview hospedado segue pendente.

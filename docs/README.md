@@ -23,4 +23,4 @@ Registros de decisões: [ADRs](adr/README.md).
 
 Consulte [PROJECT-STATUS.md](PROJECT-STATUS.md) para retomar o trabalho. Os 14 documentos de engenharia de M0 estão aprovados.
 
-Registros de execução: [M1 — Fundação técnica](M1-FOUNDATION.md) e [M2 — Especificação e motor de conteúdos](M2-CONTENT-ENGINE.md). O registro de M2 inclui [estado por incremento e próximo passo](M2-CONTENT-ENGINE.md#retomada-de-m2) e [evidências do preview protegido e de HVA04](M2-CONTENT-ENGINE.md#preview-protegido-e-hva04).
+Registros de execução: [M1 — Fundação técnica](M1-FOUNDATION.md) e [M2 — Especificação e motor de conteúdos](M2-CONTENT-ENGINE.md). O registro de M2 inclui [estado por incremento e próximo passo](M2-CONTENT-ENGINE.md#retomada-de-m2), [evidências do preview protegido](M2-CONTENT-ENGINE.md#preview-protegido-e-hva04) e [testes de recuperação e descarte](M2-CONTENT-ENGINE.md#recuperação-seletiva-e-descarte-automático).

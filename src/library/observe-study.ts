@@ -1,8 +1,9 @@
 import { liveQuery } from "dexie";
 import { ContentError } from "../content/contracts";
-import { db, validatorVersion } from "./indexed-library";
-import { readStudy } from "./read-study";
+import { db } from "./library-database";
 import type { StudyResult } from "./read-study";
+import { localStudy, touchStudyCache } from "./study-cache";
+import type { CacheAccess } from "./study-cache";
 import type { StudySelection } from "./study-routes";
 
 export function observeStudy(
@@ -20,55 +21,34 @@ export function observeStudy(
         db.manifestCache,
         db.resourceCache,
       ],
-      async (): Promise<StudyResult> => {
+      async (): Promise<{ result: StudyResult; access?: CacheAccess }> => {
         const [reference, entry] = await Promise.all([
           db.contentReferences.get(snapshotKey),
           db.libraryEntries.get(snapshotKey),
         ]);
         if (!reference || !entry)
-          return { kind: "unavailable", reason: "absent" };
+          return { result: { kind: "unavailable", reason: "absent" } };
         if (entry.status !== "active")
-          return { kind: "unavailable", reason: "removed" };
-        const manifest = await db.manifestCache.get(snapshotKey);
-        if (!manifest || manifest.validatorVersion !== validatorVersion) {
-          return { kind: "unavailable", reason: "cache" };
-        }
-        async function resource(path: string, type: "json" | "markdown") {
-          const record = await db.resourceCache.get([snapshotKey, path]);
-          if (
-            !record ||
-            record.validatorVersion !== validatorVersion ||
-            record.resourceType !== type
-          ) {
-            throw new ContentError(
-              "RACS-REF-001",
-              "O recurso não está disponível no cache local.",
-              path,
-            );
-          }
-          return record.payload;
-        }
+          return { result: { kind: "unavailable", reason: "removed" } };
+        const access: CacheAccess = { resources: new Map() };
         try {
-          return await readStudy(reference, manifest.manifest, selection, {
-            readJson: (path) => resource(path, "json"),
-            async readMarkdown(path) {
-              const text = await resource(path, "markdown");
-              if (typeof text !== "string")
-                throw new ContentError(
-                  "RACS-STR-002",
-                  "O texto da aula é inválido.",
-                  path,
-                );
-              return text;
-            },
-          });
+          return {
+            result: await localStudy(reference, selection, access),
+            access,
+          };
         } catch (failure) {
           if (failure instanceof ContentError)
-            return { kind: "unavailable", reason: "cache" };
+            return { result: { kind: "unavailable", reason: "cache" } };
           throw failure;
         }
       },
     ),
-  ).subscribe({ next, error });
+  ).subscribe({
+    next({ result, access }) {
+      next(result);
+      if (access) void touchStudyCache(access).catch(() => undefined);
+    },
+    error,
+  });
   return () => subscription.unsubscribe();
 }

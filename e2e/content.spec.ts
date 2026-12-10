@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -36,7 +37,7 @@ async function stubRepository(page: Page, pinned?: string) {
   const requests: string[] = [];
   const privacy: string[] = [];
   const replacements = new Map<string, string | number>();
-  const revision = { sha };
+  const revision = { sha, pinned };
 
   await page.route(`${repoApi}**`, async (route) => {
     const url = route.request().url();
@@ -68,7 +69,7 @@ async function stubRepository(page: Page, pinned?: string) {
   });
   await page.route(`${raw}/**`, async (route) => {
     expect(route.request().url()).toContain(
-      `${raw}/${pinned ?? revision.sha}/`,
+      `${raw}/${revision.pinned ?? revision.sha}/`,
     );
     const path = new URL(route.request().url()).pathname
       .split("/")
@@ -593,6 +594,263 @@ test("uma falha de escrita reverte referência, caches e entrada no IndexedDB", 
   expect(counts).toEqual([0, 0, 0, 0]);
 });
 
+test("sob pressão de quota descarta primeiro o arquivo mais antigo da inclusão removida", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const estimate = navigator.storage.estimate.bind(navigator.storage);
+    navigator.storage.estimate = async () => {
+      const headroom = sessionStorage.getItem("cache-budget");
+      return headroom === null
+        ? estimate()
+        : { quota: 2_500_000, usage: 2_000_000 - Number(headroom) };
+    };
+  });
+  const { replacements, revision } = await stubRepository(page);
+  const manifest = await record("repoacademy.json");
+  const add = () =>
+    page.getByRole("button", { name: "Adicionar à biblioteca", exact: true });
+  async function save() {
+    await checkLibraryImport(page);
+    await add().click();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Conteúdo adicionado" }),
+    ).toBeVisible();
+  }
+  await save();
+  await page.getByRole("link", { name: "Abrir biblioteca" }).click();
+  await page.getByRole("button", { name: "Remover da biblioteca" }).click();
+  await page.getByRole("button", { name: "Confirmar remoção" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Conteúdo removido da biblioteca.",
+  );
+  revision.sha = "b".repeat(40);
+  replacements.set(
+    "repoacademy.json",
+    JSON.stringify({ ...manifest, contentVersion: "1.1.0" }),
+  );
+  await save();
+
+  const firstKey = JSON.stringify(["github", "123", "rede-de-exemplo", sha]);
+  const secondKey = JSON.stringify([
+    "github",
+    "123",
+    "rede-de-exemplo",
+    revision.sha,
+  ]);
+  const oldest = "lessons/rede-local.md";
+  const seed = ({
+    firstKey,
+    secondKey,
+    oldest,
+  }: {
+    firstKey: string;
+    secondKey: string;
+    oldest: string;
+  }) =>
+    new Promise<number>((resolve, reject) => {
+      const request = indexedDB.open("repoacademy");
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const tx = db.transaction(
+          ["resourceCache", "manifestCache"],
+          "readwrite",
+        );
+        const files = tx.objectStore("resourceCache");
+        const removed = files.get([firstKey, oldest]);
+        const active = files.get([secondKey, oldest]);
+        const rows = files.index("snapshotKey").getAll(secondKey);
+        const manifest = tx.objectStore("manifestCache").get(secondKey);
+        removed.onsuccess = () =>
+          files.put({ ...removed.result, lastAccessedAt: 2 });
+        active.onsuccess = () =>
+          files.put({ ...active.result, lastAccessedAt: 1 });
+        tx.oncomplete = () => {
+          db.close();
+          resolve(
+            rows.result.reduce(
+              (bytes, row) => bytes + row.byteLength,
+              manifest.result.byteLength,
+            ),
+          );
+        };
+        tx.onabort = () => {
+          db.close();
+          reject(tx.error);
+        };
+      };
+    });
+  const bytes = await page.evaluate(seed, { firstKey, secondKey, oldest });
+  await page.evaluate(
+    (headroom) => sessionStorage.setItem("cache-budget", String(headroom)),
+    bytes - 1,
+  );
+  revision.sha = "c".repeat(40);
+  replacements.set(
+    "repoacademy.json",
+    JSON.stringify({ ...manifest, contentVersion: "1.2.0" }),
+  );
+  await save();
+
+  const state = await page.evaluate(
+    ({ firstKey, secondKey, oldest }) =>
+      new Promise((resolve, reject) => {
+        const request = indexedDB.open("repoacademy");
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const tx = db.transaction(
+            [
+              "resourceCache",
+              "manifestCache",
+              "systemMetadata",
+              "libraryEntries",
+              "contentReferences",
+            ],
+            "readonly",
+          );
+          const removed = tx
+            .objectStore("resourceCache")
+            .get([firstKey, oldest]);
+          const active = tx
+            .objectStore("resourceCache")
+            .get([secondKey, oldest]);
+          const files = tx.objectStore("resourceCache").getAll();
+          const manifests = tx.objectStore("manifestCache").getAll();
+          const bytes = tx
+            .objectStore("systemMetadata")
+            .get("contentCacheBytes");
+          const entry = tx.objectStore("libraryEntries").get(firstKey);
+          const references = tx.objectStore("contentReferences").count();
+          tx.oncomplete = () => {
+            db.close();
+            const actual = [...files.result, ...manifests.result].reduce(
+              (sum, record) => sum + record.byteLength,
+              0,
+            );
+            resolve({
+              removedFile: Boolean(removed.result),
+              activeFile: Boolean(active.result),
+              removedStatus: entry.result.status,
+              references: references.result,
+              balanced: actual === bytes.result.value,
+            });
+          };
+          tx.onabort = () => {
+            db.close();
+            reject(tx.error);
+          };
+        };
+      }),
+    { firstKey, secondKey, oldest },
+  );
+  expect(state).toEqual({
+    removedFile: false,
+    activeFile: true,
+    removedStatus: "removed",
+    references: 3,
+    balanced: true,
+  });
+});
+
+test("aceita Markdown de 512 KiB e rejeita um byte além do limite", async ({
+  page,
+}) => {
+  const { replacements } = await stubRepository(page);
+  const markdown = "lessons/rede-local.md";
+  const limit = 512 * 1024;
+  replacements.set(markdown, "a".repeat(limit));
+  await checkLibraryImport(page);
+  await expect(
+    page.getByRole("button", { name: "Adicionar à biblioteca" }),
+  ).toBeEnabled();
+  replacements.set(markdown, "a".repeat(limit + 1));
+  await checkLibraryImport(page);
+  await expect(page.getByRole("alert")).toContainText(
+    "O arquivo excede o limite de bytes.",
+  );
+  await expect(
+    page.getByRole("button", { name: "Adicionar à biblioteca" }),
+  ).toHaveCount(0);
+});
+
+test("quota do navegador reverte a importação e preserva a revisão já salva", async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(() => {
+    // Exercise the storage engine's limit independently of the application's estimate.
+    navigator.storage.estimate = async () => ({});
+    const transaction = IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction = function (
+      ...args: Parameters<typeof transaction>
+    ) {
+      const tx = transaction.apply(this, args);
+      tx.addEventListener("abort", () => {
+        if (tx.error?.name === "QuotaExceededError") {
+          const previous = Number(
+            sessionStorage.getItem("nativeQuotaAborts") || 0,
+          );
+          sessionStorage.setItem("nativeQuotaAborts", String(previous + 1));
+        }
+      });
+      return tx;
+    };
+  });
+  const { replacements, revision } = await stubRepository(page);
+  await page.goto("/");
+  const origin = new URL(page.url()).origin;
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Storage.overrideQuotaForOrigin", {
+    origin,
+    quotaSize: 256 * 1024,
+  });
+  await checkLibraryImport(page);
+  const add = () =>
+    page.getByRole("button", { name: "Adicionar à biblioteca", exact: true });
+  await expect(add()).toBeEnabled();
+  await add().click();
+  await expect(page.getByRole("status")).toContainText("Conteúdo adicionado");
+  revision.sha = "b".repeat(40);
+  const manifest = await record("repoacademy.json");
+  replacements.set(
+    "repoacademy.json",
+    JSON.stringify({ ...manifest, contentVersion: "1.1.0" }),
+  );
+  replacements.set(
+    "lessons/rede-local.md",
+    randomBytes(384 * 1024).toString("base64"),
+  );
+  await checkLibraryImport(page);
+  await expect(add()).toBeEnabled();
+
+  try {
+    await add().click();
+    await expect(page.getByRole("alert")).toContainText(
+      "Não foi possível salvar",
+    );
+    const aborts = await page.evaluate(() =>
+      Number(sessionStorage.getItem("nativeQuotaAborts") || 0),
+    );
+    expect(aborts).toBe(2);
+    await page.getByRole("link", { name: "Biblioteca", exact: true }).click();
+    await expect(
+      page.getByRole("link", { name: "Uma rede pequena" }),
+    ).toHaveCount(1);
+    await expect(page.getByText(/Versão 1\.0\.0/)).toBeVisible();
+    await expect(page.getByText(/Versão 1\.1\.0/)).toHaveCount(0);
+  } finally {
+    await cdp.send("Storage.overrideQuotaForOrigin", { origin });
+  }
+  await page.goto(
+    `/biblioteca/github/123/rede-de-exemplo/${sha}/cursos/fundamentos/aulas/rede-local`,
+  );
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Uma rede local" }),
+  ).toBeVisible();
+});
+
 test("abre cursos e aulas salvos, conserva a revisão e reage à remoção em outra aba", async ({
   page,
 }) => {
@@ -670,10 +928,11 @@ test("abre cursos e aulas salvos, conserva a revisão e reage à remoção em ou
   ).toHaveCount(0);
 });
 
-test("rejeita Markdown corrompido no cache ao abrir uma aula por URL direta", async ({
+test("rejeita Markdown corrompido e recupera apenas o arquivo no SHA salvo", async ({
   page,
 }) => {
-  await stubRepository(page);
+  const { paths, requests, replacements, revision } =
+    await stubRepository(page);
   await checkLibraryImport(page);
   await page
     .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
@@ -720,8 +979,31 @@ test("rejeita Markdown corrompido no cache ao abrir uma aula por URL direta", as
     "Os arquivos desta revisão não estão disponíveis",
   );
   await expect(page.locator("iframe")).toHaveCount(0);
-  await page.getByRole("link", { name: "Voltar à biblioteca" }).click();
+  const before = paths.length;
+  const beforeRest = requests.length;
+  revision.pinned = sha;
+  revision.sha = "b".repeat(40);
+  const recover = page.getByRole("button", {
+    name: "Recuperar arquivos da revisão",
+  });
+  const markdown = "lessons/rede-local.md";
+  replacements.set(markdown, "<iframe>Recurso inválido</iframe>");
+  await recover.click();
   await expect(
-    page.getByRole("link", { name: "Uma rede pequena" }),
+    page.getByRole("alert").filter({ hasText: "HTML do autor" }),
   ).toBeVisible();
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await expect(recover).toBeEnabled();
+  replacements.delete(markdown);
+  await recover.click();
+  await expect(
+    page.getByRole("heading", { name: "Uma rede local", level: 2 }),
+  ).toBeVisible();
+  expect(paths.slice(before)).toEqual([markdown, markdown]);
+  expect(requests.slice(beforeRest)).toEqual([repoApi, repoApi]);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Uma rede local", level: 2 }),
+  ).toBeVisible();
+  expect(paths).toHaveLength(before + 2);
 });
