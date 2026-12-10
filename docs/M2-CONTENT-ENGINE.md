@@ -45,3 +45,15 @@ Com Node.js 24.20.0 e npm 11.19.0, `npm ci` instalou o lockfile e `npm test` pas
 O candidato foi publicado no repositório público [RepoAcademy/repoacademy-spec](https://github.com/RepoAcademy/repoacademy-spec/tree/0a5d55c6fdf67a4ef8f89ae20c0fcdfd471a0035), com autorização do idealizador. Foram verificados o SHA da branch `main` e o acesso sem credenciais ao [schema do manifesto fixado por SHA](https://raw.githubusercontent.com/RepoAcademy/repoacademy-spec/0a5d55c6fdf67a4ef8f89ae20c0fcdfd471a0035/schemas/v1.0.0/manifest.schema.json).
 
 O pacote cobre forma e formatos. Validação semântica e referencial, leitura de JSON com detecção de duplicatas, demais tipos de recursos, equivalência entre autoria e aplicativo e HVA03 permanecem pendentes.
+
+## M2-C — Pré-validação de um curso teórico
+
+O motor passou a consumir o [contrato RACS fixado por SHA](https://github.com/RepoAcademy/repoacademy-spec/tree/0a5d55c6fdf67a4ef8f89ae20c0fcdfd471a0035). O lockfile registra a integridade do pacote. O build executa o gerador Standalone do contrato, e o navegador utiliza apenas os validadores gerados.
+
+- O adaptador GitHub confirma a identidade pública pela REST, resolve a branch padrão em um SHA e lê os arquivos desse SHA pelo Raw. As requisições omitem credenciais e o referenciador e rejeitam redirecionamentos. A leitura limita os bytes efetivos de cada arquivo e exige UTF-8 válido.
+- A inspeção verifica manifesto, cursos, módulos, aulas teóricas e trilhas, incluindo IDs no escopo correto, vínculos entre documentos, versão, chaves JSON duplicadas e existência de teoria não vazia. Ela só devolve um resumo após concluir as verificações do recorte.
+- O recorte sinaliza como não suportados os exemplos que dependem de imagens, atividades, flashcards ou vídeos. A validação e a renderização seguras do Markdown, a interface de importação, o cache e a atualização atômica da biblioteca são entregas seguintes.
+
+### Evidência de integração
+
+Em 10/12/2026, com Node.js 24.20.0, npm 11.19.0 e Google Chrome 157.0.8103.78, passaram `npm ci`, `npm run check` e os cinco testes de `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e`. O ensaio gerou um build separado com a CSP da aplicação. Usou o curso mínimo do pacote fixado como fixture, com REST e Raw simulados. Confirmou a resolução por SHA, ausência de credenciais, execução dos validadores sob CSP, rejeição de chaves duplicadas, versão desconhecida, caminhos proibidos e IDs divergentes, e interrupção na falta de um arquivo obrigatório. A consulta direta ao GitHub também confirmou o formato da resposta REST de resolução da branch. Esta evidência cobre os validadores de HVA03. HVA02, HVA04 e o recorte Markdown de HVA03 seguem pendentes.
