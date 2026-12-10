@@ -8,11 +8,11 @@ O idealizador aceitou M1 e autorizou a continuidade em 10/12/2026. A fundação 
 |---|---|---|
 | M2-A | HVA01 confirmada no Chrome com leitura REST/Raw sem credenciais. | Reutilizar a estratégia REST/Raw no ensaio com cursos reais. |
 | M2-B | Contrato estrutural candidato publicado em `repoacademy-spec` no commit `0a5d55c`. | Ampliar o contrato conforme os recursos educacionais entrarem no fluxo. |
-| M2-C | Estrutura e leitura de Markdown verificadas no preview protegido. Recuperação seletiva, descarte automático, quota nativa do Chrome e os limites de 512 KiB por Markdown e 50 MiB por repositório foram verificados localmente. | Revalidar o novo build no preview protegido antes do aceite de M2. |
+| M2-C | Estrutura, leitura de Markdown, recuperação seletiva, descarte automático e quota nativa do Chrome verificados no preview protegido de `7113178`. | Apresentar as evidências para o aceite de M2. |
 | M2-D | [Curso oficial](https://github.com/RepoAcademy/course-repoacademy-guide/tree/ee4ca800a5f5a6d429bb82858814621a2ea3a6d0), [segundo curso](https://github.com/RepoAcademy/course-leitura-de-mapas/tree/7fedda543bb969a750e9a1f14f69dbeb32258cfe) e [template teórico](https://github.com/RepoAcademy/repoacademy-template/tree/c90817c64b966cfc049eaf4124b1facacc57c305) públicos. HVA02 passou no build local. As duas importações também passaram no preview protegido. | Completar o template com os recursos previstos quando o motor os suportar. |
 | M2-E | [Schema independente](https://github.com/RepoAcademy/repoacademy-spec/tree/27f13e496673020090399bfc5f12c0a6fd8f1d5b/schemas/catalog/v1.0.0) e [catálogo público](https://github.com/RepoAcademy/repoacademy-catalog/tree/2bbd735ca117e6d3a30ac9eddc4f3b778a2e8cae) publicados com workflow aprovado. O catálogo, o SHA recomendado e a importação independente foram verificados no mesmo preview protegido. | Levar a evidência ao aceite de M2 quando as pendências do motor forem concluídas. |
 
-**Próximo passo de execução.** Revalidar o build de recuperação e descarte no preview protegido antes do aceite de M2.
+**Próximo passo de execução.** Submeter as evidências ao idealizador para decisão de aceite de M2. A integração à `main` segue o fluxo de PR e revisão.
 
 ## M2-A — Distribuição pública sem credenciais
 
@@ -167,4 +167,16 @@ No Chrome, a recuperação substituiu um Markdown corrompido após rejeitar uma 
 
 O ensaio agregado usou 100 aulas e 203 arquivos sintéticos, com os Markdown dimensionados para somar exatamente 52.428.800 bytes com os JSONs. No Chrome 157.0.8103.78, entre a verificação e a confirmação transcorreram 8.581 ms no preview local. O heap JS partiu de 3.010.276 bytes e atingiu pico amostrado de 6.775.932 bytes em intervalos de 100 ms. A medida cobre o heap JS amostrado, com texto sintético repetido, e serve apenas como observação dessa execução. A versão de 52.428.801 bytes foi bloqueada na inspeção e a revisão anterior permaneceu na biblioteca.
 
-`npm run check` e os 18 testes Playwright no Chrome passaram. O ensaio HVA02 voltou a importar os dois cursos públicos, abrir as seis aulas e recarregar sem requisitar o GitHub após a inclusão. A revalidação deste build no preview hospedado segue pendente.
+`npm run check` e os 18 testes Playwright no Chrome passaram. O ensaio HVA02 voltou a importar os dois cursos públicos, abrir as seis aulas e recarregar sem requisitar o GitHub após a inclusão.
+
+### Revalidação do build no preview protegido
+
+O [deployment de Preview na Vercel](https://vercel.com/samuel-0vs-projects/repoacademy-web/4BYg9VagSh3ATScnJet4toaVXBtJ) serviu o commit `71131787cdbec96dbbfd85d920295257274375fc`, com autenticação e sem aliases. `/explorar`, `/explorar/importar` e `/biblioteca` retornaram 200 com autenticação. O acesso anônimo a `/explorar` retornou 302.
+
+No Chrome 157.0.8103.78, os dois cursos públicos entraram na mesma biblioteca pelos fluxos oficial e independente. Após a retirada controlada de `lessons/escolher-repositorio.md`, a aula afetada informou indisponibilidade, e a aula seguinte abriu sem consultar o GitHub. **Recuperar arquivos da revisão** fez uma chamada para confirmar a identidade do repositório e uma para buscar o Markdown no SHA aprovado. A aula voltou a abrir, inclusive após recarregar sem consultar o GitHub de novo. As referências, inclusões e volumes de cache voltaram ao mesmo estado anterior à retirada. As requisições ao GitHub ficaram sem credenciais ou referenciador.
+
+Cinco cenários controlados também passaram no mesmo deployment. Eles cobriram importação pelo SHA recomendado, descarte por prioridade e último acesso com preservação das inclusões, o limite de 512 KiB de Markdown, duas transações revertidas sob quota nativa de 256 KiB e a rejeição seguida de recuperação de Markdown corrompido.
+
+O ensaio agregado com conteúdo sintético gravou os 203 arquivos de 52.428.800 bytes em 8.590 ms entre verificação e confirmação. O heap JS passou de 3.010.876 para um pico amostrado de 6.624.248 bytes. A inspeção rejeitou a revisão de 52.428.801 bytes e a inclusão anterior permaneceu na biblioteca.
+
+As credenciais temporárias foram revogadas. A API confirmou zero credenciais de automação. Após a propagação, a última credencial revogada recebeu 302. A evidência confirma HVA04 no recorte teórico e segue para o aceite de M2.

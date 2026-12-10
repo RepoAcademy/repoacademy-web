@@ -11,6 +11,7 @@
 - Adicionada a tela Explorar com catálogo oficial, cache local e verificação do manifesto no SHA recomendado antes da inclusão na biblioteca. O guia oficial e Leitura de mapas foram adicionados por fluxos distintos no mesmo preview local.
 - Verificadas as duas importações no preview protegido de M2. Registrados volumes, amostras de heap e a preservação da biblioteca sob cancelamento, falha de quota simulada e perda parcial de cache.
 - Adicionadas recuperação seletiva pelo SHA salvo, descarte automático de cache por prioridade e último acesso, e uma nova tentativa transacional após erro de quota. A biblioteca foi preservada em ensaio com quota imposta pelo Chrome.
+- Revalidados no preview protegido de M2 a recuperação de um Markdown do guia oficial e os cenários de descarte seletivo, quota nativa e limites de conteúdo.
 
 - M1 — Fundação técnica iniciada em 10/12/2026 com autorização do idealizador. Adicionadas a SPA mínima, a configuração de qualidade e CI e a configuração estática para preview.
 - M1 aceita e integrada em 10/12/2026. Build reproduzido, bloqueio de integração demonstrado no PR e HVA08 verificada no preview protegido da Vercel.
