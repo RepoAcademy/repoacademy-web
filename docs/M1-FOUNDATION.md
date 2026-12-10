@@ -13,11 +13,17 @@ O idealizador autorizou o início de M1 em 10/12/2026. O [roadmap aprovado](11-R
 
 | Critério | Estado |
 |---|---|
-| Instalação, tipagem e build | `npm ci` e `npm run check` concluídos no workspace e em cópia isolada sem dependências ou artefatos preexistentes, com Node.js 24.20.0 e npm 11.19.0. A auditoria da instalação reportou zero vulnerabilidades. Falta reproduzir em CI a partir do checkout do PR. |
+| Instalação, tipagem e build | `npm ci` e `npm run check` concluídos no workspace e em cópia isolada sem dependências ou artefatos preexistentes, com Node.js 24.20.0 e npm 11.19.0. A auditoria da instalação reportou zero vulnerabilidades. Instalação e build reproduzidos no checkout do [PR #1](https://github.com/RepoAcademy/repoacademy-web/pull/1). |
 | Acesso direto e recarregamento | Cenário Playwright passou no build local com Google Chrome 157.0.8103.78, em cópia isolada com o canal `chrome`. Verificação da URL e dos cabeçalhos da Vercel pendente. |
-| CI e proteção de `main` | Workflow preparado. Execução remota, obrigatoriedade do check e bloqueio de force push e exclusão a verificar em PR. |
-| Preview e HVA08 | Configuração preparada. Falta autorização para o preview e registro do commit, URL, rota, cabeçalhos efetivos e controle de promoção. HSTS aguarda validação do domínio. |
+| CI e proteção de `main` | [Regra ativa](https://github.com/RepoAcademy/repoacademy-web/rules/29193712) exige PR, resolução de conversas e check `Qualidade da SPA` do GitHub Actions. Bloqueia exclusão e force push. O mantenedor único faz a revisão manual. O mínimo de aprovações formais no GitHub é zero para permitir a manutenção individual. |
+| Preview e HVA08 | Configuração preparada. A CLI da Vercel está desconectada e a validação aguarda autenticação. Falta registrar commit, URL, rota, cabeçalhos efetivos e controle de promoção. HSTS aguarda validação do domínio. |
 | QG003 | Aberto até registrar as evidências e submeter o marco ao idealizador. |
+
+### Verificação do check obrigatório
+
+1. A [execução inicial](https://github.com/RepoAcademy/repoacademy-web/actions/runs/48549531541) passou no commit `acadef4`, incluindo Playwright no Chromium.
+2. O commit de ensaio `23a2d4c` inseriu uma falha deliberada no arquivo de teste. O Prettier rejeitou a formatação antes da etapa Playwright, e o GitHub informou `mergeStateStatus: BLOCKED` no [check com falha](https://github.com/RepoAcademy/repoacademy-web/actions/runs/48549816686).
+3. O commit `6e79d31` reverteu integralmente a alteração do ensaio. A [execução de restauração](https://github.com/RepoAcademy/repoacademy-web/actions/runs/48549991235) passou no mesmo PR, incluindo Playwright.
 
 ## Dependências diretas
 

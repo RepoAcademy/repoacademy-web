@@ -173,7 +173,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-Continuar M1 com a validação dos checks no GitHub, a proteção da branch principal e um preview autorizado na Vercel. O aceite do marco depende das evidências do [roadmap](11-ROADMAP.md) e do registro em [M1 — Fundação técnica](M1-FOUNDATION.md).
+O [PR de M1](https://github.com/RepoAcademy/repoacademy-web/pull/1) está aberto em rascunho. O GitHub Actions passou e a proteção de `main` está ativa. Continuar M1 autenticando na Vercel para validar o preview protegido. O aceite do marco depende das evidências do [roadmap](11-ROADMAP.md) e do registro em [M1 — Fundação técnica](M1-FOUNDATION.md).
 
 ## Estado do GitHub
 
