@@ -23,4 +23,4 @@ Registros de decisões: [ADRs](adr/README.md).
 
 Consulte [PROJECT-STATUS.md](PROJECT-STATUS.md) para retomar o trabalho. Os 14 documentos de engenharia de M0 estão aprovados.
 
-Registro de execução: [M1 — Fundação técnica](M1-FOUNDATION.md).
+Registros de execução: [M1 — Fundação técnica](M1-FOUNDATION.md) e [M2 — Especificação e motor de conteúdos](M2-CONTENT-ENGINE.md).

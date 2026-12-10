@@ -8,7 +8,7 @@ O RepoAcademy integra trilhas, atividades interativas, flashcards, repetição e
 
 ## Estado do projeto
 
-Planejamento documental de M0 concluído com 14 de 14 documentos aprovados. M1 — Fundação técnica iniciada em 10/12/2026. Consulte o estado do projeto para acompanhar a validação.
+Planejamento documental de M0 concluído com 14 de 14 documentos aprovados. M1 — Fundação técnica aceita e integrada em 10/12/2026. M2 — Especificação e motor de conteúdos em andamento.
 
 - [Documentação de engenharia](docs/README.md)
 - [Termo de Abertura](docs/00-PROJECT-CHARTER.md)

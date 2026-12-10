@@ -3,7 +3,8 @@
 ## [Unreleased]
 
 - M1 — Fundação técnica iniciada em 10/12/2026 com autorização do idealizador. Adicionadas a SPA mínima, a configuração de qualidade e CI e a configuração estática para preview.
-- Evidências de M1 reunidas em 10/12/2026. Build reproduzido, bloqueio de integração demonstrado no PR e HVA08 verificada no preview protegido da Vercel. Aceite do idealizador pendente.
+- M1 aceita e integrada em 10/12/2026. Build reproduzido, bloqueio de integração demonstrado no PR e HVA08 verificada no preview protegido da Vercel.
+- M2 iniciada em 10/12/2026. O ensaio HVA01 confirmou leitura pública sem credenciais pelo GitHub REST e Raw nas condições observadas.
 
 - Termo de Abertura (RA-DOC-001) aprovado em 27/11/2026.
 - Visão do Produto (RA-DOC-002) aprovada em 27/11/2026.

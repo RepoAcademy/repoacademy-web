@@ -2,7 +2,7 @@
 
 Atualização: 10/12/2026
 
-- Fase: planejamento documental de M0 concluído em 08/12/2026. M1 — Fundação técnica autorizada pelo idealizador e iniciada em 10/12/2026.
+- Fase: M2 — Especificação e motor de conteúdos iniciada em 10/12/2026. M0 concluído em 08/12/2026 e M1 aceito em 10/12/2026.
 - M0.1: TAP aprovado pelo idealizador (27/11/2026).
 - M0.2: Visão do Produto aprovada pelo idealizador (27/11/2026).
 - M0.3: Engenharia de Requisitos (RA-DOC-003 v1.0.0) aprovada pelo idealizador (05/12/2026). Versão vigente v1.1.1.
@@ -69,7 +69,7 @@ Atualização: 10/12/2026
 - M0.12: Roadmap de Implementação ([RA-DOC-012 v1.0.0](11-ROADMAP.md)) aprovado integralmente pelo idealizador em 08/12/2026. Consolida M0.12.1–M0.12.4, incrementos, backlog candidato, critérios, Quality Gates, pendências e preparação do beta em M9 e da versão estável em M10.
 - M0.13: [Registro de Riscos (RA-DOC-013 v1.0.0)](12-RISK-REGISTER.md) aprovado integralmente pelo idealizador em 08/12/2026. Inventário de 24 riscos abertos e vínculos com 34 ameaças. As avaliações residuais aguardam evidências.
 - M0.14: [Estratégia de Releases (RA-DOC-014 v1.0.0)](13-RELEASE-STRATEGY.md) aprovada integralmente pelo idealizador em 08/12/2026. Define canais, suporte, promoção sob QG004 e recuperação compatível com os dados locais.
-- Implementação: fundação inicial validada no PR e em preview. Aceite do idealizador pendente. Consulte as [evidências de M1](M1-FOUNDATION.md).
+- Implementação: fundação integrada na `main`. PoC de distribuição sem credenciais executada em Chrome. Consulte os registros de [M1](M1-FOUNDATION.md) e [M2](M2-CONTENT-ENGINE.md).
 
 ## Linha de base
 
@@ -173,7 +173,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-O [PR de M1](https://github.com/RepoAcademy/repoacademy-web/pull/1) reúne as evidências de build, CI e proteção de `main`. O primeiro build na Vercel ficou em estágio sem domínio de produção. HVA08 foi verificada no preview protegido, com abertura direta, recarregamento e cabeçalhos confirmados. M1 está pronto para o aceite do idealizador. A próxima etapa após o aceite é M2 — Especificação e motor de conteúdos, conforme o [roadmap](11-ROADMAP.md). Consulte [M1 — Fundação técnica](M1-FOUNDATION.md).
+M1 foi aceito e integrado no [PR #1](https://github.com/RepoAcademy/repoacademy-web/pull/1). HVA08 foi verificada no preview protegido. M2-A confirmou a leitura pública sem credenciais via GitHub REST e Raw nas condições do ensaio HVA01. O próximo incremento é M2-B, o primeiro contrato executável da RACS no repositório `repoacademy-spec`. Consulte o [registro de M2](M2-CONTENT-ENGINE.md) e o [roadmap](11-ROADMAP.md).
 
 ## Estado do GitHub
 

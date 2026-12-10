@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
-    "format:check": "prettier --check src e2e .github index.html package.json tsconfig.json vercel.json *.config.*",
+    "format:check": "prettier --check src e2e scripts .github index.html package.json tsconfig.json vercel.json *.config.*",
+    "poc:hva01": "node scripts/hva01.mjs",
     "test:e2e": "playwright test",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run build"
   },
