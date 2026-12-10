@@ -173,7 +173,7 @@ M0 Planejamento → M1 Fundação → M2 Especificação e motor de conteúdo �
 
 ## Retomada
 
-M1 foi aceito e integrado no [PR #1](https://github.com/RepoAcademy/repoacademy-web/pull/1). HVA08 foi verificada no preview protegido. M2-A confirmou a leitura pública sem credenciais nas condições de HVA01. O contrato candidato de M2-B foi publicado para revisão no [repoacademy-spec, commit 0a5d55c](https://github.com/RepoAcademy/repoacademy-spec/tree/0a5d55c6fdf67a4ef8f89ae20c0fcdfd471a0035). O primeiro recorte de M2-C consome essa revisão e pré-valida o curso teórico sob a CSP em Chrome, com rede simulada. Continuar com verificação de Markdown e integração da biblioteca. Consulte o [registro de M2](M2-CONTENT-ENGINE.md) e o [roadmap](11-ROADMAP.md).
+M1 foi aceito e integrado no [PR #1](https://github.com/RepoAcademy/repoacademy-web/pull/1). HVA08 foi verificada no preview protegido. M2-A confirmou a leitura pública sem credenciais nas condições de HVA01. O contrato candidato de M2-B foi publicado para revisão no [repoacademy-spec, commit 0a5d55c](https://github.com/RepoAcademy/repoacademy-spec/tree/0a5d55c6fdf67a4ef8f89ae20c0fcdfd471a0035). O primeiro recorte de M2-C pré-valida o curso teórico e renderiza Markdown restrito sob a CSP em Chrome, em ensaio local. Continuar com a integração à biblioteca e revalidar HVA03 em preview com conteúdo representativo. Consulte o [registro de M2](M2-CONTENT-ENGINE.md) e o [roadmap](11-ROADMAP.md).
 
 ## Estado do GitHub
 

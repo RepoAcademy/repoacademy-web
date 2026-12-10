@@ -91,6 +91,77 @@ async function openProbe(page: Page) {
   await page.waitForFunction(() => typeof window.contentProbe === "function");
 }
 
+test("renderiza Markdown declarativo sob CSP sem consultar o destino externo", async ({
+  page,
+}) => {
+  const external: string[] = [];
+  await page.route("https://**/*", async (route) => {
+    external.push(route.request().url());
+    await route.abort();
+  });
+  await openProbe(page);
+  const markdown = [
+    "# Uma rede local",
+    "",
+    "| Serviço | Porta |",
+    "| --- | --- |",
+    "| HTTPS | 443 |",
+    "",
+    "- [x] Conexão ~~temporária~~",
+    "",
+    "[Documentação][docs]",
+    "",
+    "[docs]: https://example.org/manual",
+    "",
+    "```html",
+    "<script>exemplo</script>",
+    "```",
+  ].join("\n");
+  expect(
+    await page.evaluate((source) => window.renderTheory(source), markdown),
+  ).toEqual({ rendered: true });
+  await expect(
+    page.getByRole("heading", { name: "Uma rede local" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("table").getByRole("columnheader", { name: "Porta" }),
+  ).toBeVisible();
+  const task = page.getByRole("checkbox");
+  await expect(task).toBeDisabled();
+  await expect(task).toBeChecked();
+  const link = page.getByRole("link", { name: "Documentação (link externo)" });
+  await expect(link).toHaveAttribute("href", "https://example.org/manual");
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(page.locator("article pre code")).toContainText(
+    "<script>exemplo</script>",
+  );
+  await expect(page.locator("article script")).toHaveCount(0);
+  expect(external).toEqual([]);
+});
+
+test("HTML, destinos proibidos, imagens e notas não chegam ao renderizador", async ({
+  page,
+}) => {
+  await openProbe(page);
+  for (const [source, code] of [
+    ['<iframe src="https://example.org"></iframe>', "RACS-SEC-003"],
+    ["[Abrir](http://example.org)", "RACS-SEC-002"],
+    ["[Abrir](#interno)", "RACS-SEC-002"],
+    ["[Abrir][x]\n\n[x]: javascript:alert%281%29", "RACS-SEC-002"],
+    ["![Diagrama](https://example.org/figura.png)", "RACS-VER-002"],
+    ["Veja a nota[^a].\n\n[^a]: Exemplo", "RACS-VER-002"],
+    ["> [!NOTE]\n> Texto", "RACS-VER-002"],
+  ] as const) {
+    expect(
+      await page.evaluate((value) => window.renderTheory(value), source),
+    ).toEqual({
+      error: { code, file: "lesson.md" },
+    });
+  }
+  await expect(page.locator("article")).toBeEmpty();
+});
+
 test("inspeciona o curso teórico fixado por SHA sob a CSP da aplicação", async ({
   page,
 }) => {
@@ -184,5 +255,18 @@ test("um ID referenciado divergente ou uma teoria ausente impede o resultado", a
     await page.evaluate((url) => window.contentProbe(url), address),
   ).toEqual({
     error: { code: "RACS-REF-001", file: "lessons/rede-local.md" },
+  });
+});
+
+test("a inspeção rejeita HTML no arquivo teórico antes de devolver o resumo", async ({
+  page,
+}) => {
+  const { replacements } = await stubRepository(page);
+  replacements.set("lessons/rede-local.md", "<script>exemplo</script>");
+  await openProbe(page);
+  expect(
+    await page.evaluate((url) => window.contentProbe(url), address),
+  ).toEqual({
+    error: { code: "RACS-SEC-003", file: "lessons/rede-local.md" },
   });
 });

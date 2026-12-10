@@ -2,6 +2,7 @@ import * as validators from "@repoacademy/spec/dist/validators.cjs";
 import { ContentError } from "./contracts";
 import type { ContentSource, Reference, Snapshot } from "./contracts";
 import { parseContentJson } from "./parse-json";
+import { validateTheoryMarkdown } from "./theory-markdown";
 
 type DocumentKind = "manifest" | "course" | "module" | "lesson" | "trail";
 type Document = Record<string, unknown> & { id: string; title: string };
@@ -149,13 +150,7 @@ export async function inspectSnapshot(
         const markdown = lesson.content as string;
         if (!markdownPaths.has(markdown)) {
           const theory = await read(markdown, 512 * 1024);
-          if (!theory.trim()) {
-            throw new ContentError(
-              "RACS-STR-002",
-              "O arquivo de teoria está vazio.",
-              markdown,
-            );
-          }
+          validateTheoryMarkdown(theory, markdown);
           markdownPaths.add(markdown);
         }
       }
