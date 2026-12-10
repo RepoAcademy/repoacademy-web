@@ -8,6 +8,7 @@
 - O motor de conteúdos passou a pré-validar cursos teóricos fixados por SHA usando os validadores Standalone da revisão candidata da RACS.
 - O recorte teórico passou a validar e renderizar Markdown restrito. Os testes no Chrome verificaram o perfil permitido e o bloqueio de conteúdo proibido sob a CSP da aplicação.
 - Adicionadas importação com prévia e biblioteca local para o recorte teórico, com gravação atômica, controle de versões, remoção lógica e readição.
+- A biblioteca agora abre a estrutura do curso e a aula teórica salvas no cache da revisão. Acrescentado o quadro de retomada de M2 ao registro de execução.
 
 - Termo de Abertura (RA-DOC-001) aprovado em 27/11/2026.
 - Visão do Produto (RA-DOC-002) aprovada em 27/11/2026.

@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { ContentError } from "../content/contracts";
 import type { LibraryEntry, LibraryItem } from "./contracts";
 import { library } from "./indexed-library";
+import { snapshotPath } from "./study-routes";
 import styles from "./library.module.css";
 
 export default function LibraryPage() {
@@ -67,7 +68,9 @@ export default function LibraryPage() {
           <ul className={styles.catalog} aria-label="Conteúdos ativos">
             {active.map(({ reference, entry }) => (
               <li key={entry.snapshotKey} className={styles.item}>
-                <h2>{reference.title}</h2>
+                <h2>
+                  <Link to={snapshotPath(reference)}>{reference.title}</Link>
+                </h2>
                 <p>{reference.description}</p>
                 <p className={styles.meta}>
                   {reference.owner}/{reference.repository} · Versão{" "}

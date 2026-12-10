@@ -21,6 +21,8 @@ const files = [
   "modules/primeiros-passos.json",
   "lessons/rede-local.json",
   "lessons/rede-local.md",
+  "lessons/enderecos.json",
+  "lessons/enderecos.md",
 ];
 
 function record(path: string) {
@@ -420,4 +422,137 @@ test("uma falha de escrita reverte referência, caches e entrada no IndexedDB", 
       }),
   );
   expect(counts).toEqual([0, 0, 0, 0]);
+});
+
+test("abre cursos e aulas salvos, conserva a revisão e reage à remoção em outra aba", async ({
+  page,
+}) => {
+  const { paths, privacy, replacements } = await stubRepository(page);
+  const modulePath = "modules/primeiros-passos.json";
+  const module = await record(modulePath);
+  replacements.set(
+    modulePath,
+    JSON.stringify({
+      ...module,
+      lessons: [
+        ...(module.lessons as object[]),
+        { id: "enderecos", path: "lessons/enderecos.json" },
+      ],
+    }),
+  );
+  replacements.set(
+    "lessons/enderecos.json",
+    JSON.stringify({
+      id: "enderecos",
+      title: "Endereços na rede",
+      revision: 1,
+      required: false,
+      content: "lessons/enderecos.md",
+    }),
+  );
+  replacements.set(
+    "lessons/enderecos.md",
+    "Cada dispositivo precisa de um endereço.",
+  );
+
+  await checkLibraryImport(page);
+  await page
+    .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("Conteúdo adicionado");
+  const importedPaths = paths.length;
+  const importedRequests = privacy.length;
+
+  await page.getByRole("link", { name: "Abrir biblioteca" }).click();
+  await page.getByRole("link", { name: "Uma rede pequena" }).click();
+  await expect(page).toHaveURL(
+    new RegExp(`/biblioteca/github/123/rede-de-exemplo/${sha}$`),
+  );
+  await page.getByRole("link", { name: "Fundamentos", exact: true }).click();
+  await expect(page.getByText("Opcional")).toBeVisible();
+  await page.getByRole("link", { name: "O que é uma rede local?" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "O que é uma rede local?" }),
+  ).toBeFocused();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Uma rede local" }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await page.getByRole("link", { name: "Próxima: Endereços na rede" }).click();
+  await page.reload();
+  await expect(
+    page.getByText("Cada dispositivo precisa de um endereço."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Anterior: O que é uma rede local?" }),
+  ).toBeVisible();
+  expect(paths).toHaveLength(importedPaths);
+  expect(privacy).toHaveLength(importedRequests);
+
+  const other = await page.context().newPage();
+  await other.goto("/biblioteca");
+  await other.getByRole("button", { name: "Remover da biblioteca" }).click();
+  await other.getByRole("button", { name: "Confirmar remoção" }).click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "Esta revisão foi removida da sua biblioteca.",
+  );
+  await expect(
+    page.getByText("Cada dispositivo precisa de um endereço."),
+  ).toHaveCount(0);
+});
+
+test("rejeita Markdown corrompido no cache ao abrir uma aula por URL direta", async ({
+  page,
+}) => {
+  await stubRepository(page);
+  await checkLibraryImport(page);
+  await page
+    .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("Conteúdo adicionado");
+  await page.evaluate(
+    (revision) =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open("repoacademy");
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const transaction = db.transaction("resourceCache", "readwrite");
+          const cache = transaction.objectStore("resourceCache");
+          const snapshotKey = JSON.stringify([
+            "github",
+            "123",
+            "rede-de-exemplo",
+            revision,
+          ]);
+          const lookup = cache.get([snapshotKey, "lessons/rede-local.md"]);
+          lookup.onsuccess = () => {
+            cache.put({
+              ...lookup.result,
+              payload: '<iframe src="https://example.org"></iframe>',
+            });
+          };
+          transaction.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          transaction.onabort = () => {
+            db.close();
+            reject(transaction.error);
+          };
+        };
+      }),
+    sha,
+  );
+  await page.goto(
+    `/biblioteca/github/123/rede-de-exemplo/${sha}/cursos/fundamentos/aulas/rede-local`,
+  );
+  await expect(page.getByRole("alert")).toContainText(
+    "Os arquivos desta revisão não estão disponíveis",
+  );
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await page.getByRole("link", { name: "Voltar à biblioteca" }).click();
+  await expect(
+    page.getByRole("link", { name: "Uma rede pequena" }),
+  ).toBeVisible();
 });

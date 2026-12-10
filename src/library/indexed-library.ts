@@ -11,7 +11,7 @@ import type {
   LibraryRepository,
 } from "./contracts";
 
-const validatorVersion = "racs-0a5d55c-theory-v1";
+export const validatorVersion = "racs-0a5d55c-theory-v1";
 const cacheLimit = 200 * 1024 * 1024;
 const generationKey = "dataGenerationId";
 const cacheSizeKey = "contentCacheBytes";
@@ -63,7 +63,7 @@ class LibraryDatabase extends Dexie {
   }
 }
 
-const db = new LibraryDatabase();
+export const db = new LibraryDatabase();
 
 async function classify(inspection: SnapshotInspection): Promise<ImportStatus> {
   const { snapshotKey, contentKey } = contentIdentity(inspection);

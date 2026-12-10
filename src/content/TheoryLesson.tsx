@@ -52,6 +52,21 @@ const rehypePlugins: Options["rehypePlugins"] = [
 ];
 
 const components: Components = {
+  h1: ({ children }) => <h2>{children}</h2>,
+  h2: ({ children }) => <h3>{children}</h3>,
+  h3: ({ children }) => <h4>{children}</h4>,
+  h4: ({ children }) => <h5>{children}</h5>,
+  h5: ({ children }) => <h6>{children}</h6>,
+  table: ({ children }) => (
+    <div
+      className="theory-table"
+      tabIndex={0}
+      role="region"
+      aria-label="Tabela da aula"
+    >
+      <table>{children}</table>
+    </div>
+  ),
   a({ href, title, children }) {
     const url = href && externalHttpsUrl(href);
     if (!url) return <>{children}</>;

@@ -2,6 +2,18 @@
 
 O idealizador aceitou M1 e autorizou a continuidade em 10/12/2026. A fundação foi integrada no [PR #1](https://github.com/RepoAcademy/repoacademy-web/pull/1), commit `77765f88c8f12cd8ea9a7c977cea177c7b8e14b9`. Este registro acompanha a execução do [roadmap de M2](11-ROADMAP.md).
 
+## Retomada de M2
+
+| Incremento | Estado e evidência | Continuidade |
+|---|---|---|
+| M2-A | HVA01 confirmada no Chrome com leitura REST/Raw sem credenciais. | Reutilizar a estratégia REST/Raw no ensaio com cursos reais. |
+| M2-B | Contrato estrutural candidato publicado em `repoacademy-spec` no commit `0a5d55c`. | Ampliar o contrato conforme os recursos educacionais entrarem no fluxo. |
+| M2-C | Importação, biblioteca, estrutura de curso e leitura de Markdown do cache verificadas localmente no recorte teórico. | Validar o fluxo em preview com origens reais e concluir HVA03/HVA04, incluindo disponibilidade e descarte do cache. |
+| M2-D | Pendente. Os exemplos do contrato já servem de fixture local. | Preparar o curso inicial de Redes de Computadores, o template de autoria e o segundo conteúdo independente para HVA02. |
+| M2-E | Pendente de um curso de referência revisado e aprovado. | Preparar e validar a primeira entrada do catálogo curado. |
+
+**Próximo passo de execução.** Preparar o primeiro recorte autoral de Redes de Computadores com o contrato fixado, para substituir as fixtures simuladas no ensaio de ponta a ponta. A publicação dos repositórios de conteúdo e o deploy do preview seguem os respectivos aceites do idealizador.
+
 ## M2-A — Distribuição pública sem credenciais
 
 **HVA01 confirmada nas condições do ensaio.** Um navegador abriu uma página servida em loopback com a CSP da aplicação, consultou a REST API do GitHub e leu um arquivo pelo Raw na mesma revisão. O ensaio usou Node.js 24.20.0, npm 11.19.0, Google Chrome 157.0.8103.78 e o repositório público `RepoAcademy/repoacademy-web` no SHA do merge de M1. `index.html` serviu como arquivo de transporte.
@@ -74,4 +86,10 @@ O banco `repoacademy`, schema físico inicial 1, usa Dexie 4.4.7 (Apache-2.0). A
 
 No Chrome, sob a CSP de produção aplicada ao preview local e com as respostas GitHub simuladas, o fluxo preservou uma biblioteca vazia até a confirmação, atualizou outra aba após a gravação, manteve a inclusão após recarregar e permitiu remoção e readição sem duplicação. A suíte também verificou conflito, coexistência e reversão da transação numa falha de quota simulada. A tela de importação foi inspecionada em 390 px e 1.440 px sem rolagem horizontal. Os 11 testes de navegador passaram.
 
-A biblioteca lista e gerencia os conteúdos ativos e removidos. A navegação por cursos e aulas, a prova com repositórios educacionais independentes, a execução no preview autorizado e o descarte de cache ainda precisam de implementação ou evidência nos incrementos correspondentes.
+A biblioteca lista e gerencia os conteúdos ativos e removidos. A prova com repositórios educacionais independentes, a execução no preview autorizado e o descarte de cache ainda precisam de implementação ou evidência nos incrementos correspondentes.
+
+### Consulta do curso e da aula pelo cache
+
+A biblioteca abre a visão geral do conteúdo, a estrutura do curso e a aula teórica, nas rotas RUX014, RUX016 e RUX017. As URLs preservam a revisão escolhida. A estrutura mantém a ordem de módulos e aulas do autor, e a aula oferece anterior e próxima quando aplicável. O navegador lê apenas a revisão ativa e revalida a estrutura e o Markdown recuperados do cache antes de renderizar. Material ausente, corrompido ou marcado como removido tem estado explícito e acesso de volta à biblioteca. O recorte consulta conteúdo, sem iniciar o registro de posição ou conclusão de M3.
+
+Os 13 testes no Chrome verificaram acesso, navegação e recarregamento usando o IndexedDB sem novas consultas ao GitHub depois da importação. O ensaio também confirmou a atualização quando a revisão é removida em outra aba e a rejeição de Markdown corrompido sem remover a entrada da biblioteca. A evidência ainda usa repositório simulado e o preview local com a CSP da aplicação.

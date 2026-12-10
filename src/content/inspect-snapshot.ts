@@ -1,11 +1,9 @@
-import * as validators from "@repoacademy/spec/dist/validators.cjs";
 import { ContentError } from "./contracts";
 import type { ContentSource, Reference, Snapshot } from "./contracts";
 import { parseContentJson } from "./parse-json";
+import { validateRacsDocument } from "./racs-structure";
+import type { DocumentKind } from "./racs-structure";
 import { validateTheoryMarkdown } from "./theory-markdown";
-
-type DocumentKind = "manifest" | "course" | "module" | "lesson" | "trail";
-type Document = Record<string, unknown> & { id: string; title: string };
 
 export interface SnapshotInspection {
   snapshot: Snapshot;
@@ -91,39 +89,12 @@ export async function inspectSnapshot(
       path,
       kind === "manifest" ? 256 * 1024 : 2 * 1024 * 1024,
     );
-    const data = parseContentJson(text, path);
-    if (
-      kind === "manifest" &&
-      data &&
-      typeof data === "object" &&
-      "schemaVersion" in data &&
-      typeof data.schemaVersion === "string" &&
-      data.schemaVersion !== "1.0.0"
-    ) {
-      throw new ContentError(
-        "RACS-VER-001",
-        "Versão da RACS não suportada.",
-        path,
-      );
-    }
-    if (!validators[kind](data)) {
-      const pointer = validators[kind].errors?.[0]?.instancePath;
-      throw new ContentError(
-        "RACS-STR-002",
-        pointer
-          ? `Estrutura RACS inválida em ${pointer}.`
-          : "Estrutura RACS inválida.",
-        path,
-      );
-    }
-    const result = data as Document;
-    if (expectedId !== undefined && result.id !== expectedId) {
-      throw new ContentError(
-        "RACS-SEM-002",
-        "O ID do documento diverge da referência.",
-        path,
-      );
-    }
+    const result = validateRacsDocument(
+      kind,
+      parseContentJson(text, path),
+      path,
+      expectedId,
+    );
     if (
       result.cover !== undefined ||
       result.assets !== undefined ||

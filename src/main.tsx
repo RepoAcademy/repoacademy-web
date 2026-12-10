@@ -2,9 +2,11 @@ import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router";
 import styles from "./app.module.css";
+import { snapshotRoute } from "./library/study-routes";
 
 const ImportPage = lazy(() => import("./library/ImportPage"));
 const LibraryPage = lazy(() => import("./library/LibraryPage"));
+const StudyPage = lazy(() => import("./library/StudyPage"));
 
 function App() {
   return (
@@ -38,6 +40,15 @@ function App() {
             />
             <Route path="/explorar/importar" element={<ImportPage />} />
             <Route path="/biblioteca" element={<LibraryPage />} />
+            <Route path={snapshotRoute} element={<StudyPage />} />
+            <Route
+              path={`${snapshotRoute}/cursos/:courseId`}
+              element={<StudyPage />}
+            />
+            <Route
+              path={`${snapshotRoute}/cursos/:courseId/aulas/:lessonId`}
+              element={<StudyPage />}
+            />
             <Route
               path="/sobre"
               element={
