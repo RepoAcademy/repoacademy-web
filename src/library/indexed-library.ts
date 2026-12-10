@@ -1,5 +1,6 @@
 import Dexie, { liveQuery } from "dexie";
 import type { Table } from "dexie";
+import type { CatalogCache } from "../catalog/contracts";
 import { ContentError } from "../content/contracts";
 import type { SnapshotInspection } from "../content/inspect-snapshot";
 import { contentIdentity } from "./contracts";
@@ -44,6 +45,7 @@ class LibraryDatabase extends Dexie {
   declare libraryEntries: Table<LibraryEntry, string>;
   declare manifestCache: Table<ManifestCache, string>;
   declare resourceCache: Table<ResourceCache, [string, string]>;
+  declare catalogCache: Table<CatalogCache, string>;
   declare systemMetadata: Table<
     { key: string; value: string | number },
     string
@@ -60,6 +62,7 @@ class LibraryDatabase extends Dexie {
         "[snapshotKey+resourcePath], snapshotKey, lastAccessedAt, [resourceType+lastAccessedAt]",
       systemMetadata: "key",
     });
+    this.version(2).stores({ catalogCache: "catalogKey" });
   }
 }
 

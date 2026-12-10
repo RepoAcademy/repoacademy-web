@@ -31,15 +31,19 @@ function record(path: string) {
   );
 }
 
-async function stubRepository(page: Page) {
+async function stubRepository(page: Page, pinned?: string) {
   const paths: string[] = [];
+  const requests: string[] = [];
   const privacy: string[] = [];
   const replacements = new Map<string, string | number>();
   const revision = { sha };
 
   await page.route(`${repoApi}**`, async (route) => {
     const url = route.request().url();
-    expect([repoApi, `${repoApi}/git/ref/heads/main`]).toContain(url);
+    requests.push(url);
+    expect(
+      pinned ? [repoApi] : [repoApi, `${repoApi}/git/ref/heads/main`],
+    ).toContain(url);
     const headers = await route.request().allHeaders();
     privacy.push(
       headers.authorization ?? "",
@@ -63,7 +67,9 @@ async function stubRepository(page: Page) {
     });
   });
   await page.route(`${raw}/**`, async (route) => {
-    expect(route.request().url()).toContain(`${raw}/${revision.sha}/`);
+    expect(route.request().url()).toContain(
+      `${raw}/${pinned ?? revision.sha}/`,
+    );
     const path = new URL(route.request().url()).pathname
       .split("/")
       .slice(4)
@@ -86,8 +92,171 @@ async function stubRepository(page: Page) {
       });
     }
   });
-  return { paths, privacy, replacements, revision };
+  return { paths, privacy, replacements, revision, requests };
 }
+
+async function stubCatalog(
+  page: Page,
+  overrides: Record<string, unknown> = {},
+) {
+  const name = "RepoAcademy/repoacademy-catalog";
+  const api = `https://api.github.com/repos/${name}`;
+  const catalog = {
+    sha: "b".repeat(40),
+    invalid: false,
+    downloads: 0,
+    checks: 0,
+  };
+  const reviewedAt = "2026-12-10T14:45:10Z";
+  const {
+    id,
+    schemaVersion,
+    contentVersion,
+    title,
+    description,
+    language,
+    authors,
+    license,
+  } = await record("repoacademy.json");
+  await page.route(`${api}**`, async (route) => {
+    const metadata = route.request().url() === api;
+    if (metadata) catalog.checks += 1;
+    await route.fulfill({
+      headers: cors,
+      json: metadata
+        ? {
+            id: 1491437335,
+            full_name: name,
+            private: false,
+            default_branch: "main",
+          }
+        : {
+            ref: "refs/heads/main",
+            object: { type: "commit", sha: catalog.sha },
+          },
+    });
+  });
+  await page.route(
+    `https://raw.githubusercontent.com/${name}/**`,
+    async (route) => {
+      expect(route.request().url()).toBe(
+        `https://raw.githubusercontent.com/${name}/${catalog.sha}/catalog.json`,
+      );
+      catalog.downloads += 1;
+      await route.fulfill({
+        headers: cors,
+        json: {
+          catalogSchemaVersion: catalog.invalid ? "2.0.0" : "1.0.0",
+          updatedAt: reviewedAt,
+          entries: [
+            {
+              schemaVersion,
+              contentVersion,
+              title,
+              description,
+              language,
+              authors,
+              license,
+              contentId: id,
+              reviewedAt,
+              source: {
+                provider: "github",
+                repositoryId: "123",
+                owner: "RepoAcademy",
+                repository: "fixture",
+                commitSha: sha,
+              },
+              ...overrides,
+            },
+          ],
+        },
+      });
+    },
+  );
+  return catalog;
+}
+
+test("descobre o curso recomendado e importa apenas o commit aprovado", async ({
+  page,
+}) => {
+  const catalog = await stubCatalog(page);
+  const course = await stubRepository(page, sha);
+  course.revision.sha = "c".repeat(40);
+  await page.goto("/explorar");
+  await expect(
+    page.getByRole("link", { name: "Importar de outro repositório" }),
+  ).toHaveAttribute("href", "/explorar/importar");
+  await page.getByRole("link", { name: "Uma rede pequena" }).click();
+  await expect(page).toHaveURL(/\/explorar\/github\/123\/rede-de-exemplo$/);
+  await expect(
+    page.getByRole("heading", { name: "Uma rede pequena" }),
+  ).toBeVisible();
+  expect(course.requests).toEqual([]);
+  expect(course.paths).toEqual([]);
+  await page
+    .getByRole("button", { name: "Verificar curso recomendado" })
+    .click();
+  await expect(page.getByText(sha.slice(0, 12), { exact: true })).toBeVisible();
+  expect(course.requests).toEqual([repoApi]);
+  await page.getByRole("button", { name: "Adicionar à biblioteca" }).click();
+  await expect(
+    page.getByText("Conteúdo adicionado à biblioteca."),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Voltar ao catálogo" }).click();
+  await expect(page.getByText("Na sua biblioteca")).toBeVisible();
+
+  await page.reload();
+  await expect(
+    page.getByRole("link", { name: "Uma rede pequena" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Atualizar catálogo" }),
+  ).toBeEnabled();
+  expect(catalog.checks).toBe(1);
+  catalog.invalid = true;
+  catalog.sha = "d".repeat(40);
+  await page.getByRole("button", { name: "Atualizar catálogo" }).click();
+  await expect(
+    page.getByText(
+      "A última consulta falhou. Exibindo o último catálogo validado.",
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Uma rede pequena" }),
+  ).toBeVisible();
+  expect(catalog.downloads).toBe(2);
+
+  catalog.invalid = false;
+  await page.clock.setFixedTime(Date.now() + 25 * 60 * 60 * 1000);
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Atualizar catálogo" }),
+  ).toBeEnabled();
+  expect(catalog.downloads).toBe(3);
+  await expect(
+    page.getByText("A última consulta falhou.", { exact: false }),
+  ).toHaveCount(0);
+});
+
+test("bloqueia a inclusão se o manifesto divergir do catálogo", async ({
+  page,
+}) => {
+  await stubCatalog(page, { title: "Curso com título divergente" });
+  await stubRepository(page, sha);
+  await page.goto("/explorar/github/123/rede-de-exemplo");
+  await expect(
+    page.getByRole("heading", { name: "Curso com título divergente" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Verificar curso recomendado" })
+    .click();
+  await expect(page.getByRole("alert")).toContainText(
+    "A revisão do curso não corresponde aos dados do catálogo oficial.",
+  );
+  await expect(
+    page.getByRole("button", { name: "Adicionar à biblioteca" }),
+  ).toHaveCount(0);
+});
 
 async function openProbe(page: Page) {
   const response = await page.goto(probe);

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router";
+import type { CatalogEntry } from "../catalog/contracts";
+import { verifyCatalogEntry } from "../catalog/verify-entry";
 import { ContentError } from "../content/contracts";
 import { githubSource } from "../content/github-source";
 import type { PreparedImport } from "./contracts";
@@ -36,6 +38,28 @@ const notices = {
 };
 
 export default function ImportPage() {
+  return (
+    <section className={styles.screen}>
+      <header className={styles.intro}>
+        <h1>Importar conteúdo</h1>
+        <p>
+          Adicione à biblioteca um repositório público do GitHub compatível com
+          a RACS.
+        </p>
+        <a
+          href="https://github.com/RepoAcademy/repoacademy-spec/blob/0a5d55c6fdf67a4ef8f89ae20c0fcdfd471a0035/README.md"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Consultar a especificação RACS (link externo)
+        </a>
+      </header>
+      <ImportFlow />
+    </section>
+  );
+}
+
+export function ImportFlow({ official }: { official?: CatalogEntry }) {
   const [address, setAddress] = useState("");
   const [state, setState] = useState<ImportState>({ kind: "idle" });
   const pending = useRef<AbortController | null>(null);
@@ -55,10 +79,15 @@ export default function ImportPage() {
     setState({ kind: "checking" });
     try {
       const prepared = await prepareImport(
-        githubSource(),
+        githubSource(fetch, official?.source),
         library,
-        address,
+        official
+          ? `https://github.com/${official.source.owner}/${official.source.repository}`
+          : address,
         controller.signal,
+        official
+          ? (inspection) => verifyCatalogEntry(official, inspection)
+          : undefined,
       );
       if (!controller.signal.aborted) setState({ kind: "preview", prepared });
     } catch (error) {
@@ -96,144 +125,132 @@ export default function ImportPage() {
   }
 
   return (
-    <section className={styles.screen}>
-      <header className={styles.intro}>
-        <h1>Importar conteúdo</h1>
-        <p>
-          Adicione à biblioteca um repositório público do GitHub compatível com
-          a RACS.
-        </p>
-        <a
-          href="https://github.com/RepoAcademy/repoacademy-spec/blob/0a5d55c6fdf67a4ef8f89ae20c0fcdfd471a0035/README.md"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Consultar a especificação RACS (link externo)
-        </a>
-      </header>
-      <div className={styles.panel}>
-        <form className={styles.form} onSubmit={check}>
-          <label htmlFor="source-url">URL do repositório</label>
-          <input
-            id="source-url"
-            type="url"
-            required
-            autoCapitalize="none"
-            spellCheck={false}
-            placeholder="https://github.com/autor/curso"
-            value={address}
-            disabled={busy}
-            onChange={(event) => {
-              setAddress(event.target.value);
-              setState({ kind: "idle" });
-            }}
-          />
-          <div className={styles.actions}>
-            <button type="submit" disabled={busy}>
-              Verificar conteúdo
+    <div className={styles.panel}>
+      <form className={styles.form} onSubmit={check}>
+        {!official && (
+          <>
+            <label htmlFor="source-url">URL do repositório</label>
+            <input
+              id="source-url"
+              type="url"
+              required
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="https://github.com/autor/curso"
+              value={address}
+              disabled={busy}
+              onChange={(event) => {
+                setAddress(event.target.value);
+                setState({ kind: "idle" });
+              }}
+            />
+          </>
+        )}
+        <div className={styles.actions}>
+          <button type="submit" disabled={busy}>
+            {official ? "Verificar curso recomendado" : "Verificar conteúdo"}
+          </button>
+          {state.kind === "checking" && (
+            <button
+              type="button"
+              className={styles.secondary}
+              onClick={() => {
+                pending.current?.abort();
+                pending.current = null;
+                setState({ kind: "idle" });
+              }}
+            >
+              Cancelar verificação
             </button>
-            {state.kind === "checking" && (
+          )}
+        </div>
+      </form>
+      {state.kind === "checking" && (
+        <p role="status">Verificando o repositório e os arquivos do curso…</p>
+      )}
+      {state.kind === "error" && (
+        <div className={styles.error} role="alert">
+          <p>{state.message}</p>
+          {state.detail && (
+            <details>
+              <summary>Detalhes</summary>
+              <p>{state.detail}</p>
+            </details>
+          )}
+        </div>
+      )}
+      {(state.kind === "preview" || state.kind === "saving") && (
+        <section className={styles.preview} aria-labelledby="import-preview">
+          <h2 id="import-preview" ref={preview} tabIndex={-1}>
+            {state.prepared.inspection.title}
+          </h2>
+          <p>{state.prepared.inspection.description}</p>
+          <p className={styles.meta}>
+            {state.prepared.inspection.authors
+              .map(({ name }) => name)
+              .join(", ")}{" "}
+            · {state.prepared.inspection.language} ·{" "}
+            {state.prepared.inspection.license}
+          </p>
+          <dl className={styles.facts}>
+            <div>
+              <dt>Origem</dt>
+              <dd>
+                {state.prepared.inspection.snapshot.owner}/
+                {state.prepared.inspection.snapshot.repository}
+              </dd>
+            </div>
+            <div>
+              <dt>Versão</dt>
+              <dd>{state.prepared.inspection.contentVersion}</dd>
+            </div>
+            <div>
+              <dt>Revisão</dt>
+              <dd>
+                <code>
+                  {state.prepared.inspection.snapshot.sha.slice(0, 12)}
+                </code>
+              </dd>
+            </div>
+          </dl>
+          <ul className={styles.courses}>
+            {state.prepared.inspection.courses.map((course) => (
+              <li key={course.id}>
+                <span>{course.title}</span>
+                <small>
+                  {course.lessons} {course.lessons === 1 ? "aula" : "aulas"}
+                </small>
+              </li>
+            ))}
+          </ul>
+          {notices[state.prepared.status] && (
+            <p role="status">{notices[state.prepared.status]}</p>
+          )}
+          {state.prepared.status === "active" ? (
+            <Link to="/biblioteca">Abrir biblioteca</Link>
+          ) : (
+            state.prepared.status !== "conflict" && (
               <button
                 type="button"
-                className={styles.secondary}
-                onClick={() => {
-                  pending.current?.abort();
-                  pending.current = null;
-                  setState({ kind: "idle" });
-                }}
+                disabled={state.kind === "saving"}
+                onClick={() => void save(state.prepared)}
               >
-                Cancelar verificação
+                {state.kind === "saving"
+                  ? "Salvando…"
+                  : state.prepared.status === "removed"
+                    ? "Readicionar à biblioteca"
+                    : "Adicionar à biblioteca"}
               </button>
-            )}
-          </div>
-        </form>
-        {state.kind === "checking" && (
-          <p role="status">Verificando o repositório e os arquivos do curso…</p>
-        )}
-        {state.kind === "error" && (
-          <div className={styles.error} role="alert">
-            <p>{state.message}</p>
-            {state.detail && (
-              <details>
-                <summary>Detalhes</summary>
-                <p>{state.detail}</p>
-              </details>
-            )}
-          </div>
-        )}
-        {(state.kind === "preview" || state.kind === "saving") && (
-          <section className={styles.preview} aria-labelledby="import-preview">
-            <h2 id="import-preview" ref={preview} tabIndex={-1}>
-              {state.prepared.inspection.title}
-            </h2>
-            <p>{state.prepared.inspection.description}</p>
-            <p className={styles.meta}>
-              {state.prepared.inspection.authors
-                .map(({ name }) => name)
-                .join(", ")}{" "}
-              · {state.prepared.inspection.language} ·{" "}
-              {state.prepared.inspection.license}
-            </p>
-            <dl className={styles.facts}>
-              <div>
-                <dt>Origem</dt>
-                <dd>
-                  {state.prepared.inspection.snapshot.owner}/
-                  {state.prepared.inspection.snapshot.repository}
-                </dd>
-              </div>
-              <div>
-                <dt>Versão</dt>
-                <dd>{state.prepared.inspection.contentVersion}</dd>
-              </div>
-              <div>
-                <dt>Revisão</dt>
-                <dd>
-                  <code>
-                    {state.prepared.inspection.snapshot.sha.slice(0, 12)}
-                  </code>
-                </dd>
-              </div>
-            </dl>
-            <ul className={styles.courses}>
-              {state.prepared.inspection.courses.map((course) => (
-                <li key={course.id}>
-                  <span>{course.title}</span>
-                  <small>
-                    {course.lessons} {course.lessons === 1 ? "aula" : "aulas"}
-                  </small>
-                </li>
-              ))}
-            </ul>
-            {notices[state.prepared.status] && (
-              <p role="status">{notices[state.prepared.status]}</p>
-            )}
-            {state.prepared.status === "active" ? (
-              <Link to="/biblioteca">Abrir biblioteca</Link>
-            ) : (
-              state.prepared.status !== "conflict" && (
-                <button
-                  type="button"
-                  disabled={state.kind === "saving"}
-                  onClick={() => void save(state.prepared)}
-                >
-                  {state.kind === "saving"
-                    ? "Salvando…"
-                    : state.prepared.status === "removed"
-                      ? "Readicionar à biblioteca"
-                      : "Adicionar à biblioteca"}
-                </button>
-              )
-            )}
-          </section>
-        )}
-        {state.kind === "done" && (
-          <div className={styles.success}>
-            <p role="status">{state.message}</p>
-            <Link to="/biblioteca">Abrir biblioteca</Link>
-          </div>
-        )}
-      </div>
-    </section>
+            )
+          )}
+        </section>
+      )}
+      {state.kind === "done" && (
+        <div className={styles.success}>
+          <p role="status">{state.message}</p>
+          <Link to="/biblioteca">Abrir biblioteca</Link>
+        </div>
+      )}
+    </div>
   );
 }

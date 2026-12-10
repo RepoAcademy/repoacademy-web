@@ -5,6 +5,7 @@ import styles from "./app.module.css";
 import { snapshotRoute } from "./library/study-routes";
 
 const ImportPage = lazy(() => import("./library/ImportPage"));
+const CatalogPage = lazy(() => import("./catalog/CatalogPage"));
 const LibraryPage = lazy(() => import("./library/LibraryPage"));
 const StudyPage = lazy(() => import("./library/StudyPage"));
 
@@ -20,6 +21,9 @@ function App() {
             RepoAcademy
           </Link>
           <nav aria-label="Navegação principal">
+            <NavLink to="/explorar" end>
+              Explorar
+            </NavLink>
             <NavLink to="/biblioteca">Biblioteca</NavLink>
             <NavLink to="/explorar/importar">Importar</NavLink>
           </nav>
@@ -39,6 +43,11 @@ function App() {
               }
             />
             <Route path="/explorar/importar" element={<ImportPage />} />
+            <Route path="/explorar" element={<CatalogPage />} />
+            <Route
+              path="/explorar/:provider/:repositoryId/:contentId"
+              element={<CatalogPage />}
+            />
             <Route path="/biblioteca" element={<LibraryPage />} />
             <Route path={snapshotRoute} element={<StudyPage />} />
             <Route

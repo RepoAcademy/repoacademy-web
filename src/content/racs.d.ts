@@ -10,3 +10,7 @@ declare module "@repoacademy/spec/dist/validators.cjs" {
   export const lesson: Validator;
   export const trail: Validator;
 }
+
+declare module "@repoacademy/spec/dist/catalog-validator.cjs" {
+  export function catalog(data: unknown): boolean;
+}

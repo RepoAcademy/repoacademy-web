@@ -132,7 +132,10 @@ function metadata(text: string, file: string): Record<string, unknown> {
   throw new ContentError("RACS-IO-001", "Resposta inesperada do GitHub.", file);
 }
 
-export function githubSource(fetcher: typeof fetch = fetch): ContentSource {
+export function githubSource(
+  fetcher: typeof fetch = fetch,
+  pinned?: { repositoryId: string; commitSha: string },
+): ContentSource {
   return {
     async resolve(url, signal): Promise<Snapshot> {
       const { owner, repository } = repositoryParts(url);
@@ -157,6 +160,23 @@ export function githubSource(fetcher: typeof fetch = fetch): ContentSource {
         );
       }
       const canonical = repositoryParts(`https://github.com/${repo.full_name}`);
+      if (pinned) {
+        if (
+          String(repo.id) !== pinned.repositoryId ||
+          !revisionPattern.test(pinned.commitSha)
+        ) {
+          throw new ContentError(
+            "RACS-SEC-002",
+            "A origem pública não corresponde à revisão recomendada.",
+          );
+        }
+        return {
+          provider: "github",
+          repositoryId: String(repo.id),
+          ...canonical,
+          sha: pinned.commitSha,
+        };
+      }
       const branchParts = repo.default_branch.split("/");
       if (branchParts.some((part) => !part || !isSafeSegment(part))) {
         throw new ContentError(
