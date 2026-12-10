@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- M1 — Fundação técnica iniciada em 10/12/2026 com autorização do idealizador. Adicionadas a SPA mínima, a configuração de qualidade e CI e a configuração estática para preview.
+
 - Termo de Abertura (RA-DOC-001) aprovado em 27/11/2026.
 - Visão do Produto (RA-DOC-002) aprovada em 27/11/2026.
 - Estrutura documental inicial versionada no GitHub.
