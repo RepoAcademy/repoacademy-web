@@ -453,6 +453,239 @@ async function checkLibraryImport(page: Page) {
   await page.getByRole("button", { name: "Verificar conteúdo" }).click();
 }
 
+function lessonRoute(revision = sha, lesson = "rede-local") {
+  return `/biblioteca/github/123/rede-de-exemplo/${revision}/cursos/fundamentos/aulas/${lesson}`;
+}
+
+async function addOptionalLesson(replacements: Map<string, string | number>) {
+  const modulePath = "modules/primeiros-passos.json";
+  const module = await record(modulePath);
+  replacements.set(
+    modulePath,
+    JSON.stringify({
+      ...module,
+      lessons: [
+        ...(module.lessons as object[]),
+        { id: "enderecos", path: "lessons/enderecos.json" },
+      ],
+    }),
+  );
+  replacements.set(
+    "lessons/enderecos.json",
+    JSON.stringify({
+      id: "enderecos",
+      title: "Endereços na rede",
+      revision: 1,
+      required: false,
+      content: "lessons/enderecos.md",
+    }),
+  );
+  replacements.set(
+    "lessons/enderecos.md",
+    "Cada dispositivo precisa de um endereço.",
+  );
+}
+
+async function learningRecords(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise<{
+        progress: {
+          status: string;
+          snapshotKey: string;
+          completedAt?: number;
+        }[];
+        positions: { lessonId: string }[];
+        rewards: { amount: number }[];
+      }>((resolve, reject) => {
+        const open = indexedDB.open("repoacademy");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const tx = db.transaction([
+            "lessonProgress",
+            "studyPositions",
+            "xpEvents",
+          ]);
+          const progress = tx.objectStore("lessonProgress").getAll();
+          const positions = tx.objectStore("studyPositions").getAll();
+          const rewards = tx.objectStore("xpEvents").getAll();
+          tx.oncomplete = () => {
+            db.close();
+            resolve({
+              progress: progress.result,
+              positions: positions.result,
+              rewards: rewards.result,
+            });
+          };
+          tx.onabort = () => {
+            db.close();
+            reject(tx.error);
+          };
+        };
+      }),
+  );
+}
+
+test("salva a posição, conclui em duas abas e concede XP uma vez entre versões", async ({
+  page,
+  context,
+}) => {
+  const { replacements, revision } = await stubRepository(page);
+  await addOptionalLesson(replacements);
+  await checkLibraryImport(page);
+  await page
+    .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+    .click();
+  await expect(
+    page.getByText("Conteúdo adicionado à biblioteca."),
+  ).toBeVisible();
+  await page.goto(lessonRoute());
+  const other = await context.newPage();
+  await other.goto(lessonRoute());
+  const conclude = (tab: Page) =>
+    tab.getByRole("button", { name: "Concluir aula" });
+  await expect(conclude(page)).toBeEnabled();
+  await expect(conclude(other)).toBeEnabled();
+  await expect
+    .poll(async () => (await learningRecords(page)).positions[0]?.lessonId)
+    .toBe("rede-local");
+  const opened = await learningRecords(page);
+  expect(opened.progress.map((item) => item.status)).toEqual(["in-progress"]);
+  expect(opened.rewards).toEqual([]);
+  await Promise.all([
+    conclude(page).click(),
+    conclude(other)
+      .click({ timeout: 1500 })
+      .catch(async () => {
+        await expect(
+          other.getByText("Aula concluída.", { exact: false }),
+        ).toBeVisible();
+      }),
+  ]);
+  for (const tab of [page, other])
+    await expect(
+      tab.getByText("Aula concluída.", { exact: false }),
+    ).toBeVisible();
+  const completed = await learningRecords(page);
+  expect(completed.progress).toHaveLength(1);
+  expect(completed.progress[0]?.status).toBe("completed");
+  expect(completed.rewards).toEqual([expect.objectContaining({ amount: 10 })]);
+  await other.close();
+  await page.reload();
+  await expect(
+    page.getByText("Aula concluída.", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Próxima: Endereços na rede" }).click();
+  await expect
+    .poll(async () => (await learningRecords(page)).positions[0]?.lessonId)
+    .toBe("enderecos");
+  await page.getByRole("link", { name: "Voltar ao curso Fundamentos" }).click();
+  await expect(
+    page.getByText("1 de 1 aulas obrigatórias concluídas"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Continuar aula: Endereços na rede" }),
+  ).toHaveAttribute("href", lessonRoute(sha, "enderecos"));
+  await page.goto(lessonRoute(sha, "nao-existe"));
+  await expect(page.getByRole("alert")).toContainText(
+    "não pertence a esta revisão",
+  );
+  expect((await learningRecords(page)).positions[0]?.lessonId).toBe(
+    "enderecos",
+  );
+
+  const manifest = await record("repoacademy.json");
+  revision.sha = "b".repeat(40);
+  replacements.set(
+    "repoacademy.json",
+    JSON.stringify({ ...manifest, contentVersion: "1.1.0" }),
+  );
+  await checkLibraryImport(page);
+  await page
+    .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+    .click();
+  await expect(
+    page.getByText("Conteúdo adicionado à biblioteca."),
+  ).toBeVisible();
+  await page.goto(lessonRoute(revision.sha));
+  await conclude(page).click();
+  await expect(
+    page.getByText("Aula concluída.", { exact: true }),
+  ).toBeVisible();
+  const acrossVersions = await learningRecords(page);
+  expect(acrossVersions.progress).toHaveLength(3);
+  expect(
+    acrossVersions.progress.filter((item) => item.status === "completed"),
+  ).toHaveLength(2);
+  expect(acrossVersions.rewards).toHaveLength(1);
+});
+
+test("reverte posição e XP quando falha a gravação e permite tentar de novo", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const originalPut = IDBObjectStore.prototype.put;
+    const originalAdd = IDBObjectStore.prototype.add;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (
+        this.name === "studyPositions" &&
+        sessionStorage.getItem("failPosition")
+      )
+        throw new DOMException("Falha de teste", "QuotaExceededError");
+      return originalPut.call(this, value, key);
+    };
+    IDBObjectStore.prototype.add = function (value, key) {
+      if (this.name === "xpEvents" && sessionStorage.getItem("failReward"))
+        throw new DOMException("Falha de teste", "QuotaExceededError");
+      return originalAdd.call(this, value, key);
+    };
+  });
+  await stubRepository(page);
+  await checkLibraryImport(page);
+  await page
+    .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+    .click();
+  await expect(
+    page.getByText("Conteúdo adicionado à biblioteca."),
+  ).toBeVisible();
+  await page.evaluate(() => {
+    sessionStorage.setItem("failPosition", "1");
+    sessionStorage.setItem("failReward", "1");
+  });
+  await page.goto(lessonRoute());
+  await expect(page.getByRole("alert")).toContainText(
+    "A posição de estudo não foi salva",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Uma rede local", level: 2 }),
+  ).toBeVisible();
+  expect((await learningRecords(page)).positions).toEqual([]);
+  expect((await learningRecords(page)).progress).toEqual([]);
+  const conclude = page.getByRole("button", { name: "Concluir aula" });
+  await conclude.click();
+  await expect(
+    page.getByText("Não foi possível salvar a conclusão. Tente novamente."),
+  ).toBeVisible();
+  expect(await learningRecords(page)).toEqual({
+    progress: [],
+    positions: [],
+    rewards: [],
+  });
+  await page.evaluate(() => {
+    sessionStorage.removeItem("failPosition");
+    sessionStorage.removeItem("failReward");
+  });
+  await page.reload();
+  await expect
+    .poll(async () => (await learningRecords(page)).positions.length)
+    .toBe(1);
+  await conclude.click();
+  await expect(
+    page.getByText("Aula concluída. +10 XP", { exact: true }),
+  ).toBeVisible();
+});
+
 test("confirmar importa uma vez, atualiza outra aba e permite readição", async ({
   page,
 }) => {
@@ -855,32 +1088,7 @@ test("abre cursos e aulas salvos, conserva a revisão e reage à remoção em ou
   page,
 }) => {
   const { paths, privacy, replacements } = await stubRepository(page);
-  const modulePath = "modules/primeiros-passos.json";
-  const module = await record(modulePath);
-  replacements.set(
-    modulePath,
-    JSON.stringify({
-      ...module,
-      lessons: [
-        ...(module.lessons as object[]),
-        { id: "enderecos", path: "lessons/enderecos.json" },
-      ],
-    }),
-  );
-  replacements.set(
-    "lessons/enderecos.json",
-    JSON.stringify({
-      id: "enderecos",
-      title: "Endereços na rede",
-      revision: 1,
-      required: false,
-      content: "lessons/enderecos.md",
-    }),
-  );
-  replacements.set(
-    "lessons/enderecos.md",
-    "Cada dispositivo precisa de um endereço.",
-  );
+  await addOptionalLesson(replacements);
 
   await checkLibraryImport(page);
   await page

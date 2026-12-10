@@ -1,6 +1,7 @@
 import { liveQuery } from "dexie";
 import { ContentError } from "../content/contracts";
-import { db } from "./library-database";
+import type { LessonAdmission } from "./learning-contracts";
+import { db, generationKey } from "./library-database";
 import type { StudyResult } from "./read-study";
 import { localStudy, touchStudyCache } from "./study-cache";
 import type { CacheAccess } from "./study-cache";
@@ -9,7 +10,7 @@ import type { StudySelection } from "./study-routes";
 export function observeStudy(
   snapshotKey: string,
   selection: StudySelection,
-  next: (result: StudyResult) => void,
+  next: (result: StudyResult, admission?: LessonAdmission) => void,
   error: () => void,
 ) {
   const subscription = liveQuery(() =>
@@ -20,8 +21,13 @@ export function observeStudy(
         db.libraryEntries,
         db.manifestCache,
         db.resourceCache,
+        db.systemMetadata,
       ],
-      async (): Promise<{ result: StudyResult; access?: CacheAccess }> => {
+      async (): Promise<{
+        result: StudyResult;
+        access?: CacheAccess;
+        admission?: LessonAdmission;
+      }> => {
         const [reference, entry] = await Promise.all([
           db.contentReferences.get(snapshotKey),
           db.libraryEntries.get(snapshotKey),
@@ -32,10 +38,22 @@ export function observeStudy(
           return { result: { kind: "unavailable", reason: "removed" } };
         const access: CacheAccess = { resources: new Map() };
         try {
-          return {
-            result: await localStudy(reference, selection, access),
-            access,
-          };
+          const result = await localStudy(reference, selection, access);
+          const generation =
+            result.kind === "lesson" &&
+            (await db.systemMetadata.get(generationKey))?.value;
+          const admission =
+            result.kind === "lesson" && typeof generation === "string"
+              ? {
+                  snapshotKey,
+                  courseId: result.course.id,
+                  lessonId: result.lesson.id,
+                  lessonRevision: result.lesson.revision,
+                  entryVersion: entry.recordVersion,
+                  generation,
+                }
+              : undefined;
+          return { result, access, admission };
         } catch (failure) {
           if (failure instanceof ContentError)
             return { result: { kind: "unavailable", reason: "cache" } };
@@ -44,8 +62,8 @@ export function observeStudy(
       },
     ),
   ).subscribe({
-    next({ result, access }) {
-      next(result);
+    next({ result, access, admission }) {
+      next(result, admission);
       if (access) void touchStudyCache(access).catch(() => undefined);
     },
     error,

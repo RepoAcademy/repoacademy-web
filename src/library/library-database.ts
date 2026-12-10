@@ -3,6 +3,11 @@ import type { Table } from "dexie";
 import type { CatalogCache } from "../catalog/contracts";
 import type { SnapshotInspection } from "../content/inspect-snapshot";
 import type { LibraryEntry, LibraryReference } from "./contracts";
+import type {
+  LessonProgress,
+  LessonReward,
+  StudyPosition,
+} from "./learning-contracts";
 
 export const validatorVersion = "racs-0a5d55c-theory-v1";
 export const generationKey = "dataGenerationId";
@@ -36,6 +41,9 @@ class LibraryDatabase extends Dexie {
   declare manifestCache: Table<ManifestCache, string>;
   declare resourceCache: Table<ResourceCache, [string, string]>;
   declare catalogCache: Table<CatalogCache, string>;
+  declare lessonProgress: Table<LessonProgress, [string, string, string]>;
+  declare studyPositions: Table<StudyPosition, [string, string]>;
+  declare xpEvents: Table<LessonReward, string>;
   declare systemMetadata: Table<
     { key: string; value: string | number },
     string
@@ -53,7 +61,21 @@ class LibraryDatabase extends Dexie {
       systemMetadata: "key",
     });
     this.version(2).stores({ catalogCache: "catalogKey" });
+    this.version(3).stores({
+      lessonProgress: "[snapshotKey+courseId+lessonId], [snapshotKey+courseId]",
+      studyPositions: "[snapshotKey+courseId]",
+      xpEvents: "rewardKey",
+    });
   }
 }
 
 export const db = new LibraryDatabase();
+
+export async function bumpDataRevision() {
+  const key = "dataRevision";
+  const previous = await db.systemMetadata.get(key);
+  await db.systemMetadata.put({
+    key,
+    value: (typeof previous?.value === "number" ? previous.value : 0) + 1,
+  });
+}

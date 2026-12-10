@@ -5,7 +5,7 @@ import {
   withCacheBudget,
   writeCache,
 } from "./content-cache";
-import { db, generationKey } from "./library-database";
+import { bumpDataRevision, db, generationKey } from "./library-database";
 import { ContentError } from "../content/contracts";
 import type { SnapshotInspection } from "../content/inspect-snapshot";
 import { contentIdentity } from "./contracts";
@@ -120,6 +120,7 @@ export const library: LibraryRepository = {
               recordVersion: previous.recordVersion + 1,
             };
             await db.libraryEntries.put(reactivated);
+            await bumpDataRevision();
             return "restored";
           }
           await db.libraryEntries.add({
@@ -128,13 +129,14 @@ export const library: LibraryRepository = {
             addedAt: now,
             recordVersion: 1,
           });
+          await bumpDataRevision();
           return "added";
         },
       ),
     ),
 
   remove: (entry) =>
-    db.transaction("rw", db.libraryEntries, async () => {
+    db.transaction("rw", db.libraryEntries, db.systemMetadata, async () => {
       const current = await db.libraryEntries.get(entry.snapshotKey);
       if (
         !current ||
@@ -152,6 +154,7 @@ export const library: LibraryRepository = {
         removedAt: Date.now(),
         recordVersion: entry.recordVersion + 1,
       });
+      await bumpDataRevision();
     }),
 
   observe(next, error) {

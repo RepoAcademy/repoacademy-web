@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { TheoryLesson } from "../content/TheoryLesson";
 import { ContentError } from "../content/contracts";
+import type { LessonAdmission } from "./learning-contracts";
 import { observeStudy } from "./observe-study";
 import type { StudyResult } from "./read-study";
 import { recoverStudy } from "./study-cache";
 import { coursePath, lessonPath, parseStudyRoute } from "./study-routes";
+import { CourseLessons, LessonCompletion } from "./StudyProgress";
 import styles from "./study.module.css";
 
 type Route = NonNullable<ReturnType<typeof parseStudyRoute>>;
@@ -23,11 +25,13 @@ function Unavailable({
   recover,
   recovering,
   recoveryError,
+  courseUrl,
 }: {
   reason: keyof typeof messages;
   recover?: () => void;
   recovering?: boolean;
   recoveryError?: string;
+  courseUrl?: string;
 }) {
   return (
     <section className={styles.study}>
@@ -37,7 +41,7 @@ function Unavailable({
         <p>
           <button
             type="button"
-            className={styles.recover}
+            className={styles.action}
             onClick={recover}
             disabled={recovering}
           >
@@ -47,13 +51,22 @@ function Unavailable({
       )}
       {recovering && <p role="status">Recuperando arquivos do GitHub…</p>}
       {recoveryError && <p role="alert">{recoveryError}</p>}
+      {courseUrl && (
+        <p>
+          <Link to={courseUrl}>Voltar ao curso</Link>
+        </p>
+      )}
       <Link to="/biblioteca">Voltar à biblioteca</Link>
     </section>
   );
 }
 
 function StudyView({ route }: { route: Route }) {
-  const [result, setResult] = useState<StudyResult | null>(null);
+  const [view, setView] = useState<{
+    result: StudyResult;
+    admission?: LessonAdmission;
+  }>();
+  const { result, admission } = view ?? {};
   const [storageFailed, setStorageFailed] = useState(false);
   const [recovering, setRecovering] = useState(false);
   const [recoveryError, setRecoveryError] = useState("");
@@ -63,8 +76,11 @@ function StudyView({ route }: { route: Route }) {
 
   useEffect(
     () =>
-      observeStudy(snapshotKey, selection, setResult, () =>
-        setStorageFailed(true),
+      observeStudy(
+        snapshotKey,
+        selection,
+        (result, admission) => setView({ result, admission }),
+        () => setStorageFailed(true),
       ),
     [selection, snapshotKey],
   );
@@ -104,6 +120,12 @@ function StudyView({ route }: { route: Route }) {
         recover={result.reason === "cache" ? recover : undefined}
         recovering={result.reason === "cache" && recovering}
         recoveryError={result.reason === "cache" ? recoveryError : undefined}
+        courseUrl={
+          selection.kind === "lesson" &&
+          (result.reason === "cache" || result.reason === "selection")
+            ? coursePath(base, selection.courseId)
+            : undefined
+        }
       />
     );
 
@@ -149,36 +171,7 @@ function StudyView({ route }: { route: Route }) {
           {result.course.title}
         </h1>
         <p className={styles.lead}>{result.course.description}</p>
-        <section aria-labelledby="saved-modules" className={styles.section}>
-          <h2 id="saved-modules">Módulos</h2>
-          {result.modules.map((module, index) => (
-            <details
-              key={module.id}
-              className={styles.module}
-              open={index === 0 ? true : undefined}
-            >
-              <summary>
-                {module.title}{" "}
-                <span className={styles.meta}>
-                  · {module.lessons.length}{" "}
-                  {module.lessons.length === 1 ? "aula" : "aulas"}
-                </span>
-              </summary>
-              <ol className={styles.lessons}>
-                {module.lessons.map((lesson) => (
-                  <li key={lesson.id}>
-                    <Link to={lessonPath(base, result.course.id, lesson.id)}>
-                      {lesson.title}
-                    </Link>
-                    {!lesson.required && (
-                      <small className={styles.meta}>Opcional</small>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            </details>
-          ))}
-        </section>
+        <CourseLessons base={base} result={result} />
       </section>
     );
   }
@@ -196,6 +189,16 @@ function StudyView({ route }: { route: Route }) {
       <div className={styles.theory}>
         <TheoryLesson markdown={result.markdown} />
       </div>
+      {admission ? (
+        <LessonCompletion
+          key={JSON.stringify([admission.generation, admission.entryVersion])}
+          admission={admission}
+        />
+      ) : (
+        <p role="alert">
+          Não foi possível salvar a posição ou a conclusão desta aula.
+        </p>
+      )}
       {(result.previous || result.next) && (
         <nav className={styles.sequence} aria-label="Sequência de aulas">
           {result.previous && (

@@ -117,7 +117,7 @@
   justify-content: space-between;
   gap: 1rem;
 }
-.recover {
+.action {
   min-block-size: 2.75rem;
   padding: 0.5rem 0.875rem;
   border: 1px solid var(--primary);
@@ -128,11 +128,15 @@
   cursor: pointer;
 }
 
-.recover:hover:not(:disabled) {
+.action:hover:not(:disabled) {
   background: var(--primary-hover);
 }
 
-.recover:disabled {
+.action:disabled {
   opacity: 0.65;
   cursor: default;
+}
+
+.completion {
+  margin-block-start: 2rem;
 }

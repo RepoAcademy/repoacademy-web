@@ -6,7 +6,12 @@ import type { LibraryReference } from "./contracts";
 import type { StudySelection } from "./study-routes";
 
 type CourseItem = { id: string; title: string; description: string };
-type LessonItem = { id: string; title: string; required: boolean };
+type LessonItem = {
+  id: string;
+  revision: number;
+  title: string;
+  required: boolean;
+};
 type ModuleItem = { id: string; title: string; lessons: LessonItem[] };
 
 export type StudyResult =
@@ -138,6 +143,7 @@ export async function readStudy(
     return {
       item: {
         id: lesson.id,
+        revision: lesson.revision as number,
         title: lesson.title,
         required: lesson.required as boolean,
       },
