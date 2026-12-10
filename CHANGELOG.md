@@ -6,6 +6,7 @@
 - O primeiro recorte do guia foi publicado em `RepoAcademy/course-repoacademy-guide` e importado no Chrome a partir do GitHub sem credenciais.
 - Preparados o template de autoria teórica e Leitura de mapas, segundo curso independente. O mesmo build os importou com respostas simuladas e importou o guia oficial diretamente do GitHub.
 - Publicados o template teórico e Leitura de mapas. Os workflows passaram e HVA02 confirmou as duas importações públicas no mesmo build local.
+- Preparados o schema independente do catálogo e sua primeira entrada candidata. Os metadados do guia oficial foram conferidos por SHA no GitHub.
 
 - M1 — Fundação técnica iniciada em 10/12/2026 com autorização do idealizador. Adicionadas a SPA mínima, a configuração de qualidade e CI e a configuração estática para preview.
 - M1 aceita e integrada em 10/12/2026. Build reproduzido, bloqueio de integração demonstrado no PR e HVA08 verificada no preview protegido da Vercel.

@@ -10,9 +10,9 @@ O idealizador aceitou M1 e autorizou a continuidade em 10/12/2026. A fundação 
 | M2-B | Contrato estrutural candidato publicado em `repoacademy-spec` no commit `0a5d55c`. | Ampliar o contrato conforme os recursos educacionais entrarem no fluxo. |
 | M2-C | Importação, biblioteca, estrutura de curso e leitura de Markdown do cache verificadas localmente no recorte teórico. | Validar o fluxo em preview com origens reais e concluir HVA03/HVA04, incluindo disponibilidade e descarte do cache. |
 | M2-D | [Curso oficial](https://github.com/RepoAcademy/course-repoacademy-guide/tree/ee4ca800a5f5a6d429bb82858814621a2ea3a6d0), [segundo curso](https://github.com/RepoAcademy/course-leitura-de-mapas/tree/7fedda543bb969a750e9a1f14f69dbeb32258cfe) e [template teórico](https://github.com/RepoAcademy/repoacademy-template/tree/c90817c64b966cfc049eaf4124b1facacc57c305) públicos. HVA02 passou no build local com duas origens públicas. | Revalidar em preview hospedado e completar o template com os recursos previstos quando o motor os suportar. |
-| M2-E | Pendente de um curso de referência revisado e aprovado. | Preparar e validar a primeira entrada do catálogo curado. |
+| M2-E | Primeira entrada candidata e schema independente do catálogo preparados. A origem pública e os metadados foram conferidos. | Registrar o aceite de curadoria, publicar a revisão do schema e o catálogo após autorização e integrar a descoberta ao aplicativo. |
 
-**Próximo passo de execução.** Preparar a primeira entrada de catálogo de M2-E para a revisão pública do guia oficial. Revalidar o fluxo com as duas origens no preview hospedado para consolidar as evidências de M2. O deploy do preview e a publicação dos metadados no catálogo seguem os respectivos aceites do idealizador.
+**Próximo passo de execução.** Submeter a primeira entrada ao aceite de curadoria. Após autorização, disponibilizar o schema fixado e publicar o catálogo candidato nessa ordem. Revalidar o fluxo com as duas origens e a descoberta pelo catálogo no preview hospedado para consolidar as evidências de M2.
 
 ## M2-A — Distribuição pública sem credenciais
 
@@ -122,3 +122,12 @@ Em 10/12/2026, com autorização do idealizador, foram publicados `RepoAcademy/r
 **HVA02 confirmada no recorte teórico, em preview local.** No mesmo build do código da aplicação em `cd7f4d4`, com Google Chrome 157.0.8103.78, a aplicação importou o guia oficial em `ee4ca80` e Leitura de mapas em `7fedda5` diretamente do GitHub, sem simulação. Foram 14 requisições na primeira importação e 9 na segunda, todas HTTP 200 e sem credenciais ou referenciador. Os dois cursos ficaram na mesma biblioteca em revisões distintas. As quatro aulas do guia e as duas de Leitura de mapas foram abertas; o Chrome recarregou a última aula de cada curso sem consultar o GitHub novamente.
 
 Para repetir a verificação, use `npm run poc:hva02` após instalar o Chromium do Playwright ou `npm run poc:hva02 -- --chrome` com Chrome instalado. A prova usa as revisões exatas registradas aqui e depende de acesso ao GitHub. O ensaio em preview hospedado e a validação de limites e quotas de HVA04 seguem pendentes.
+
+## M2-E — Primeira entrada candidata do catálogo
+
+- **`repoacademy-catalog`**, commit local `e02d3b84d2e412acfbaa07e93d374beab61cac35`. A entrada de Primeiros passos no RepoAcademy usa a origem pública ID `1491413998`, o ID lógico `guia-repoacademy`, a versão educacional `0.1.0` e o SHA `ee4ca800a5f5a6d429bb82858814621a2ea3a6d0`. Todos os metadados, inclusive dificuldade e tags, correspondem ao manifesto. O segundo curso segue no ensaio de importação independente.
+- **`repoacademy-spec`**, branch local `m2/catalog-schema`, commit `27f13e496673020090399bfc5f12c0a6fd8f1d5b`. O schema independente do catálogo 1.0.0 gera um validador Standalone próprio e reutiliza as definições comuns da RACS. A revisão preserva os schemas educacionais publicados.
+
+Em 10/12/2026, os 11 testes da especificação passaram. O verificador da entrada confirmou via GitHub REST e Raw a identidade pública da origem, o manifesto no SHA declarado e a correspondência dos campos obrigatórios e opcionais. Uma execução controlada com título alterado foi rejeitada. A verificação faz leituras públicas e não executa conteúdo do curso.
+
+O pacote do catálogo inclui o relato preliminar de curadoria, as licenças, a orientação de contribuição e um workflow fixado na revisão candidata da especificação. O horário da entrada é o da revisão técnica preliminar. A aceitação editorial do idealizador e a execução do workflow remoto ainda estão pendentes. Para habilitar o CI, a revisão da especificação precisa estar disponível no GitHub antes da publicação do catálogo.
