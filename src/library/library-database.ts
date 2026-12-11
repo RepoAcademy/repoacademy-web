@@ -3,6 +3,7 @@ import type { Table } from "dexie";
 import type {
   FlashcardState,
   ReviewLog,
+  ReviewReward,
   SchedulerConfiguration,
 } from "../review/review-contracts";
 import type { CatalogCache } from "../catalog/contracts";
@@ -50,7 +51,7 @@ class LibraryDatabase extends Dexie {
   declare catalogCache: Table<CatalogCache, string>;
   declare lessonProgress: Table<LessonProgress, [string, string, string]>;
   declare studyPositions: Table<StudyPosition, [string, string]>;
-  declare xpEvents: Table<LessonReward, string>;
+  declare xpEvents: Table<LessonReward | ReviewReward, string>;
   declare quizSessions: Table<QuizSession, string>;
   declare questionAttempts: Table<QuestionAttempt, string>;
   declare flashcardStates: Table<FlashcardState, [string, string, string]>;
@@ -88,6 +89,7 @@ class LibraryDatabase extends Dexie {
       reviewLogs: "reviewId, [flashcardStateKey+reviewedAt], schedulerConfigId",
       schedulerConfigurations: "schedulerConfigId",
     });
+    this.version(6).stores({ xpEvents: "rewardKey, flashcardKey" });
   }
 }
 

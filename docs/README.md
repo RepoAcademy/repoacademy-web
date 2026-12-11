@@ -28,3 +28,5 @@ Registros de execução: [M1 — Fundação técnica](M1-FOUNDATION.md) e [M2 �
 O [relatório de M3 — Ambiente de aprendizagem](M3-LEARNING.md) reúne conclusão de aulas, retomada de trilhas, vídeo sob demanda e as evidências de HVA05, HVA09 e HVA10.
 
 O [relatório de M4 — Exercícios e questionários](M4-QUIZZES.md) reúne correção, retomada, histórico e evidências de migração e atomicidade.
+
+O [relatório de M5 — Flashcards e repetição espaçada](M5-FLASHCARDS.md) reúne a configuração FSRS, as evidências de HVA07 e a validação da agenda.

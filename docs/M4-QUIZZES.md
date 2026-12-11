@@ -21,4 +21,4 @@ O questionário fixa a ordem e a revisão das questões no início. Há uma sess
 - A importação rejeitou um gabarito que não correspondia a nenhuma alternativa.
 - No Chrome 157.0.8103.78, a migração do Dexie de 3 para 4 preservou a biblioteca, a conclusão, a posição e o XP criados pelo build integrado de M3. A aula continuou legível sem requisições ao GitHub.
 
-O preview hospedado de M4 e a publicação normativa do schema de atividades no repositório RACS ficam como pendências. A integração segue para revisão no GitHub.
+M4 foi integrado à `main` em `1f9c935` e o CI pós-merge passou. O preview hospedado de M4 e a publicação normativa do schema de atividades no repositório RACS continuam pendentes. [PR #7](https://github.com/RepoAcademy/repoacademy-web/pull/7) · [CI da main](https://github.com/RepoAcademy/repoacademy-web/actions/runs/48827717552)

@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import type { StudyResult } from "../library/read-study";
 import { lessonPath } from "../library/study-routes";
 import styles from "../library/study.module.css";
+import { reviewPath } from "./review-routes";
 import { CardStudy } from "./CardStudy";
 import { observeStudied } from "./review-store";
 
@@ -35,6 +36,11 @@ export function NewCards({
         </Link>
       </p>
       <h1>Cartões novos</h1>
+      <p>
+        <Link to={reviewPath({ snapshotKey, courseId, lessonId })}>
+          Revisões desta aula
+        </Link>
+      </p>
       {failed && (
         <p role="alert">Não foi possível consultar os cartões estudados.</p>
       )}

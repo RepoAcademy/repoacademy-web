@@ -4,10 +4,15 @@ import {
   bumpDataRevision,
   db,
   generationKey,
+  validatorVersion,
 } from "../library/library-database";
 import { localStudy } from "../library/study-cache";
 import { cardKey } from "./review-contracts";
-import type { FlashcardKey, FlashcardState } from "./review-contracts";
+import type {
+  FlashcardKey,
+  FlashcardState,
+  ReviewReward,
+} from "./review-contracts";
 import { loadScheduler, schedulerConfiguration } from "./scheduler";
 import type { ReviewRating } from "./scheduler";
 
@@ -68,14 +73,23 @@ export function prepareCard(context: FlashcardKey) {
 
 type Prepared = Awaited<ReturnType<typeof prepareCard>>;
 
-export async function saveNewReview(
+export async function saveReview(
   prepared: Prepared,
   reviewId: string,
   rating: ReviewRating,
   now: number,
+  mode: "new" | "due",
 ) {
   const schedule = await loadScheduler();
-  const { context, card, collectionPath, generation, entryVersion } = prepared;
+  const {
+    context,
+    card,
+    collectionPath,
+    generation,
+    entryVersion,
+    previous,
+    reference,
+  } = prepared;
   const key = cardKey(context);
   const stateKey = JSON.stringify(key);
   const configId = schedulerConfiguration.schedulerConfigId;
@@ -87,6 +101,7 @@ export async function saveNewReview(
       db.flashcardStates,
       db.reviewLogs,
       db.schedulerConfigurations,
+      db.xpEvents,
     ],
     async () => {
       const [entry, currentGeneration, existing, current, config] =
@@ -108,19 +123,51 @@ export async function saveNewReview(
           existing.flashcardStateKey !== stateKey ||
           existing.flashcardRevision !== card.revision ||
           existing.rating !== rating ||
-          existing.previousRecordVersion !== null
+          existing.previousRecordVersion !== (previous?.recordVersion ?? null)
         )
           throw changed();
-        return { state: existing.resultingState };
+        const rewardKey =
+          existing.reviewCycleId &&
+          JSON.stringify([
+            "scheduled-review-completed",
+            stateKey,
+            existing.reviewCycleId,
+          ]);
+        const reward = rewardKey ? await db.xpEvents.get(rewardKey) : undefined;
+        const xp =
+          reward?.source.type === "flashcard-review" &&
+          reward.source.reviewId === reviewId
+            ? reward.amount
+            : 0;
+        return { state: existing.resultingState, xp };
       }
-      if (prepared.previous || current)
+      if (
+        current?.recordVersion !== previous?.recordVersion ||
+        current?.reviewCycleId !== previous?.reviewCycleId
+      )
+        throw changed();
+      if (mode === "new" && current)
         throw changed("O cartão já foi estudado. Consulte a fila de revisões.");
+      if (mode === "due" && (!current || current.dueAt > now))
+        throw changed("O cartão ainda não está vencido.");
+      if (
+        current &&
+        (current.flashcardRevision !== card.revision ||
+          current.lessonId !== context.lessonId ||
+          current.collectionPath !== collectionPath ||
+          !isCompatibleCard(current) ||
+          !config)
+      ) {
+        throw changed(
+          "O estado salvo do cartão é incompatível com esta revisão.",
+        );
+      }
       if (
         config &&
         Object.entries(schedulerConfiguration).some(
-          ([key, value]) =>
+          ([field, value]) =>
             JSON.stringify(
-              config[key as keyof typeof schedulerConfiguration],
+              config[field as keyof typeof schedulerConfiguration],
             ) !== JSON.stringify(value),
         )
       ) {
@@ -128,7 +175,14 @@ export async function saveNewReview(
           "A configuração de agendamento deste dispositivo é incompatível.",
         );
       }
-      const calculated = schedule(stateKey, undefined, rating, now);
+
+      const calculated = schedule(
+        stateKey,
+        current?.schedulerState,
+        rating,
+        now,
+      );
+      const recordVersion = (current?.recordVersion ?? 0) + 1;
       const state: FlashcardState = {
         ...context,
         collectionPath,
@@ -137,18 +191,20 @@ export async function saveNewReview(
         scheduleKind: calculated.kind,
         dueAt: calculated.state.dueAt,
         lastReviewedAt: now,
-        firstReviewedAt: now,
-        reviewCount: 1,
+        firstReviewedAt: current?.firstReviewedAt ?? now,
+        reviewCount: (current?.reviewCount ?? 0) + 1,
         reviewCycleId: calculated.kind === "regular" ? reviewId : undefined,
         schedulerState: calculated.state,
-        recordVersion: 1,
+        recordVersion,
       };
       if (!config)
         await db.schedulerConfigurations.add({
           ...schedulerConfiguration,
           createdAt: now,
         });
-      await db.flashcardStates.add(state);
+      await db.flashcardStates.put(state);
+      const consumed =
+        current?.scheduleKind === "regular" ? current.reviewCycleId : undefined;
       await db.reviewLogs.add({
         reviewId,
         flashcardStateKey: stateKey,
@@ -156,14 +212,134 @@ export async function saveNewReview(
         schedulerConfigId: configId,
         rating,
         reviewedAt: now,
-        previousState: null,
+        previousState: current ?? null,
         resultingState: state,
-        previousRecordVersion: null,
-        resultingRecordVersion: 1,
+        previousRecordVersion: current?.recordVersion ?? null,
+        resultingRecordVersion: recordVersion,
+        reviewCycleId: consumed,
       });
+      let xp = 0;
+      if (mode === "due" && consumed) {
+        const flashcardKey = JSON.stringify([
+          reference.provider,
+          reference.repositoryId,
+          reference.contentId,
+          context.courseId,
+          context.flashcardId,
+        ]);
+        const rewardKey = JSON.stringify([
+          "scheduled-review-completed",
+          stateKey,
+          consumed,
+        ]);
+        const assigned = await db.xpEvents
+          .where("flashcardKey")
+          .equals(flashcardKey)
+          .first();
+        if (
+          (!assigned ||
+            (assigned.source.type === "flashcard-review" &&
+              assigned.source.flashcardStateKey === stateKey)) &&
+          !(await db.xpEvents.get(rewardKey))
+        ) {
+          const reward: ReviewReward = {
+            rewardKey,
+            eventType: "scheduled-review-completed",
+            amount: 5,
+            occurredAt: now,
+            policyVersion: "1.0.0",
+            flashcardKey,
+            source: {
+              type: "flashcard-review",
+              flashcardKey,
+              flashcardStateKey: stateKey,
+              reviewId,
+              reviewCycleId: consumed,
+            },
+          };
+          await db.xpEvents.add(reward);
+          xp = reward.amount;
+        }
+      }
       await bumpDataRevision();
-      return { state };
+      return { state, xp };
     },
+  );
+}
+
+function isCompatibleCard(state: FlashcardState) {
+  return (
+    state.schedulerConfigId === schedulerConfiguration.schedulerConfigId &&
+    state.schedulerState?.formatVersion ===
+      schedulerConfiguration.stateFormatVersion &&
+    state.dueAt === state.schedulerState.dueAt &&
+    state.lastReviewedAt === state.schedulerState.lastReviewAt
+  );
+}
+
+export function observeReviewQueue() {
+  return liveQuery(() =>
+    db.transaction(
+      "r",
+      [
+        db.flashcardStates,
+        db.libraryEntries,
+        db.contentReferences,
+        db.manifestCache,
+        db.resourceCache,
+        db.schedulerConfigurations,
+      ],
+      async () => {
+        const states = await db.flashcardStates.orderBy("dueAt").toArray();
+        const snapshots = [
+          ...new Set(states.map((state) => state.snapshotKey)),
+        ];
+        const [entries, references, config] = await Promise.all([
+          db.libraryEntries.bulkGet(snapshots),
+          db.contentReferences.bulkGet(snapshots),
+          db.schedulerConfigurations.get(
+            schedulerConfiguration.schedulerConfigId,
+          ),
+        ]);
+        const includes = new Map(
+          snapshots.map((key, index) => [
+            key,
+            { entry: entries[index], reference: references[index] },
+          ]),
+        );
+        const checked = new Map<string, boolean>();
+        const queue = [];
+        for (const state of states) {
+          const linked = includes.get(state.snapshotKey);
+          let status:
+            "available" | "suspended" | "unavailable" | "incompatible" =
+            "available";
+          if (linked?.entry?.status !== "active") status = "suspended";
+          else if (!isCompatibleCard(state) || !config) status = "incompatible";
+          else {
+            const cacheKey = JSON.stringify([
+              state.snapshotKey,
+              state.collectionPath,
+            ]);
+            let present = checked.get(cacheKey);
+            if (present === undefined) {
+              const [manifest, collection] = await Promise.all([
+                db.manifestCache.get(state.snapshotKey),
+                db.resourceCache.get([state.snapshotKey, state.collectionPath]),
+              ]);
+              present =
+                manifest?.validatorVersion === validatorVersion &&
+                collection?.validatorVersion === validatorVersion &&
+                collection.resourceType === "json";
+              checked.set(cacheKey, present);
+            }
+            if (!present) status = "unavailable";
+          }
+          queue.push({ state, status, reference: linked?.reference });
+        }
+        return queue;
+      },
+    ),
   );
 }
 

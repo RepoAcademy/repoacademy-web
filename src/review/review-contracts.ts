@@ -51,3 +51,19 @@ export function cardKey({
 }: FlashcardKey): [string, string, string] {
   return [snapshotKey, courseId, flashcardId];
 }
+
+export interface ReviewReward {
+  rewardKey: string;
+  eventType: "scheduled-review-completed";
+  amount: number;
+  occurredAt: number;
+  policyVersion: string;
+  flashcardKey: string;
+  source: {
+    type: "flashcard-review";
+    flashcardKey: string;
+    flashcardStateKey: string;
+    reviewId: string;
+    reviewCycleId: string;
+  };
+}

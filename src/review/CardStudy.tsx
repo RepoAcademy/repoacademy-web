@@ -3,7 +3,7 @@ import { ContentError } from "../content/contracts";
 import { TheoryLesson } from "../content/TheoryLesson";
 import styles from "../library/study.module.css";
 import type { FlashcardKey } from "./review-contracts";
-import { prepareCard, saveNewReview } from "./review-store";
+import { prepareCard, saveReview } from "./review-store";
 import type { ReviewRating } from "./scheduler";
 
 const buttons: { rating: ReviewRating; label: string }[] = [
@@ -16,9 +16,13 @@ const buttons: { rating: ReviewRating; label: string }[] = [
 export function CardStudy({
   context,
   onNext,
+  onSaved,
+  mode = "new",
 }: {
   context: FlashcardKey;
   onNext: () => void;
+  onSaved?: () => void;
+  mode?: "new" | "due";
 }) {
   const { snapshotKey, courseId, lessonId, flashcardId } = context;
   const [prepared, setPrepared] =
@@ -26,7 +30,7 @@ export function CardStudy({
   const [revealed, setRevealed] = useState(false);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [due, setDue] = useState<number>();
+  const [saved, setSaved] = useState<{ dueAt: number; xp: number }>();
   const pending = useRef<{ id: string; rating: ReviewRating } | undefined>(
     undefined,
   );
@@ -56,7 +60,7 @@ export function CardStudy({
   }, [revealed]);
 
   async function review(rating: ReviewRating) {
-    if (!prepared || !revealed || busy.current || due !== undefined) return;
+    if (!prepared || !revealed || busy.current || saved !== undefined) return;
     const operation =
       pending.current?.rating === rating
         ? pending.current
@@ -66,13 +70,15 @@ export function CardStudy({
     setSaving(true);
     setError("");
     try {
-      const { state } = await saveNewReview(
+      const { state, xp } = await saveReview(
         prepared,
         operation.id,
         rating,
         Date.now(),
+        mode,
       );
-      setDue(state.dueAt);
+      setSaved({ dueAt: state.dueAt, xp });
+      onSaved?.();
     } catch (error) {
       setError(
         error instanceof ContentError
@@ -99,11 +105,12 @@ export function CardStudy({
                 Verso
               </h2>
               <TheoryLesson markdown={prepared.card.back} />
-              {due !== undefined ? (
+              {saved !== undefined ? (
                 <>
                   <p role="status">
                     Avaliação salva. Próxima revisão:{" "}
-                    {new Date(due).toLocaleString("pt-BR")}.
+                    {new Date(saved.dueAt).toLocaleString("pt-BR")}.
+                    {saved.xp > 0 && ` +${saved.xp} XP`}
                   </p>
                   <button
                     className={styles.action}
@@ -145,7 +152,7 @@ export function CardStudy({
       )}
       {!prepared && error && (
         <button type="button" onClick={onNext}>
-          Voltar aos cartões
+          Pular cartão
         </button>
       )}
     </section>

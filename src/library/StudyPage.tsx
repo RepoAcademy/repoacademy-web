@@ -1,4 +1,5 @@
 import { ActivityView, UnavailableActivityHistory } from "./ActivityView";
+import { reviewPath } from "../review/review-routes";
 import { NewCards } from "../review/NewCards";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
@@ -209,6 +210,9 @@ function StudyView({ route }: { route: Route }) {
           {result.reference.contentVersion} ·{" "}
           <code>{result.reference.commitSha.slice(0, 12)}</code>
         </p>
+        <p>
+          <Link to={reviewPath({ snapshotKey })}>Revisões deste conteúdo</Link>
+        </p>
         {result.trails.length > 0 && (
           <section aria-labelledby="saved-trails" className={styles.section}>
             <h2 id="saved-trails">Trilhas</h2>
@@ -276,6 +280,11 @@ function StudyView({ route }: { route: Route }) {
           {result.course.title}
         </h1>
         <p className={styles.lead}>{result.course.description}</p>
+        <p>
+          <Link to={reviewPath({ snapshotKey, courseId: result.course.id })}>
+            Revisões deste curso
+          </Link>
+        </p>
         <CourseLessons base={base} result={result} />
       </section>
     );

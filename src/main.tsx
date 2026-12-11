@@ -9,6 +9,7 @@ const ImportPage = lazy(() => import("./library/ImportPage"));
 const CatalogPage = lazy(() => import("./catalog/CatalogPage"));
 const LibraryPage = lazy(() => import("./library/LibraryPage"));
 const QuizPage = lazy(() => import("./library/QuizPage"));
+const ReviewPage = lazy(() => import("./review/ReviewPage"));
 const StudyPage = lazy(() => import("./library/StudyPage"));
 
 const SettingsPage = lazy(() => import("./settings/SettingsPage"));
@@ -30,6 +31,7 @@ function App() {
             </NavLink>
             <NavLink to="/biblioteca">Biblioteca</NavLink>
             <NavLink to="/explorar/importar">Importar</NavLink>
+            <NavLink to="/revisoes">Revisões</NavLink>
             <NavLink to="/configuracoes">Configurações</NavLink>
           </nav>
         </div>
@@ -53,6 +55,8 @@ function App() {
               path="/explorar/:provider/:repositoryId/:contentId"
               element={<CatalogPage />}
             />
+            <Route path="/revisoes" element={<ReviewPage />} />
+            <Route path="/revisoes/estudar" element={<ReviewPage study />} />
             <Route path="/configuracoes" element={<SettingsPage />} />
             <Route path="/biblioteca" element={<LibraryPage />} />
             <Route path={snapshotRoute} element={<StudyPage />} />
