@@ -15,6 +15,8 @@
 - Integrado o recorte teórico de M2 na `main` pelo PR #5. O CI do commit de merge passou com as atualizações das ações de checkout e configuração do Node.js dos PRs #2 e #3.
 - Adicionadas conclusão explícita de aulas, retomada da posição por curso e snapshot e recompensa de 10 XP pela primeira conclusão lógica. A migração do IndexedDB preservou a biblioteca existente.
 - Adicionadas trilhas com progresso e retomada, preferência local de tema e vídeo YouTube por ação explícita com transcrição e link externo.
+- Integrado o ambiente de aprendizagem de M3 pelo PR #6. O CI após o merge passou.
+- Adicionados exercícios de múltipla escolha e verdadeiro/falso com confirmação, correção, retomada e histórico por snapshot.
 
 - M1 — Fundação técnica iniciada em 10/12/2026 com autorização do idealizador. Adicionadas a SPA mínima, a configuração de qualidade e CI e a configuração estática para preview.
 - M1 aceita e integrada em 10/12/2026. Build reproduzido, bloqueio de integração demonstrado no PR e HVA08 verificada no preview protegido da Vercel.

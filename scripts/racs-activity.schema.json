@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "https://github.com/RepoAcademy/repoacademy-spec/raw/refs/heads/main/schemas/v1.0.0/common.schema.json#/$defs/Identifier"
+    },
+    "title": {
+      "$ref": "https://github.com/RepoAcademy/repoacademy-spec/raw/refs/heads/main/schemas/v1.0.0/common.schema.json#/$defs/Title"
+    },
+    "description": {
+      "$ref": "https://github.com/RepoAcademy/repoacademy-spec/raw/refs/heads/main/schemas/v1.0.0/common.schema.json#/$defs/Description"
+    },
+    "objectives": {
+      "type": "array",
+      "items": {
+        "$ref": "https://github.com/RepoAcademy/repoacademy-spec/raw/refs/heads/main/schemas/v1.0.0/common.schema.json#/$defs/Objective"
+      },
+      "minItems": 0,
+      "maxItems": 30
+    },
+    "difficulty": {
+      "$ref": "https://github.com/RepoAcademy/repoacademy-spec/raw/refs/heads/main/schemas/v1.0.0/common.schema.json#/$defs/Difficulty"
+    },
+    "estimatedMinutes": {
+      "$ref": "https://github.com/RepoAcademy/repoacademy-spec/raw/refs/heads/main/schemas/v1.0.0/common.schema.json#/$defs/EstimatedMinutes"
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "https://github.com/RepoAcademy/repoacademy-spec/raw/refs/heads/main/schemas/v1.0.0/common.schema.json#/$defs/Identifier"
+              },
+              "revision": {
+                "$ref": "https://github.com/RepoAcademy/repoacademy-spec/raw/refs/heads/main/schemas/v1.0.0/common.schema.json#/$defs/Revision"
+              },
+              "statement": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16000
+              },
+              "hint": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "explanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16000
+              },
+              "difficulty": {
+                "$ref": "https://github.com/RepoAcademy/repoacademy-spec/raw/refs/heads/main/schemas/v1.0.0/common.schema.json#/$defs/Difficulty"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "maxLength": 64
+                },
+                "minItems": 0,
+                "maxItems": 30
+              },
+              "type": {
+                "const": "multiple-choice"
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "$ref": "https://github.com/RepoAcademy/repoacademy-spec/raw/refs/heads/main/schemas/v1.0.0/common.schema.json#/$defs/Identifier"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4000
+                    }
+                  },
+                  "required": ["id", "text"]
+                },
+                "minItems": 2,
+                "maxItems": 10
+              },
+              "correctOptionId": {
+                "$ref": "https://github.com/RepoAcademy/repoacademy-spec/raw/refs/heads/main/schemas/v1.0.0/common.schema.json#/$defs/Identifier"
+              }
+            },
+            "required": [
+              "id",
+              "revision",
+              "type",
+              "statement",
+              "options",
+              "correctOptionId"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "$ref": "https://github.com/RepoAcademy/repoacademy-spec/raw/refs/heads/main/schemas/v1.0.0/common.schema.json#/$defs/Identifier"
+              },
+              "revision": {
+                "$ref": "https://github.com/RepoAcademy/repoacademy-spec/raw/refs/heads/main/schemas/v1.0.0/common.schema.json#/$defs/Revision"
+              },
+              "statement": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16000
+              },
+              "hint": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "explanation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16000
+              },
+              "difficulty": {
+                "$ref": "https://github.com/RepoAcademy/repoacademy-spec/raw/refs/heads/main/schemas/v1.0.0/common.schema.json#/$defs/Difficulty"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "maxLength": 64
+                },
+                "minItems": 0,
+                "maxItems": 30
+              },
+              "type": {
+                "const": "true-false"
+              },
+              "correctAnswer": {
+                "type": "boolean"
+              }
+            },
+            "required": ["id", "revision", "type", "statement", "correctAnswer"]
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 200
+    }
+  },
+  "required": ["id", "title", "questions"]
+}

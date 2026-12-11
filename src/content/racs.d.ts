@@ -14,3 +14,10 @@ declare module "@repoacademy/spec/dist/validators.cjs" {
 declare module "@repoacademy/spec/dist/catalog-validator.cjs" {
   export function catalog(data: unknown): boolean;
 }
+
+declare module "@repoacademy/spec/dist/activity-validator.cjs" {
+  const activity: ((value: unknown) => boolean) & {
+    errors?: readonly { instancePath: string }[] | null;
+  };
+  export default activity;
+}

@@ -1,9 +1,10 @@
 import * as validators from "@repoacademy/spec/dist/validators.cjs";
+import { validateActivity } from "./activity";
 import { ContentError } from "./contracts";
 import { lessonVideos } from "./youtube";
 
 export type DocumentKind =
-  "manifest" | "course" | "module" | "lesson" | "trail";
+  "manifest" | "course" | "module" | "lesson" | "trail" | "activity";
 export type RacsDocument = Record<string, unknown> & {
   id: string;
   title: string;
@@ -15,6 +16,8 @@ export function validateRacsDocument(
   path: string,
   expectedId?: string,
 ): RacsDocument {
+  if (kind === "activity")
+    return validateActivity(data, path, expectedId ?? "");
   if (
     kind === "manifest" &&
     data &&
@@ -60,12 +63,11 @@ export function validateLearningDocument(
   if (
     result.cover !== undefined ||
     result.assets !== undefined ||
-    result.activities !== undefined ||
     result.flashcards !== undefined
   ) {
     throw new ContentError(
       "RACS-VER-002",
-      "Este recorte cobre teoria e YouTube sem inventário de mídias.",
+      "Este recorte cobre teoria, YouTube e atividades sem inventário de mídias.",
       path,
     );
   }
