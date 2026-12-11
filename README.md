@@ -8,7 +8,7 @@ O RepoAcademy integra trilhas, atividades interativas, flashcards, repetição e
 
 ## Estado do projeto
 
-Planejamento documental de M0 concluído com 14 de 14 documentos aprovados. M1 a M4 foram integrados à `main`. M5 — Flashcards e repetição espaçada foi validado localmente.
+Planejamento documental de M0 concluído com 14 de 14 documentos aprovados. M1 a M5 foram integrados à `main`. M6 — Progresso e estatísticas básicas foi validado localmente.
 
 - [Documentação de engenharia](docs/README.md)
 - [Termo de Abertura](docs/00-PROJECT-CHARTER.md)
@@ -28,7 +28,7 @@ npm ci
 npm run dev
 ```
 
-`npm run check` executa formatação, lint, tipagem e build. Após o build, `npm run preview` serve o resultado localmente.
+`npm run check` executa formatação, lint, tipagem, testes do agendador e build. Após o build, `npm run preview` serve o resultado localmente.
 Para verificar acesso direto e recarregamento de `/sobre`, instale o navegador com `npx playwright install chromium` e execute `npm run test:e2e`.
 
 ## Licenciamento
