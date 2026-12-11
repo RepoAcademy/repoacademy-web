@@ -277,69 +277,69 @@ function isCompatibleCard(state: FlashcardState) {
   );
 }
 
+export const reviewQueueTables = [
+  db.flashcardStates,
+  db.libraryEntries,
+  db.contentReferences,
+  db.manifestCache,
+  db.resourceCache,
+  db.schedulerConfigurations,
+];
+
+export async function readReviewQueue(activeSnapshots?: string[]) {
+  const states = activeSnapshots
+    ? await db.flashcardStates
+        .where("snapshotKey")
+        .anyOf(activeSnapshots)
+        .sortBy("dueAt")
+    : await db.flashcardStates.orderBy("dueAt").toArray();
+  const snapshots = [...new Set(states.map((state) => state.snapshotKey))];
+  const [entries, references, config] = await Promise.all([
+    db.libraryEntries.bulkGet(snapshots),
+    db.contentReferences.bulkGet(snapshots),
+    db.schedulerConfigurations.get(schedulerConfiguration.schedulerConfigId),
+  ]);
+  const includes = new Map(
+    snapshots.map((key, index) => [
+      key,
+      { entry: entries[index], reference: references[index] },
+    ]),
+  );
+  const checked = new Map<string, boolean>();
+  const queue = [];
+  for (const state of states) {
+    const linked = includes.get(state.snapshotKey);
+    let status: "available" | "suspended" | "unavailable" | "incompatible" =
+      "available";
+    if (linked?.entry?.status !== "active") status = "suspended";
+    else if (!isCompatibleCard(state) || !config) status = "incompatible";
+    else {
+      const cacheKey = JSON.stringify([
+        state.snapshotKey,
+        state.collectionPath,
+      ]);
+      let present = checked.get(cacheKey);
+      if (present === undefined) {
+        const [manifest, collection] = await Promise.all([
+          db.manifestCache.get(state.snapshotKey),
+          db.resourceCache.get([state.snapshotKey, state.collectionPath]),
+        ]);
+        present =
+          manifest?.validatorVersion === validatorVersion &&
+          collection?.validatorVersion === validatorVersion &&
+          collection.resourceType === "json";
+        checked.set(cacheKey, present);
+      }
+      if (!present) status = "unavailable";
+    }
+    queue.push({ state, status, reference: linked?.reference });
+  }
+  return queue;
+}
+
 export function observeReviewQueue() {
   return liveQuery(() =>
-    db.transaction(
-      "r",
-      [
-        db.flashcardStates,
-        db.libraryEntries,
-        db.contentReferences,
-        db.manifestCache,
-        db.resourceCache,
-        db.schedulerConfigurations,
-      ],
-      async () => {
-        const states = await db.flashcardStates.orderBy("dueAt").toArray();
-        const snapshots = [
-          ...new Set(states.map((state) => state.snapshotKey)),
-        ];
-        const [entries, references, config] = await Promise.all([
-          db.libraryEntries.bulkGet(snapshots),
-          db.contentReferences.bulkGet(snapshots),
-          db.schedulerConfigurations.get(
-            schedulerConfiguration.schedulerConfigId,
-          ),
-        ]);
-        const includes = new Map(
-          snapshots.map((key, index) => [
-            key,
-            { entry: entries[index], reference: references[index] },
-          ]),
-        );
-        const checked = new Map<string, boolean>();
-        const queue = [];
-        for (const state of states) {
-          const linked = includes.get(state.snapshotKey);
-          let status:
-            "available" | "suspended" | "unavailable" | "incompatible" =
-            "available";
-          if (linked?.entry?.status !== "active") status = "suspended";
-          else if (!isCompatibleCard(state) || !config) status = "incompatible";
-          else {
-            const cacheKey = JSON.stringify([
-              state.snapshotKey,
-              state.collectionPath,
-            ]);
-            let present = checked.get(cacheKey);
-            if (present === undefined) {
-              const [manifest, collection] = await Promise.all([
-                db.manifestCache.get(state.snapshotKey),
-                db.resourceCache.get([state.snapshotKey, state.collectionPath]),
-              ]);
-              present =
-                manifest?.validatorVersion === validatorVersion &&
-                collection?.validatorVersion === validatorVersion &&
-                collection.resourceType === "json";
-              checked.set(cacheKey, present);
-            }
-            if (!present) status = "unavailable";
-          }
-          queue.push({ state, status, reference: linked?.reference });
-        }
-        return queue;
-      },
-    ),
+    db.transaction("r", reviewQueueTables, () => readReviewQueue()),
   );
 }
 
