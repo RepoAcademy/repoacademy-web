@@ -10,11 +10,16 @@ type Identity = {
 
 export type StudySelection =
   | { kind: "content" }
+  | { kind: "trail"; trailId: string }
   | { kind: "course"; courseId: string }
   | { kind: "lesson"; courseId: string; lessonId: string };
 
 export function snapshotPath(identity: Identity) {
   return `/biblioteca/${identity.provider}/${identity.repositoryId}/${identity.contentId}/${identity.commitSha}`;
+}
+
+export function trailPath(base: string, trailId: string) {
+  return `${base}/trilhas/${trailId}`;
 }
 
 export function coursePath(base: string, courseId: string) {
@@ -41,6 +46,7 @@ export function parseStudyRoute(
     !id.test(params.contentId) ||
     !params.commitSha ||
     !sha.test(params.commitSha) ||
+    (params.trailId !== undefined && !id.test(params.trailId)) ||
     (params.courseId !== undefined && !id.test(params.courseId)) ||
     (params.lessonId !== undefined &&
       (!params.courseId || !id.test(params.lessonId)))
@@ -53,11 +59,17 @@ export function parseStudyRoute(
     contentId: params.contentId,
     commitSha: params.commitSha,
   };
-  const selection: StudySelection = params.courseId
-    ? params.lessonId
-      ? { kind: "lesson", courseId: params.courseId, lessonId: params.lessonId }
-      : { kind: "course", courseId: params.courseId }
-    : { kind: "content" };
+  const selection: StudySelection = params.trailId
+    ? { kind: "trail", trailId: params.trailId }
+    : params.courseId
+      ? params.lessonId
+        ? {
+            kind: "lesson",
+            courseId: params.courseId,
+            lessonId: params.lessonId,
+          }
+        : { kind: "course", courseId: params.courseId }
+      : { kind: "content" };
   return {
     base: snapshotPath(identity),
     snapshotKey: JSON.stringify([

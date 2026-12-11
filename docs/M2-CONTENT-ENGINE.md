@@ -8,11 +8,15 @@ O idealizador aceitou M1 e autorizou a continuidade em 10/12/2026. A fundação 
 |---|---|---|
 | M2-A | HVA01 confirmada no Chrome com leitura REST/Raw sem credenciais. | Reutilizar a estratégia REST/Raw no ensaio com cursos reais. |
 | M2-B | Contrato estrutural candidato publicado em `repoacademy-spec` no commit `0a5d55c`. | Ampliar o contrato conforme os recursos educacionais entrarem no fluxo. |
-| M2-C | Estrutura, leitura de Markdown, recuperação seletiva, descarte automático e quota nativa do Chrome verificados no preview protegido de `7113178`. | Apresentar as evidências para o aceite de M2. |
+| M2-C | Estrutura, leitura de Markdown, recuperação seletiva, descarte automático e quota nativa do Chrome verificados no preview protegido de `7113178`. | Usar o motor integrado como base para o ambiente de aprendizagem de M3. |
 | M2-D | [Curso oficial](https://github.com/RepoAcademy/course-repoacademy-guide/tree/ee4ca800a5f5a6d429bb82858814621a2ea3a6d0), [segundo curso](https://github.com/RepoAcademy/course-leitura-de-mapas/tree/7fedda543bb969a750e9a1f14f69dbeb32258cfe) e [template teórico](https://github.com/RepoAcademy/repoacademy-template/tree/c90817c64b966cfc049eaf4124b1facacc57c305) públicos. HVA02 passou no build local. As duas importações também passaram no preview protegido. | Completar o template com os recursos previstos quando o motor os suportar. |
-| M2-E | [Schema independente](https://github.com/RepoAcademy/repoacademy-spec/tree/27f13e496673020090399bfc5f12c0a6fd8f1d5b/schemas/catalog/v1.0.0) e [catálogo público](https://github.com/RepoAcademy/repoacademy-catalog/tree/2bbd735ca117e6d3a30ac9eddc4f3b778a2e8cae) publicados com workflow aprovado. O catálogo, o SHA recomendado e a importação independente foram verificados no mesmo preview protegido. | Levar a evidência ao aceite de M2 quando as pendências do motor forem concluídas. |
+| M2-E | [Schema independente](https://github.com/RepoAcademy/repoacademy-spec/tree/27f13e496673020090399bfc5f12c0a6fd8f1d5b/schemas/catalog/v1.0.0) e [catálogo público](https://github.com/RepoAcademy/repoacademy-catalog/tree/2bbd735ca117e6d3a30ac9eddc4f3b778a2e8cae) publicados com workflow aprovado. O catálogo, o SHA recomendado e a importação independente foram verificados no mesmo preview protegido. | Usar o guia oficial como roteiro de validação de M3. |
 
-**Próximo passo de execução.** Submeter as evidências ao idealizador para decisão de aceite de M2. A integração à `main` segue o fluxo de PR e revisão.
+## Integração à main
+
+Em 10/12/2026, os PRs [#2](https://github.com/RepoAcademy/repoacademy-web/pull/2) e [#3](https://github.com/RepoAcademy/repoacademy-web/pull/3) atualizaram `actions/checkout` e `actions/setup-node`. O [PR #5](https://github.com/RepoAcademy/repoacademy-web/pull/5) integrou M2 em seguida no commit `007f65e3e917da41fc469f40004aef048b381391`. O [CI da main](https://github.com/RepoAcademy/repoacademy-web/actions/runs/48594821189) passou após o merge. O [PR #4](https://github.com/RepoAcademy/repoacademy-web/pull/4) ficou aberto para revisão de compatibilidade dos tipos com Node 24.
+
+**Próxima etapa do roadmap.** M3-A prevê persistir a conclusão de aulas e a posição de estudo. A validação segue HVA05 e os cenários de integridade e concorrência do [roadmap](11-ROADMAP.md).
 
 ## M2-A — Distribuição pública sem credenciais
 
@@ -179,4 +183,4 @@ Cinco cenários controlados também passaram no mesmo deployment. Eles cobriram 
 
 O ensaio agregado com conteúdo sintético gravou os 203 arquivos de 52.428.800 bytes em 8.590 ms entre verificação e confirmação. O heap JS passou de 3.010.876 para um pico amostrado de 6.624.248 bytes. A inspeção rejeitou a revisão de 52.428.801 bytes e a inclusão anterior permaneceu na biblioteca.
 
-As credenciais temporárias foram revogadas. A API confirmou zero credenciais de automação. Após a propagação, a última credencial revogada recebeu 302. A evidência confirma HVA04 no recorte teórico e segue para o aceite de M2.
+As credenciais temporárias foram revogadas. A API confirmou zero credenciais de automação. Após a propagação, a última credencial revogada recebeu 302. A evidência confirma HVA04 no recorte teórico integrado no PR #5.

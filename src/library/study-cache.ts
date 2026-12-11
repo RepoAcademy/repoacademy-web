@@ -1,7 +1,7 @@
 import { ContentError } from "../content/contracts";
 import { githubSource } from "../content/github-source";
 import { parseContentJson } from "../content/parse-json";
-import { validateTheoryDocument } from "../content/racs-structure";
+import { validateLearningDocument } from "../content/racs-structure";
 import { validateTheoryMarkdown } from "../content/theory-markdown";
 import {
   accessInterval,
@@ -89,7 +89,7 @@ function readers(
       const { download, validated } = await local(
         path,
         (payload) => {
-          const document = validateTheoryDocument(kind, payload, path, id);
+          const document = validateLearningDocument(kind, payload, path, id);
           if (
             kind === "manifest" &&
             (document.schemaVersion !== reference.schemaVersion ||
@@ -335,6 +335,16 @@ export async function recoverStudy(
         activeSignal.throwIfAborted();
       }),
     );
+    if (
+      result.kind === "lesson" &&
+      (result.theoryMissing ||
+        result.videos.some((video) => video.transcript && !video.caption))
+    ) {
+      throw new ContentError(
+        "RACS-REF-001",
+        "Parte dos arquivos continua indisponível. Tente recuperar novamente.",
+      );
+    }
   } finally {
     controller.abort();
   }
