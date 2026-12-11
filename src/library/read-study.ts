@@ -1,4 +1,5 @@
 import type { Activity } from "../content/activity";
+import type { FlashcardDefinition } from "../content/flashcards";
 import { ContentError } from "../content/contracts";
 import type { Reference } from "../content/contracts";
 import type { DocumentKind, RacsDocument } from "../content/racs-structure";
@@ -58,6 +59,14 @@ export type StudyResult =
       activity: Activity;
     }
   | {
+      kind: "flashcards";
+      reference: LibraryReference;
+      course: CourseItem;
+      lesson: LessonItem;
+      path: string;
+      cards: FlashcardDefinition[];
+    }
+  | {
       kind: "lesson";
       reference: LibraryReference;
       course: CourseItem;
@@ -65,6 +74,7 @@ export type StudyResult =
       markdown?: TheoryMarkdown;
       theoryMissing: boolean;
       videos: StudyVideo[];
+      hasFlashcards: boolean;
       activities: { id: string; title: string; available: boolean }[];
       previous?: LessonItem;
       next?: LessonItem;
@@ -77,6 +87,7 @@ export interface StudyCache {
     id: string,
     localOnly?: boolean,
   ): Promise<RacsDocument>;
+  readFlashcards(path: string): Promise<FlashcardDefinition[]>;
   readMarkdown(path: string): Promise<TheoryMarkdown>;
 }
 
@@ -198,6 +209,7 @@ export async function readStudy(
         required: lesson.required as boolean,
       },
       content: lesson.content as string | undefined,
+      flashcards: lesson.flashcards as string | undefined,
       activities: (lesson.activities ?? []) as Reference[],
       videos: lessonVideos(lesson.videos, item.path),
     };
@@ -256,6 +268,17 @@ export async function readStudy(
     }
   }
   const lesson = await getLesson(selected);
+  if (selection.kind === "flashcards") {
+    if (!lesson.flashcards) return { kind: "unavailable", reason: "selection" };
+    return {
+      kind: "flashcards",
+      reference,
+      course,
+      lesson: lesson.item,
+      path: lesson.flashcards,
+      cards: await cache.readFlashcards(lesson.flashcards),
+    };
+  }
   ensureUnique(lesson.activities, selected.path);
   if (selection.kind === "activity") {
     const resource = lesson.activities.find(
@@ -282,7 +305,7 @@ export async function readStudy(
     }
   }
   const [markdown, videos, activities, previous, next] = await Promise.all([
-    lesson.videos.length || lesson.activities.length
+    lesson.videos.length || lesson.activities.length || lesson.flashcards
       ? optionalMarkdown(lesson.content)
       : cache.readMarkdown(lesson.content!),
     Promise.all(
@@ -314,7 +337,8 @@ export async function readStudy(
     videos.length === 0 &&
     !activities.some((item) => item.available)
   ) {
-    return { kind: "unavailable", reason: "cache" };
+    if (!lesson.flashcards) return { kind: "unavailable", reason: "cache" };
+    await cache.readFlashcards(lesson.flashcards);
   }
   return {
     kind: "lesson",
@@ -325,6 +349,7 @@ export async function readStudy(
     theoryMissing: Boolean(lesson.content && !markdown),
     videos,
     activities,
+    hasFlashcards: Boolean(lesson.flashcards),
     previous,
     next,
   };

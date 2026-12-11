@@ -29,3 +29,13 @@ writeFileSync(
   join(spec, "dist/activity-validator.cjs"),
   standalone(ajv, validateActivity),
 );
+const flashcards = JSON.parse(
+  readFileSync(
+    new URL("./racs-flashcards.schema.json", import.meta.url),
+    "utf8",
+  ),
+);
+writeFileSync(
+  join(spec, "dist/flashcards-validator.cjs"),
+  standalone(ajv, ajv.compile(flashcards)),
+);

@@ -1,4 +1,5 @@
 import { ActivityView, UnavailableActivityHistory } from "./ActivityView";
+import { NewCards } from "../review/NewCards";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { LessonVideos } from "./LessonVideos";
@@ -12,6 +13,7 @@ import { recoverStudy } from "./study-cache";
 import {
   activityPath,
   coursePath,
+  flashcardsPath,
   lessonPath,
   parseStudyRoute,
   trailPath,
@@ -239,6 +241,9 @@ function StudyView({ route }: { route: Route }) {
     );
   }
 
+  if (result.kind === "flashcards")
+    return <NewCards base={base} model={result} />;
+
   if (result.kind === "activity") {
     return (
       <section className={styles.study}>
@@ -298,6 +303,14 @@ function StudyView({ route }: { route: Route }) {
       )}
       {result.theoryMissing && (
         <p role="alert">Teoria indisponível nesta cópia.</p>
+      )}
+      {result.hasFlashcards && (
+        <section className={styles.section}>
+          <h2>Flashcards</h2>
+          <Link to={flashcardsPath(base, result.course.id, result.lesson.id)}>
+            Abrir cartões da aula
+          </Link>
+        </section>
       )}
       {result.activities.length > 0 && (
         <section className={styles.section} aria-labelledby="lesson-activities">
@@ -372,8 +385,12 @@ function StudyView({ route }: { route: Route }) {
   );
 }
 
-export default function StudyPage() {
-  const route = parseStudyRoute(useParams());
+export default function StudyPage({
+  flashcards = false,
+}: {
+  flashcards?: boolean;
+}) {
+  const route = parseStudyRoute(useParams(), flashcards);
   if (!route) return <Unavailable reason="address" />;
   return (
     <StudyView

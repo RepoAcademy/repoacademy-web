@@ -72,6 +72,10 @@ function App() {
               path={`${snapshotRoute}/cursos/:courseId/aulas/:lessonId/atividades/:activityId`}
               element={<StudyPage />}
             />
+            <Route
+              path={`${snapshotRoute}/cursos/:courseId/aulas/:lessonId/flashcards`}
+              element={<StudyPage flashcards />}
+            />
             <Route path="/questionarios/:sessionId" element={<QuizPage />} />
             <Route
               path="/questionarios/:sessionId/resultado"
