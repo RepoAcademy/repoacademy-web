@@ -12,6 +12,7 @@ export type StudySelection =
   | { kind: "content" }
   | { kind: "trail"; trailId: string }
   | { kind: "activity"; courseId: string; lessonId: string; activityId: string }
+  | { kind: "flashcards"; courseId: string; lessonId: string }
   | { kind: "course"; courseId: string }
   | { kind: "lesson"; courseId: string; lessonId: string };
 
@@ -29,6 +30,14 @@ export function coursePath(base: string, courseId: string) {
 
 export function lessonPath(base: string, courseId: string, lessonId: string) {
   return `${coursePath(base, courseId)}/aulas/${lessonId}`;
+}
+
+export function flashcardsPath(
+  base: string,
+  courseId: string,
+  lessonId: string,
+) {
+  return `${lessonPath(base, courseId, lessonId)}/flashcards`;
 }
 
 export function activityPath(
@@ -50,6 +59,7 @@ const repositoryId = /^[1-9][0-9]{0,15}$(?![\s\S])/;
 
 export function parseStudyRoute(
   params: Readonly<Record<string, string | undefined>>,
+  flashcards = false,
 ) {
   if (
     params.provider !== "github" ||
@@ -88,7 +98,7 @@ export function parseStudyRoute(
         : params.courseId
           ? params.lessonId
             ? {
-                kind: "lesson",
+                kind: flashcards ? "flashcards" : "lesson",
                 courseId: params.courseId,
                 lessonId: params.lessonId,
               }

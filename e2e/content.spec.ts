@@ -1674,3 +1674,206 @@ test("rejeita atividade cujo gabarito não refere uma alternativa", async ({
     page.getByRole("button", { name: "Adicionar à biblioteca" }),
   ).toHaveCount(0);
 });
+
+const cardLesson = `/biblioteca/github/123/rede-de-exemplo/${sha}/cursos/fundamentos/aulas/rede-local`;
+
+async function installCards(page: Page) {
+  const { replacements } = await stubRepository(page);
+  const lesson = await record("lessons/rede-local.json");
+  replacements.set(
+    "lessons/rede-local.json",
+    JSON.stringify({ ...lesson, flashcards: "cards/rede.json" }),
+  );
+  replacements.set(
+    "cards/rede.json",
+    JSON.stringify({
+      flashcards: [
+        {
+          id: "lan",
+          revision: 1,
+          front: "O que significa LAN?",
+          back: "Rede de área local.",
+        },
+      ],
+    }),
+  );
+  await checkLibraryImport(page);
+  await page
+    .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+    .click();
+  await expect(
+    page.getByText("Conteúdo adicionado à biblioteca."),
+  ).toBeVisible();
+  await page.goto(cardLesson);
+  await page.getByRole("link", { name: "Abrir cartões da aula" }).click();
+}
+
+async function cardRecords(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise<{
+        dueAt: number;
+        states: number;
+        logs: number;
+        xp: number;
+        configurations: number;
+      }>((resolve, reject) => {
+        const request = indexedDB.open("repoacademy");
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const tx = db.transaction([
+            "flashcardStates",
+            "reviewLogs",
+            "xpEvents",
+            "schedulerConfigurations",
+          ]);
+          const state = tx.objectStore("flashcardStates").getAll();
+          const logs = tx.objectStore("reviewLogs").count();
+          const xp = tx.objectStore("xpEvents").count();
+          const configurations = tx
+            .objectStore("schedulerConfigurations")
+            .count();
+          tx.oncomplete = () => {
+            db.close();
+            resolve({
+              dueAt: state.result[0]?.dueAt ?? 0,
+              states: state.result.length,
+              logs: logs.result,
+              xp: xp.result,
+              configurations: configurations.result,
+            });
+          };
+          tx.onabort = () => {
+            db.close();
+            reject(tx.error);
+          };
+        };
+      }),
+  );
+}
+
+test("estuda cartão novo após revelar e preserva a agenda ao reabrir", async ({
+  page,
+}) => {
+  const now = Date.parse("2026-12-11T12:00:00Z");
+  await page.clock.setFixedTime(now);
+  await installCards(page);
+  await page.getByRole("button", { name: "Estudar cartões novos" }).click();
+  await expect(page.getByText("O que significa LAN?")).toBeVisible();
+  await expect(page.getByText("Rede de área local.")).toHaveCount(0);
+  await page.getByRole("button", { name: "Revelar verso" }).click();
+  await expect(page.getByRole("heading", { name: "Verso" })).toBeFocused();
+  await expect(page.getByText("Rede de área local.")).toBeVisible();
+  expect((await cardRecords(page)).states).toBe(0);
+  await page.getByRole("button", { name: "Bom", exact: true }).click();
+  await expect(page.getByText(/Avaliação salva/)).toBeVisible();
+  const expected = {
+    dueAt: now + 600_000,
+    states: 1,
+    logs: 1,
+    xp: 0,
+    configurations: 1,
+  };
+  expect(await cardRecords(page)).toEqual(expected);
+  await page.reload();
+  await expect(
+    page.getByText("Você já estudou os cartões desta aula."),
+  ).toBeVisible();
+  expect(await cardRecords(page)).toEqual(expected);
+});
+
+test("abre a revisão no vencimento, preserva a suspensão e recompensa uma única avaliação regular", async ({
+  page,
+  context,
+}) => {
+  const now = Date.parse("2026-12-11T12:00:00Z");
+  const day = 86_400_000;
+  await page.clock.setFixedTime(now);
+  await installCards(page);
+  await page.getByRole("button", { name: "Estudar cartões novos" }).click();
+  await page.getByRole("button", { name: "Revelar verso" }).click();
+  await page.getByRole("button", { name: "Fácil", exact: true }).click();
+  await expect(page.getByText(/Avaliação salva/)).toBeVisible();
+  const before = await cardRecords(page);
+  expect(before).toEqual({
+    dueAt: now + 8 * day,
+    states: 1,
+    logs: 1,
+    xp: 0,
+    configurations: 1,
+  });
+
+  await page.getByRole("link", { name: "Revisões desta aula" }).click();
+  await expect(page.getByText("0 cartões vencidos · 1 futuro")).toBeVisible();
+  await expect(page.getByText("Depois · 1")).toBeVisible();
+  await page.clock.setFixedTime(before.dueAt - 1);
+  await page.reload();
+  await expect(page.getByText("0 cartões vencidos · 1 futuro")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Começar revisão" })).toHaveCount(
+    0,
+  );
+
+  await page.goto("/biblioteca");
+  await page.getByRole("button", { name: "Remover da biblioteca" }).click();
+  await page.getByRole("button", { name: "Confirmar remoção" }).click();
+  await expect(
+    page.getByText("Conteúdo removido da biblioteca."),
+  ).toBeVisible();
+  await page.clock.setFixedTime(before.dueAt);
+  await page.goto("/revisoes");
+  await expect(page.getByText(/1 cartão suspenso/)).toBeVisible();
+  await expect(page.getByText("0 cartões vencidos · 0 futuros")).toBeVisible();
+  expect(await cardRecords(page)).toEqual(before);
+
+  await checkLibraryImport(page);
+  await page.getByRole("button", { name: /Readicionar à biblioteca/ }).click();
+  await expect(
+    page.getByText("Conteúdo readicionado à biblioteca."),
+  ).toBeVisible();
+  await page.goto("/revisoes");
+  await expect(page.getByText("1 cartão vencido · 0 futuros")).toBeVisible();
+  await page.getByRole("link", { name: "Começar revisão" }).click();
+  const other = await context.newPage();
+  await other.clock.setFixedTime(before.dueAt);
+  await other.goto(page.url());
+  await Promise.all(
+    [page, other].map((tab) =>
+      tab.getByRole("button", { name: "Revelar verso" }).click(),
+    ),
+  );
+  const again = (tab: Page) =>
+    tab.getByRole("button", { name: "Errei", exact: true });
+  await Promise.all(
+    [page, other].map((tab) =>
+      again(tab).evaluate((button: HTMLButtonElement) => button.click()),
+    ),
+  );
+  await expect.poll(async () => (await cardRecords(page)).logs).toBe(2);
+  await expect.poll(async () => (await cardRecords(page)).xp).toBe(1);
+  await expect
+    .poll(async () => {
+      const awards = await Promise.all(
+        [page, other].map((tab) => tab.getByText(/\+5 XP/).count()),
+      );
+      return awards.reduce((total, count) => total + count, 0);
+    })
+    .toBe(1);
+  const review = await cardRecords(page);
+  expect(review).toEqual({
+    ...before,
+    dueAt: before.dueAt + 600_000,
+    logs: 2,
+    xp: 1,
+  });
+  await other.close();
+  await page.clock.setFixedTime(review.dueAt);
+  await page.goto("/revisoes");
+  await page.getByRole("link", { name: "Começar revisão" }).click();
+  await page.getByRole("button", { name: "Revelar verso" }).click();
+  await page.getByRole("button", { name: "Bom", exact: true }).click();
+  await expect(page.getByText(/Avaliação salva/)).toBeVisible();
+  const result = await cardRecords(page);
+  expect(result.logs).toBe(3);
+  expect(result.xp).toBe(1);
+});

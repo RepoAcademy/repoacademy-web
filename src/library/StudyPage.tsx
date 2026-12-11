@@ -1,4 +1,6 @@
 import { ActivityView, UnavailableActivityHistory } from "./ActivityView";
+import { reviewPath } from "../review/review-routes";
+import { NewCards } from "../review/NewCards";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { LessonVideos } from "./LessonVideos";
@@ -12,6 +14,7 @@ import { recoverStudy } from "./study-cache";
 import {
   activityPath,
   coursePath,
+  flashcardsPath,
   lessonPath,
   parseStudyRoute,
   trailPath,
@@ -207,6 +210,9 @@ function StudyView({ route }: { route: Route }) {
           {result.reference.contentVersion} ·{" "}
           <code>{result.reference.commitSha.slice(0, 12)}</code>
         </p>
+        <p>
+          <Link to={reviewPath({ snapshotKey })}>Revisões deste conteúdo</Link>
+        </p>
         {result.trails.length > 0 && (
           <section aria-labelledby="saved-trails" className={styles.section}>
             <h2 id="saved-trails">Trilhas</h2>
@@ -238,6 +244,9 @@ function StudyView({ route }: { route: Route }) {
       </section>
     );
   }
+
+  if (result.kind === "flashcards")
+    return <NewCards base={base} model={result} />;
 
   if (result.kind === "activity") {
     return (
@@ -271,6 +280,11 @@ function StudyView({ route }: { route: Route }) {
           {result.course.title}
         </h1>
         <p className={styles.lead}>{result.course.description}</p>
+        <p>
+          <Link to={reviewPath({ snapshotKey, courseId: result.course.id })}>
+            Revisões deste curso
+          </Link>
+        </p>
         <CourseLessons base={base} result={result} />
       </section>
     );
@@ -298,6 +312,14 @@ function StudyView({ route }: { route: Route }) {
       )}
       {result.theoryMissing && (
         <p role="alert">Teoria indisponível nesta cópia.</p>
+      )}
+      {result.hasFlashcards && (
+        <section className={styles.section}>
+          <h2>Flashcards</h2>
+          <Link to={flashcardsPath(base, result.course.id, result.lesson.id)}>
+            Abrir cartões da aula
+          </Link>
+        </section>
       )}
       {result.activities.length > 0 && (
         <section className={styles.section} aria-labelledby="lesson-activities">
@@ -372,8 +394,12 @@ function StudyView({ route }: { route: Route }) {
   );
 }
 
-export default function StudyPage() {
-  const route = parseStudyRoute(useParams());
+export default function StudyPage({
+  flashcards = false,
+}: {
+  flashcards?: boolean;
+}) {
+  const route = parseStudyRoute(useParams(), flashcards);
   if (!route) return <Unavailable reason="address" />;
   return (
     <StudyView

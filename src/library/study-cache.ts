@@ -1,5 +1,6 @@
 import { ContentError } from "../content/contracts";
 import { githubSource } from "../content/github-source";
+import { validateFlashcards } from "../content/flashcards";
 import { parseContentJson } from "../content/parse-json";
 import { validateLearningDocument } from "../content/racs-structure";
 import { validateTheoryMarkdown } from "../content/theory-markdown";
@@ -131,6 +132,30 @@ function readers(
           );
       }
       return validated;
+    },
+    async readFlashcards(path) {
+      if (path === manifestPath) throw unavailable(path);
+      const { download, validated } = await local(
+        path,
+        (payload) => validateFlashcards(payload, path),
+        "json",
+        false,
+      );
+      if (download && remote)
+        remote.resources.set(
+          path,
+          cacheResource(
+            snapshotKey,
+            {
+              path,
+              type: "json",
+              payload: validated,
+              byteLength: download.byteLength,
+            },
+            now,
+          ),
+        );
+      return validated.flashcards;
     },
     async readMarkdown(path) {
       if (path === manifestPath) throw unavailable(path);

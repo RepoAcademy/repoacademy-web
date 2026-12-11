@@ -1,5 +1,11 @@
 import Dexie from "dexie";
 import type { Table } from "dexie";
+import type {
+  FlashcardState,
+  ReviewLog,
+  ReviewReward,
+  SchedulerConfiguration,
+} from "../review/review-contracts";
 import type { CatalogCache } from "../catalog/contracts";
 import type { SnapshotInspection } from "../content/inspect-snapshot";
 import type { LibraryEntry, LibraryReference } from "./contracts";
@@ -45,9 +51,12 @@ class LibraryDatabase extends Dexie {
   declare catalogCache: Table<CatalogCache, string>;
   declare lessonProgress: Table<LessonProgress, [string, string, string]>;
   declare studyPositions: Table<StudyPosition, [string, string]>;
-  declare xpEvents: Table<LessonReward, string>;
+  declare xpEvents: Table<LessonReward | ReviewReward, string>;
   declare quizSessions: Table<QuizSession, string>;
   declare questionAttempts: Table<QuestionAttempt, string>;
+  declare flashcardStates: Table<FlashcardState, [string, string, string]>;
+  declare reviewLogs: Table<ReviewLog, string>;
+  declare schedulerConfigurations: Table<SchedulerConfiguration, string>;
   declare systemMetadata: Table<
     { key: string; value: string | number },
     string
@@ -74,6 +83,13 @@ class LibraryDatabase extends Dexie {
       quizSessions: "sessionId, activityKey, &activeActivityKey",
       questionAttempts: "attemptId, sessionId, &[sessionId+questionId]",
     });
+    this.version(5).stores({
+      flashcardStates:
+        "[snapshotKey+courseId+flashcardId], [snapshotKey+courseId], dueAt, [snapshotKey+dueAt], schedulerConfigId",
+      reviewLogs: "reviewId, [flashcardStateKey+reviewedAt], schedulerConfigId",
+      schedulerConfigurations: "schedulerConfigId",
+    });
+    this.version(6).stores({ xpEvents: "rewardKey, flashcardKey" });
   }
 }
 

@@ -60,14 +60,10 @@ export function validateLearningDocument(
   expectedId?: string,
 ) {
   const result = validateRacsDocument(kind, data, path, expectedId);
-  if (
-    result.cover !== undefined ||
-    result.assets !== undefined ||
-    result.flashcards !== undefined
-  ) {
+  if (result.cover !== undefined || result.assets !== undefined) {
     throw new ContentError(
       "RACS-VER-002",
-      "Este recorte cobre teoria, YouTube e atividades sem inventário de mídias.",
+      "Este recorte cobre teoria, YouTube, atividades e cartões sem inventário de mídias.",
       path,
     );
   }

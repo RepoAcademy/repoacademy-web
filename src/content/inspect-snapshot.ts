@@ -1,5 +1,6 @@
 import { ContentError } from "./contracts";
 import type { ContentSource, Reference, Snapshot } from "./contracts";
+import { validateFlashcards } from "./flashcards";
 import { parseContentJson } from "./parse-json";
 import { validateLearningDocument } from "./racs-structure";
 import type { DocumentKind } from "./racs-structure";
@@ -57,6 +58,7 @@ export async function inspectSnapshot(
   let moduleCount = 0;
   let lessonCount = 0;
   let questionCount = 0;
+  let cardCount = 0;
 
   async function read(path: string, limit: number) {
     const text = await source.read(snapshot, path, limit, signal);
@@ -72,12 +74,12 @@ export async function inspectSnapshot(
     return { text, byteLength };
   }
 
-  async function document(
-    kind: DocumentKind,
+  async function structure<T extends Record<string, unknown>>(
     path: string,
-    expectedId?: string,
+    validate: (data: unknown) => T,
+    manifest = false,
   ) {
-    if (expectedId !== undefined) {
+    if (!manifest) {
       if (structuralPaths.has(path) || markdownPaths.has(path)) {
         throw new ContentError(
           "RACS-SEM-001",
@@ -89,17 +91,20 @@ export async function inspectSnapshot(
     }
     const { text, byteLength } = await read(
       path,
-      kind === "manifest" ? 256 * 1024 : 2 * 1024 * 1024,
+      manifest ? 256 * 1024 : 2 * 1024 * 1024,
     );
-    const result = validateLearningDocument(
-      kind,
-      parseContentJson(text, path),
-      path,
-      expectedId,
-    );
-    if (kind === "manifest") manifestBytes = byteLength;
+    const result = validate(parseContentJson(text, path));
+    if (manifest) manifestBytes = byteLength;
     else resources.push({ path, byteLength, type: "json", payload: result });
     return result;
+  }
+
+  function document(kind: DocumentKind, path: string, expectedId?: string) {
+    return structure(
+      path,
+      (data) => validateLearningDocument(kind, data, path, expectedId),
+      kind === "manifest",
+    );
   }
 
   const manifest = await document("manifest", "repoacademy.json");
@@ -112,6 +117,7 @@ export async function inspectSnapshot(
     const moduleIds = new Set<string>();
     const lessonIds = new Set<string>();
     const questionIds = new Set<string>();
+    const cardIds = new Set<string>();
     for (const moduleRef of course.modules as Reference[]) {
       unique(moduleRef.id, moduleIds, reference.path);
       if (++moduleCount > 100) {
@@ -147,6 +153,21 @@ export async function inspectSnapshot(
                 "RACS-LIM-002",
                 "O conteúdo excede o limite de questões.",
                 activity.path,
+              );
+          }
+        }
+        if (typeof lesson.flashcards === "string") {
+          const path = lesson.flashcards;
+          const { flashcards } = await structure(path, (data) =>
+            validateFlashcards(data, path),
+          );
+          for (const card of flashcards) {
+            unique(card.id, cardIds, path);
+            if (++cardCount > 10000)
+              throw new ContentError(
+                "RACS-LIM-002",
+                "O conteúdo excede o limite de cartões.",
+                path,
               );
           }
         }
