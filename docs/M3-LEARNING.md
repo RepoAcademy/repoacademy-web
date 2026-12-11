@@ -45,4 +45,6 @@ M3-A, M3-B e M3-C foram implementados e validados em ambiente local. As evidênc
 
 `npm run check` e os 24 testes Playwright no Chrome passaram no build final. A repetição de HVA02 importou os dois cursos públicos, abriu as seis aulas e recarregou pelo cache sem voltar a consultar o GitHub.
 
+O [PR #6](https://github.com/RepoAcademy/repoacademy-web/pull/6) registrou uma diferença de largura de 2 px no Chromium do CI. A navegação do cabeçalho passou a quebrar linhas em telas estreitas. O teste de vídeo em 360 px e o teste de tema passaram no Chromium local após a correção.
+
 A revalidação em preview hospedado, a reprodução em celular físico e o caso de vídeo não listado seguem pendentes. A matriz completa de HVA09 permanece no plano de validação do beta. A entrega local segue para revisão e aceite de M3.

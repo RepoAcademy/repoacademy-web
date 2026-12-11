@@ -77,7 +77,9 @@
 
 .shell nav {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  gap: 0.25rem 1rem;
 }
 
 .shell nav a {
