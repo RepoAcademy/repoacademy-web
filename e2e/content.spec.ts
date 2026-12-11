@@ -1437,3 +1437,240 @@ test("recusa origens de vídeo fora do contrato antes de importar", async ({
   ).toHaveCount(0);
   expect(external).toEqual([]);
 });
+
+const quizLesson = `/biblioteca/github/123/rede-de-exemplo/${sha}/cursos/fundamentos/aulas/rede-local`;
+const quizActivity = quizLesson + "/atividades/exercicio";
+const quizFile = "activities/exercicio.json";
+
+function sampleQuiz() {
+  return {
+    id: "exercicio",
+    title: "Revisão de redes",
+    questions: [
+      {
+        id: "rede",
+        revision: 1,
+        type: "multiple-choice",
+        statement: "Qual opção representa uma rede local?",
+        options: [
+          { id: "lan", text: "LAN" },
+          { id: "wan", text: "WAN" },
+        ],
+        correctOptionId: "lan",
+        hint: "Pense na abrangência da rede.",
+        explanation: "LAN indica uma rede de alcance local.",
+      },
+      {
+        id: "alcance",
+        revision: 1,
+        type: "true-false",
+        statement: "Uma LAN pode conectar computadores da mesma sala.",
+        correctAnswer: true,
+      },
+    ],
+  };
+}
+
+async function installQuiz(
+  page: Page,
+  activity = sampleQuiz(),
+  onlyActivity = false,
+) {
+  const { replacements } = await stubRepository(page);
+  const lesson = await record("lessons/rede-local.json");
+  if (onlyActivity) delete lesson.content;
+  replacements.set(
+    "lessons/rede-local.json",
+    JSON.stringify({
+      ...lesson,
+      activities: [{ id: "exercicio", path: quizFile }],
+    }),
+  );
+  replacements.set(quizFile, JSON.stringify(activity));
+  await checkLibraryImport(page);
+}
+
+async function startQuizInBrowser(page: Page) {
+  await page
+    .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+    .click();
+  await expect(
+    page.getByText("Conteúdo adicionado à biblioteca."),
+  ).toBeVisible();
+  await page.goto(quizLesson);
+  await page.getByRole("link", { name: "Revisão de redes" }).click();
+  await page.getByRole("button", { name: "Iniciar questionário" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Questão 1 de 2" }),
+  ).toBeVisible();
+}
+
+test("corrige após confirmar, retoma o rascunho e preserva o resultado ao repetir", async ({
+  page,
+}) => {
+  await installQuiz(page, sampleQuiz(), true);
+  await startQuizInBrowser(page);
+  const firstSession = page.url();
+  await expect(page.getByText("Gabarito", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Mostrar dica" }).click();
+  await expect(page.getByText("Pense na abrangência da rede.")).toBeVisible();
+  await page.getByRole("radio", { name: "WAN", exact: true }).check();
+  await expect(
+    page.getByRole("button", { name: "Confirmar resposta" }),
+  ).toBeEnabled();
+  await page.reload();
+  await expect(
+    page.getByRole("radio", { name: "WAN", exact: true }),
+  ).toBeChecked();
+  await expect(page.getByText("Gabarito", { exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  await expect(page.getByText("Resposta incorreta.")).toBeVisible();
+  await expect(
+    page.getByText("LAN indica uma rede de alcance local."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Finalizar questionário" }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Próxima questão" }).click();
+  await page.getByRole("radio", { name: "Verdadeiro", exact: true }).check();
+  await expect(
+    page.getByRole("button", { name: "Confirmar resposta" }),
+  ).toBeEnabled();
+  await page.getByRole("link", { name: "Voltar à atividade" }).click();
+  await page.getByRole("link", { name: "Retomar questionário" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Questão 2 de 2" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("radio", { name: "Verdadeiro", exact: true }),
+  ).toBeChecked();
+  await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  await expect(
+    page.getByText("Resposta correta.", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Finalizar questionário" }).click();
+  await expect(page).toHaveURL(firstSession + "/resultado");
+  await expect(page.getByText("Aproveitamento: 50%")).toBeVisible();
+  await page.getByRole("button", { name: "Refazer questionário" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Questão 1 de 2" }),
+  ).toBeVisible();
+  expect(page.url()).not.toBe(firstSession);
+  await page.getByRole("button", { name: "Abandonar questionário" }).click();
+  await page.getByRole("button", { name: "Confirmar abandono" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Sessão abandonada" }),
+  ).toBeVisible();
+  await expect(page.getByText("Gabarito", { exact: true })).toHaveCount(0);
+  await page.goto(quizActivity);
+  await expect(page.getByRole("link", { name: /Resultado/ })).toHaveAttribute(
+    "href",
+    new URL(firstSession).pathname + "/resultado",
+  );
+  await page.goto(firstSession + "/resultado");
+  await expect(page.getByText("Aproveitamento: 50%")).toBeVisible();
+  await page.evaluate(
+    (file) =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open("repoacademy");
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const tx = db.transaction("resourceCache", "readwrite");
+          const cursor = tx.objectStore("resourceCache").openCursor();
+          cursor.onsuccess = () => {
+            const record = cursor.result;
+            if (record) {
+              if (record.value.resourcePath === file) record.delete();
+              record.continue();
+            }
+          };
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          tx.onabort = () => {
+            db.close();
+            reject(tx.error);
+          };
+        };
+      }),
+    quizFile,
+  );
+  await page.goto(quizActivity);
+  await expect(page.getByRole("alert")).toContainText("não estão disponíveis");
+  await page.getByRole("link", { name: /Resultado/ }).click();
+  await expect(page.getByText("Aproveitamento: 50%")).toBeVisible();
+  await expect(
+    page.getByText("O conteúdo original está indisponível.", { exact: false }),
+  ).toBeVisible();
+  await page.getByText("Incorreta · rede", { exact: true }).click();
+  await expect(page.getByText("lan", { exact: true })).toBeVisible();
+});
+
+test("preserva a seleção após rollback e impede tentativa duplicada entre abas", async ({
+  page,
+  context,
+}) => {
+  await context.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (
+        this.name === "quizSessions" &&
+        sessionStorage.getItem("blockQuiz") &&
+        value?.draftAnswers &&
+        Object.keys(value.draftAnswers).length === 0
+      ) {
+        throw new DOMException("Falha controlada", "QuotaExceededError");
+      }
+      return put.call(this, value, key);
+    };
+  });
+  await installQuiz(page);
+  await startQuizInBrowser(page);
+  await page.getByRole("radio", { name: "LAN", exact: true }).check();
+  const confirm = page.getByRole("button", { name: "Confirmar resposta" });
+  await expect(confirm).toBeEnabled();
+  await page.evaluate(() => sessionStorage.setItem("blockQuiz", "1"));
+  await confirm.click();
+  await expect(page.getByRole("alert")).toContainText("não foi salva");
+  await expect(
+    page.getByRole("radio", { name: "LAN", exact: true }),
+  ).toBeChecked();
+  await expect(page.getByText("0 de 2 questões confirmadas")).toBeVisible();
+  await page.evaluate(() => sessionStorage.removeItem("blockQuiz"));
+  const second = await context.newPage();
+  await second.goto(page.url());
+  const otherConfirm = second.getByRole("button", {
+    name: "Confirmar resposta",
+  });
+  await expect(otherConfirm).toBeEnabled();
+  await Promise.all(
+    [confirm, otherConfirm].map((locator) =>
+      locator.evaluate((button: HTMLButtonElement) => button.click()),
+    ),
+  );
+  await expect(page.getByText("1 de 2 questões confirmadas")).toBeVisible();
+  await expect(second.getByText("1 de 2 questões confirmadas")).toBeVisible();
+  await expect(
+    page.getByText("Resposta correta.", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    second.getByText("Resposta correta.", { exact: true }),
+  ).toBeVisible();
+  await second.close();
+});
+
+test("rejeita atividade cujo gabarito não refere uma alternativa", async ({
+  page,
+}) => {
+  const activity = sampleQuiz();
+  activity.questions[0]!.correctOptionId = "fora-da-lista";
+  await installQuiz(page, activity);
+  await expect(page.getByRole("alert")).toContainText(
+    "IDs das opções ou gabarito inválidos",
+  );
+  await expect(
+    page.getByRole("button", { name: "Adicionar à biblioteca" }),
+  ).toHaveCount(0);
+});

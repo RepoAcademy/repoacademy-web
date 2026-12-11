@@ -8,7 +8,7 @@ O RepoAcademy integra trilhas, atividades interativas, flashcards, repetição e
 
 ## Estado do projeto
 
-Planejamento documental de M0 concluído com 14 de 14 documentos aprovados. M1 — Fundação técnica e M2 — Especificação e motor de conteúdos foram integrados à `main` em 10/12/2026. M3 — Ambiente de aprendizagem está em andamento.
+Planejamento documental de M0 concluído com 14 de 14 documentos aprovados. M1, M2 e M3 foram integrados à `main`. M4 — Exercícios e questionários está em revisão.
 
 - [Documentação de engenharia](docs/README.md)
 - [Termo de Abertura](docs/00-PROJECT-CHARTER.md)

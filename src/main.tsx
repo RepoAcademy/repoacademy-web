@@ -8,6 +8,7 @@ import { snapshotRoute } from "./library/study-routes";
 const ImportPage = lazy(() => import("./library/ImportPage"));
 const CatalogPage = lazy(() => import("./catalog/CatalogPage"));
 const LibraryPage = lazy(() => import("./library/LibraryPage"));
+const QuizPage = lazy(() => import("./library/QuizPage"));
 const StudyPage = lazy(() => import("./library/StudyPage"));
 
 const SettingsPage = lazy(() => import("./settings/SettingsPage"));
@@ -66,6 +67,15 @@ function App() {
             <Route
               path={`${snapshotRoute}/cursos/:courseId/aulas/:lessonId`}
               element={<StudyPage />}
+            />
+            <Route
+              path={`${snapshotRoute}/cursos/:courseId/aulas/:lessonId/atividades/:activityId`}
+              element={<StudyPage />}
+            />
+            <Route path="/questionarios/:sessionId" element={<QuizPage />} />
+            <Route
+              path="/questionarios/:sessionId/resultado"
+              element={<QuizPage resultPage />}
             />
             <Route
               path="/sobre"

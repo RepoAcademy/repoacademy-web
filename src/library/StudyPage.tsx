@@ -1,3 +1,4 @@
+import { ActivityView, UnavailableActivityHistory } from "./ActivityView";
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { LessonVideos } from "./LessonVideos";
@@ -9,6 +10,7 @@ import { observeStudy } from "./observe-study";
 import type { StudyResult } from "./read-study";
 import { recoverStudy } from "./study-cache";
 import {
+  activityPath,
   coursePath,
   lessonPath,
   parseStudyRoute,
@@ -164,18 +166,30 @@ function StudyView({ route }: { route: Route }) {
   if (!result) return <p role="status">Carregando conteúdo salvo…</p>;
   if (result.kind === "unavailable")
     return (
-      <Unavailable
-        reason={result.reason}
-        recover={result.reason === "cache" ? recover : undefined}
-        recovering={result.reason === "cache" && recovering}
-        recoveryError={result.reason === "cache" ? recoveryError : undefined}
-        courseUrl={
-          selection.kind === "lesson" &&
-          (result.reason === "cache" || result.reason === "selection")
-            ? coursePath(base, selection.courseId)
-            : undefined
-        }
-      />
+      <>
+        <Unavailable
+          reason={result.reason}
+          recover={result.reason === "cache" ? recover : undefined}
+          recovering={result.reason === "cache" && recovering}
+          recoveryError={result.reason === "cache" ? recoveryError : undefined}
+          courseUrl={
+            selection.kind === "lesson" &&
+            (result.reason === "cache" || result.reason === "selection")
+              ? coursePath(base, selection.courseId)
+              : undefined
+          }
+        />
+        {selection.kind === "activity" && result.reason === "cache" && (
+          <UnavailableActivityHistory
+            context={{
+              snapshotKey,
+              courseId: selection.courseId,
+              lessonId: selection.lessonId,
+              activityId: selection.activityId,
+            }}
+          />
+        )}
+      </>
     );
 
   if (result.kind === "content") {
@@ -221,6 +235,14 @@ function StudyView({ route }: { route: Route }) {
             ))}
           </ul>
         </section>
+      </section>
+    );
+  }
+
+  if (result.kind === "activity") {
+    return (
+      <section className={styles.study}>
+        <ActivityView base={base} model={result} />
       </section>
     );
   }
@@ -276,6 +298,28 @@ function StudyView({ route }: { route: Route }) {
       )}
       {result.theoryMissing && (
         <p role="alert">Teoria indisponível nesta cópia.</p>
+      )}
+      {result.activities.length > 0 && (
+        <section className={styles.section} aria-labelledby="lesson-activities">
+          <h2 id="lesson-activities">Exercícios</h2>
+          <ul>
+            {result.activities.map((activity) => (
+              <li key={activity.id}>
+                <Link
+                  to={activityPath(
+                    base,
+                    result.course.id,
+                    result.lesson.id,
+                    activity.id,
+                  )}
+                >
+                  {activity.title}
+                </Link>
+                {!activity.available && " · Arquivo indisponível nesta cópia"}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {result.videos.length > 0 && <LessonVideos videos={result.videos} />}
       {(result.theoryMissing ||

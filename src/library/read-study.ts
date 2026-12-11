@@ -1,3 +1,4 @@
+import type { Activity } from "../content/activity";
 import { ContentError } from "../content/contracts";
 import type { Reference } from "../content/contracts";
 import type { DocumentKind, RacsDocument } from "../content/racs-structure";
@@ -50,6 +51,13 @@ export type StudyResult =
       modules: ModuleItem[];
     }
   | {
+      kind: "activity";
+      reference: LibraryReference;
+      course: CourseItem;
+      lesson: LessonItem;
+      activity: Activity;
+    }
+  | {
       kind: "lesson";
       reference: LibraryReference;
       course: CourseItem;
@@ -57,6 +65,7 @@ export type StudyResult =
       markdown?: TheoryMarkdown;
       theoryMissing: boolean;
       videos: StudyVideo[];
+      activities: { id: string; title: string; available: boolean }[];
       previous?: LessonItem;
       next?: LessonItem;
     };
@@ -189,6 +198,7 @@ export async function readStudy(
         required: lesson.required as boolean,
       },
       content: lesson.content as string | undefined,
+      activities: (lesson.activities ?? []) as Reference[],
       videos: lessonVideos(lesson.videos, item.path),
     };
   }
@@ -246,6 +256,22 @@ export async function readStudy(
     }
   }
   const lesson = await getLesson(selected);
+  ensureUnique(lesson.activities, selected.path);
+  if (selection.kind === "activity") {
+    const resource = lesson.activities.find(
+      ({ id }) => id === selection.activityId,
+    );
+    if (!resource) return { kind: "unavailable", reason: "selection" };
+    const activity = (await read("activity", resource)) as RacsDocument &
+      Activity;
+    return {
+      kind: "activity",
+      reference,
+      course,
+      lesson: lesson.item,
+      activity,
+    };
+  }
   async function optionalMarkdown(path: string | undefined) {
     if (!path) return undefined;
     try {
@@ -255,8 +281,8 @@ export async function readStudy(
       throw error;
     }
   }
-  const [markdown, videos, previous, next] = await Promise.all([
-    lesson.videos.length
+  const [markdown, videos, activities, previous, next] = await Promise.all([
+    lesson.videos.length || lesson.activities.length
       ? optionalMarkdown(lesson.content)
       : cache.readMarkdown(lesson.content!),
     Promise.all(
@@ -265,9 +291,31 @@ export async function readStudy(
         caption: await optionalMarkdown(video.transcript),
       })),
     ),
+    Promise.all(
+      lesson.activities.map(async (item) => {
+        try {
+          const found = await read(
+            "activity",
+            item,
+            Boolean(lesson.content || lesson.videos.length),
+          );
+          return { id: item.id, title: found.title, available: true };
+        } catch (error) {
+          if (!(error instanceof ContentError)) throw error;
+          return { id: item.id, title: item.id, available: false };
+        }
+      }),
+    ),
     neighbor(references[index - 1]),
     neighbor(references[index + 1]),
   ]);
+  if (
+    !markdown &&
+    videos.length === 0 &&
+    !activities.some((item) => item.available)
+  ) {
+    return { kind: "unavailable", reason: "cache" };
+  }
   return {
     kind: "lesson",
     reference,
@@ -276,6 +324,7 @@ export async function readStudy(
     markdown,
     theoryMissing: Boolean(lesson.content && !markdown),
     videos,
+    activities,
     previous,
     next,
   };

@@ -9,6 +9,8 @@ import type {
   StudyPosition,
 } from "./learning-contracts";
 
+import type { QuestionAttempt, QuizSession } from "./quiz-contracts";
+
 export const validatorVersion = "racs-0a5d55c-theory-v1";
 export const generationKey = "dataGenerationId";
 
@@ -44,6 +46,8 @@ class LibraryDatabase extends Dexie {
   declare lessonProgress: Table<LessonProgress, [string, string, string]>;
   declare studyPositions: Table<StudyPosition, [string, string]>;
   declare xpEvents: Table<LessonReward, string>;
+  declare quizSessions: Table<QuizSession, string>;
+  declare questionAttempts: Table<QuestionAttempt, string>;
   declare systemMetadata: Table<
     { key: string; value: string | number },
     string
@@ -65,6 +69,10 @@ class LibraryDatabase extends Dexie {
       lessonProgress: "[snapshotKey+courseId+lessonId], [snapshotKey+courseId]",
       studyPositions: "[snapshotKey+courseId]",
       xpEvents: "rewardKey",
+    });
+    this.version(4).stores({
+      quizSessions: "sessionId, activityKey, &activeActivityKey",
+      questionAttempts: "attemptId, sessionId, &[sessionId+questionId]",
     });
   }
 }

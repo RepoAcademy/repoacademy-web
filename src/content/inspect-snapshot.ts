@@ -56,6 +56,7 @@ export async function inspectSnapshot(
   let totalBytes = 0;
   let moduleCount = 0;
   let lessonCount = 0;
+  let questionCount = 0;
 
   async function read(path: string, limit: number) {
     const text = await source.read(snapshot, path, limit, signal);
@@ -110,6 +111,7 @@ export async function inspectSnapshot(
     const course = await document("course", reference.path, reference.id);
     const moduleIds = new Set<string>();
     const lessonIds = new Set<string>();
+    const questionIds = new Set<string>();
     for (const moduleRef of course.modules as Reference[]) {
       unique(moduleRef.id, moduleIds, reference.path);
       if (++moduleCount > 100) {
@@ -130,6 +132,24 @@ export async function inspectSnapshot(
           );
         }
         const lesson = await document("lesson", lessonRef.path, lessonRef.id);
+        const activityIds = new Set<string>();
+        for (const activity of (lesson.activities ?? []) as Reference[]) {
+          unique(activity.id, activityIds, lessonRef.path);
+          const definition = await document(
+            "activity",
+            activity.path,
+            activity.id,
+          );
+          for (const question of definition.questions as { id: string }[]) {
+            unique(question.id, questionIds, activity.path);
+            if (++questionCount > 10000)
+              throw new ContentError(
+                "RACS-LIM-002",
+                "O conteúdo excede o limite de questões.",
+                activity.path,
+              );
+          }
+        }
         const videos = lessonVideos(lesson.videos, lessonRef.path);
         const markdownFiles = [
           lesson.content as string | undefined,
