@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import application from "../package.json" with { type: "json" };
 
 const address = "https://github.com/RepoAcademy/fixture";
 const repoApi = "https://api.github.com/repos/RepoAcademy/fixture";
@@ -2305,6 +2306,7 @@ test("exporta envelope RABF vazio e histórico local sem cache nem preferências
   expect(empty).toMatchObject({
     format: "repoacademy-backup",
     formatVersion: "1.0.0",
+    applicationVersion: application.version,
     data: { portablePreferences: {}, libraryEntries: [] },
   });
 

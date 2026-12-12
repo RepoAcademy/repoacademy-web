@@ -2,6 +2,7 @@ import { lazy, StrictMode, Suspense } from "react";
 import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router";
+import { version as applicationVersion } from "../package.json";
 import styles from "./app.module.css";
 import { applyTheme, readTheme, themeKey } from "./settings/device-theme";
 import { useStudyCacheLock } from "./library/cache-in-use";
@@ -20,6 +21,15 @@ const BackupPage = lazy(() => import("./settings/BackupPage"));
 const StoragePage = lazy(() => import("./settings/StoragePage"));
 const StudyDataPage = lazy(() => import("./settings/StudyDataPage"));
 const SettingsPage = lazy(() => import("./settings/SettingsPage"));
+
+function VersionLabel() {
+  return (
+    <p>
+      {applicationVersion.includes("-beta.") ? "Beta" : "Versão"} · v
+      {applicationVersion}
+    </p>
+  );
+}
 
 function StudyCacheInUse({ children }: { children: ReactNode }) {
   const ready = useStudyCacheLock();
@@ -57,6 +67,7 @@ function App() {
               element={
                 <>
                   <h1>RepoAcademy</h1>
+                  <VersionLabel />
                   <p>Aprendizagem guiada a partir de repositórios abertos.</p>
                   <p>
                     <Link to="/dashboard">Começar a estudar</Link>
@@ -159,6 +170,7 @@ function App() {
               element={
                 <>
                   <h1>Sobre o RepoAcademy</h1>
+                  <VersionLabel />
                   <p>
                     Uma plataforma de estudo com conteúdo aberto e acesso sem
                     cadastro.

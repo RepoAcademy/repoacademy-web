@@ -21,7 +21,8 @@
 - Adicionados cartões novos, agenda FSRS persistida e fila de revisões com suspensão por remoção e XP por revisão regular elegível. M5 foi integrado pelo PR #8, com CI aprovado após o merge.
 - Adicionado o painel Meu aprendizado, com retomada de aulas e questionários, contagem da agenda e progresso e desempenho derivados do histórico local. M6 foi integrado pelo PR #9, com CI aprovado após o merge e preview protegido da `main`.
 - Centralizada a política de XP e adicionados ao painel o saldo, os subtotais e a evolução de XP. M7 foi integrado pelo PR #10, com CI aprovado após o merge.
-- Adicionados exportação RABF 1.0.0, restauração transacional com prévia, armazenamento, limpeza de cache e exclusão confirmada dos dados de estudo.
+- Adicionados exportação RABF 1.0.0, restauração transacional com prévia, armazenamento, limpeza de cache e exclusão confirmada dos dados de estudo. M8 foi integrado pelo PR #11, com CI pós-merge aprovado.
+- Preparado o candidato `1.0.0-beta.1` com identificação no aplicativo, aviso de privacidade, licenças distribuídas e relatório para decisão de publicação.
 
 - M1 — Fundação técnica iniciada em 10/12/2026 com autorização do idealizador. Adicionadas a SPA mínima, a configuração de qualidade e CI e a configuração estática para preview.
 - M1 aceita e integrada em 10/12/2026. Build reproduzido, bloqueio de integração demonstrado no PR e HVA08 verificada no preview protegido da Vercel.
