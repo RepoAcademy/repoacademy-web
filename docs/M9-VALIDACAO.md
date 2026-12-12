@@ -8,7 +8,7 @@ Base integrada `3f972020057c9e4caa632a11b0f1f0f6b4390645`, [PR #11](https://gith
 | AMVP002 | Descoberta e validação do catálogo no E2E com fixture. HVA02 resolveu e importou o guia público no Chrome. |
 | AMVP003 | HVA02 importou também Leitura de mapas sem mudança de código. |
 | AMVP004 | E2E cobre erros RACS e preservação da entrada anterior. |
-| AMVP005 | E2E percorre uma trilha e retoma posição. O guia oficial publicado traz módulos e aulas, sem trilha declarada. A execução completa na trilha oficial fica pendente. |
+| AMVP005 | E2E percorre uma trilha e retoma posição. O guia 0.2.0 também foi percorrido no Chrome pela revisão candidata do catálogo, com 4 de 4 aulas concluídas após reabrir. A recomendação pública aguarda curadoria. Consulte a [evidência complementar](M9-RELATORIO.md#trilha-do-guia-oficial--12122026). |
 | AMVP006 | E2E confere múltipla escolha, verdadeiro/falso e feedback após confirmação. |
 | AMVP007 | E2E verifica retomada, repetição e consulta ao resultado anterior. |
 | AMVP008 | E2E revela e avalia cartão novo com gravação após confirmar. |

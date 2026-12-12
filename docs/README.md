@@ -37,4 +37,4 @@ O [relatório de M7 — Gamificação básica](M7-GAMIFICACAO.md) registra a pol
 
 O [relatório de M8 — Portabilidade dos dados](M8-PORTABILIDADE.md) registra a exportação RABF, a restauração em outro perfil e a gestão do armazenamento.
 
-O [relatório de M9 — Validação do beta](M9-RELATORIO.md) reúne a matriz de aceitação, o registro de segurança e a proposta de decisão de publicação.
+O [relatório de M9 — Validação do beta](M9-RELATORIO.md) reúne a matriz de aceitação, o registro de segurança, o percurso de validação do guia oficial e a decisão pendente de publicação.

@@ -27,15 +27,38 @@ No candidato local, o Chrome abriu o catálogo público em 360 px, confirmou o S
 
 | Critério | Evidência ou pendência |
 |---|---|
-| Integração e testes | CI pós-merge de M8 aprovado. No candidato, `npm ci` e `npm run check` passaram, além dos 40 testes de ponta a ponta no Chrome instalado. A integração por PR, o CI da `main` e a revalidação do SHA integrado ficam para antes da decisão de promoção. |
+| Integração e testes | O [PR #12](https://github.com/RepoAcademy/repoacademy-web/pull/12) integrou o candidato em `b8fe48d`, com [CI pós-merge aprovado](https://github.com/RepoAcademy/repoacademy-web/actions/runs/48928208485). Os 40 testes no Chrome passaram na branch do candidato. `npm run check` passou no SHA integrado usado no ensaio da trilha. |
 | Compatibilidade (AMVP017/HVA09) | Chrome 157 instalado e motores Firefox 159 e WebKit 27.2 do Playwright verificados no Linux. O recorte de nove cenários passou em cada um dos dois motores do Playwright. Faltam as duas versões estáveis por produto, Safari real, dispositivos móveis físicos e leitores de tela previstos na matriz. |
 | Avaliação com estudantes | Protocolo de cinco jornadas pronto. As sessões com 3 a 5 voluntários e o tratamento dos achados seguem pendentes. |
-| Curso oficial (AMVP005/018) | Os dois repositórios públicos foram importados no Chrome. A trilha passou com fixture. A revisão pública do guia ainda é teórica, sem trilha declarada. A revisão do guia e os schemas normativos complementares precisam de publicação e revalidação onde aplicável. |
+| Curso oficial (AMVP005/018) | O guia 0.2.0 passou no percurso completo pela revisão candidata do catálogo. Faltam o aceite de curadoria, a conferência na branch pública do catálogo e os schemas normativos complementares. |
 | Segurança e privacidade | Proteção de `main` e canal privado verificados, aviso integrado e auditoria npm sem alertas. Faltam a validação do candidato hospedado e do player com tráfego real, a avaliação das obrigações de privacidade e provedores, e as evidências operacionais de mantenedores e incidentes. |
 | Origem e recuperação | A origem pública estável, o destino de promoção e a referência de recuperação precisam ser confirmados. Preservar a origem escolhida para manter acesso aos dados locais durante atualizações. |
 | AMVP020 | Reservado para verificação após promoção autorizada. |
 
 Com as pendências fechadas, registrar responsável, SHA integrado, identificação do deployment, justificativa e decisão. Usar um perfil limpo após a promoção para verificar HTTPS, cabeçalhos, abertura de rota interna, versão beta visível e acesso ao curso oficial. Associar a verificação à tag e à pré-release no GitHub. [Estratégia de releases](13-RELEASE-STRATEGY.md)
+
+## Trilha do guia oficial — 12/12/2026
+
+A versão educacional 0.2.0 adiciona a trilha **Primeiros passos no RepoAcademy** ao curso existente. O diff preserva os arquivos e as revisões das quatro aulas, os dois módulos e a ordem original. O manifesto, a trilha e a hierarquia passaram nos validadores RACS 1.0.0. O verificador do catálogo confirmou os metadados com o manifesto publicado pelo SHA candidato.
+
+O CI do catálogo passou na segunda tentativa. A primeira recebeu HTTP 403 do GitHub na consulta anônima da origem. [Validação do catálogo](https://github.com/RepoAcademy/repoacademy-catalog/actions/runs/48928882258)
+
+| Artefato | Revisão exercitada |
+|---|---|
+| Aplicativo | `b8fe48df1eeb5fb85afe62ef6ce36a13e226056e` na `main` |
+| Guia 0.2.0 | `890a682cc05c6d9eb2171f73cedef0d4516fb21e` · [PR do guia](https://github.com/RepoAcademy/course-repoacademy-guide/pull/1) |
+| Catálogo 1.0.0 | `54b4ba8e85b4d09817317c3c2e15c4bad6150792` · [PR de curadoria](https://github.com/RepoAcademy/repoacademy-catalog/pull/1) |
+
+Em perfil limpo do Chrome 157.0.8103.78, a 360 px CSS, o percurso começou em Explorar e usou **Verificar curso recomendado**. O ensaio selecionou o SHA candidato na resolução da referência Git do catálogo. O arquivo real do catálogo e todos os arquivos do guia foram baixados do GitHub pelos SHAs acima. Foram observadas 17 requisições a GitHub, com ausência de cookies, autorização e referenciador. Depois de importar, o navegador acessou a trilha e o painel a partir dos dados locais.
+
+A cada conclusão, a trilha passou a recomendar a próxima aula, na sequência:
+
+1. Escolha um repositório compatível.
+2. Confira a prévia e importe.
+3. Abra um curso e percorra as aulas.
+4. Gerencie versões na biblioteca.
+
+Ao reabrir a trilha em outra aba do mesmo perfil, a aplicação mostrou **4 de 4 aulas obrigatórias concluídas**. A retomada apontou para a quarta aula e o painel apresentou **40 XP**. O catálogo público continua com o SHA anterior até o aceite da nova revisão. A conferência final deve ser repetida sem substituir a referência Git quando os dois PRs estiverem integrados.
 
 ## Notas do beta preparadas para publicação
 
