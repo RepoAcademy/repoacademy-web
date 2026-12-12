@@ -13,6 +13,7 @@ const QuizPage = lazy(() => import("./library/QuizPage"));
 const ReviewPage = lazy(() => import("./review/ReviewPage"));
 const StudyPage = lazy(() => import("./library/StudyPage"));
 
+const BackupPage = lazy(() => import("./settings/BackupPage"));
 const SettingsPage = lazy(() => import("./settings/SettingsPage"));
 
 function App() {
@@ -63,6 +64,7 @@ function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/revisoes" element={<ReviewPage />} />
             <Route path="/revisoes/estudar" element={<ReviewPage study />} />
+            <Route path="/configuracoes/backup" element={<BackupPage />} />
             <Route path="/configuracoes" element={<SettingsPage />} />
             <Route path="/biblioteca" element={<LibraryPage />} />
             <Route path={snapshotRoute} element={<StudyPage />} />

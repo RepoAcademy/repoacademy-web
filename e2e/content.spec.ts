@@ -2281,3 +2281,54 @@ test("acompanha a experiência entre abas e preserva o saldo após remover o con
   await expect(amounts).toHaveText(["15 XP", "10 XP", "5 XP"]);
   await expect(history.getByRole("row")).toHaveCount(3);
 });
+
+async function downloadStudyBackup(page: Page) {
+  const download = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Exportar backup", exact: true })
+    .click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^repoacademy-backup-.*\.json$/);
+  const path = await file.path();
+  if (!path) throw new Error("O navegador não disponibilizou o backup.");
+  return readFile(path, "utf8");
+}
+
+test("exporta envelope RABF vazio e histórico local sem cache nem preferências do dispositivo", async ({
+  page,
+}) => {
+  await page.goto("/configuracoes");
+  await page.getByLabel("Tema visual").selectOption("dark");
+  await page.getByRole("link", { name: "Backup dos estudos" }).click();
+  const empty = JSON.parse(await downloadStudyBackup(page));
+  expect(empty).toMatchObject({
+    format: "repoacademy-backup",
+    formatVersion: "1.0.0",
+    data: { portablePreferences: {}, libraryEntries: [] },
+  });
+
+  await installCards(page);
+  await page.goto(lessonRoute());
+  await page.getByRole("button", { name: "Concluir aula" }).click();
+  await expect(
+    page.getByText("Aula concluída. +10 XP", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Abrir cartões da aula" }).click();
+  await page.getByRole("button", { name: "Estudar cartões novos" }).click();
+  await page.getByRole("button", { name: "Revelar verso" }).click();
+  await page.getByRole("button", { name: "Fácil", exact: true }).click();
+  await expect(page.getByText(/Avaliação salva/)).toBeVisible();
+
+  await page.goto("/configuracoes/backup");
+  const { data } = JSON.parse(await downloadStudyBackup(page));
+  expect(Object.keys(data)).toEqual(Object.keys(empty.data));
+  expect(data.contentReferences).toHaveLength(1);
+  expect(data.contentReferences[0]).not.toHaveProperty("snapshotKey");
+  expect(data.libraryEntries[0]).not.toHaveProperty("recordVersion");
+  expect(data.lessonProgress[0]).toMatchObject({ status: "completed" });
+  expect(data.flashcardStates).toHaveLength(1);
+  expect(data.reviewLogs).toHaveLength(1);
+  expect(data.schedulerConfigurations).toHaveLength(1);
+  expect(data.xpEvents).toEqual([expect.objectContaining({ amount: 10 })]);
+  expect(data.xpEvents[0]).not.toHaveProperty("rewardKey");
+});

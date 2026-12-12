@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { applyTheme, readTheme, themeKey } from "./device-theme";
 import type { Theme } from "./device-theme";
 
@@ -42,6 +43,9 @@ export default function SettingsPage() {
           O tema foi aplicado nesta aba, mas não pôde ser salvo.
         </p>
       )}
+      <p>
+        <Link to="/configuracoes/backup">Backup dos estudos</Link>
+      </p>
     </section>
   );
 }
