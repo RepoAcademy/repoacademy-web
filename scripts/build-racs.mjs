@@ -9,7 +9,7 @@ import { URL } from "node:url";
 const require = createRequire(import.meta.url);
 const specPath = require.resolve("@repoacademy/spec/package.json");
 const fromSpec = createRequire(specPath);
-const { Ajv2020 } = fromSpec("ajv/dist/2020");
+const { Ajv2020, _ } = fromSpec("ajv/dist/2020");
 const standalone = fromSpec("ajv/dist/standalone").default;
 const spec = dirname(specPath);
 const common = JSON.parse(
@@ -20,7 +20,7 @@ const activity = JSON.parse(
 );
 const ajv = new Ajv2020({
   strict: true,
-  code: { source: true },
+  code: { source: true, formats: _`require("../scripts/formats.cjs")` },
   formats: fromSpec("./scripts/formats.cjs"),
 });
 ajv.addSchema(common);
@@ -38,4 +38,10 @@ const flashcards = JSON.parse(
 writeFileSync(
   join(spec, "dist/flashcards-validator.cjs"),
   standalone(ajv, ajv.compile(flashcards)),
+);
+
+const { rabfSchema } = await import("./rabf-schema.mjs");
+writeFileSync(
+  join(spec, "dist/backup-validator.cjs"),
+  standalone(ajv, ajv.compile(rabfSchema)),
 );

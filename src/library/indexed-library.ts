@@ -135,10 +135,14 @@ export const library: LibraryRepository = {
       ),
     ),
 
-  remove: (entry) =>
+  remove: (entry, generation) =>
     db.transaction("rw", db.libraryEntries, db.systemMetadata, async () => {
-      const current = await db.libraryEntries.get(entry.snapshotKey);
+      const [current, activeGeneration] = await Promise.all([
+        db.libraryEntries.get(entry.snapshotKey),
+        db.systemMetadata.get(generationKey),
+      ]);
       if (
+        activeGeneration?.value !== generation ||
         !current ||
         current.status !== "active" ||
         current.recordVersion !== entry.recordVersion
@@ -161,9 +165,19 @@ export const library: LibraryRepository = {
     const subscription = liveQuery(() =>
       db.transaction(
         "r",
-        [db.contentReferences, db.libraryEntries],
+        [db.contentReferences, db.libraryEntries, db.systemMetadata],
         async () => {
-          const entries = await db.libraryEntries.toArray();
+          const [entries, activeGeneration] = await Promise.all([
+            db.libraryEntries.toArray(),
+            db.systemMetadata.get(generationKey),
+          ]);
+          if (!entries.length) return [];
+          const generation = activeGeneration?.value;
+          if (typeof generation !== "string")
+            throw new ContentError(
+              "LIB-CHANGED",
+              "Não foi possível ler a geração da biblioteca.",
+            );
           const references = await db.contentReferences.bulkGet(
             entries.map((entry) => entry.snapshotKey),
           );
@@ -175,7 +189,7 @@ export const library: LibraryRepository = {
                   "LIB-CHANGED",
                   "Não foi possível ler toda a biblioteca.",
                 );
-              return { reference, entry };
+              return { reference, entry, generation };
             })
             .sort(
               (a, b) =>

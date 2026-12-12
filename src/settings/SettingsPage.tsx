@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { applyTheme, readTheme, themeKey } from "./device-theme";
 import type { Theme } from "./device-theme";
 
@@ -42,6 +43,21 @@ export default function SettingsPage() {
           O tema foi aplicado nesta aba, mas não pôde ser salvo.
         </p>
       )}
+      <p>
+        O histórico fica neste navegador e neste endereço. A aplicação não
+        sincroniza seus dados entre dispositivos.
+      </p>
+      <ul>
+        <li>
+          <Link to="/configuracoes/backup">Backup dos estudos</Link>
+        </li>
+        <li>
+          <Link to="/configuracoes/armazenamento">Armazenamento e cache</Link>
+        </li>
+        <li>
+          <Link to="/configuracoes/dados">Dados de estudo</Link>
+        </li>
+      </ul>
     </section>
   );
 }

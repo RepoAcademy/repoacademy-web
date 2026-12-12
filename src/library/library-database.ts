@@ -19,6 +19,7 @@ import type { QuestionAttempt, QuizSession } from "./quiz-contracts";
 
 export const validatorVersion = "racs-0a5d55c-theory-v1";
 export const generationKey = "dataGenerationId";
+export const dataRevisionKey = "dataRevision";
 
 export interface ManifestCache {
   snapshotKey: string;
@@ -96,7 +97,7 @@ class LibraryDatabase extends Dexie {
 export const db = new LibraryDatabase();
 
 export async function bumpDataRevision() {
-  const key = "dataRevision";
+  const key = dataRevisionKey;
   const previous = await db.systemMetadata.get(key);
   await db.systemMetadata.put({
     key,

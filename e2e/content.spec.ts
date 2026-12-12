@@ -2281,3 +2281,352 @@ test("acompanha a experiência entre abas e preserva o saldo após remover o con
   await expect(amounts).toHaveText(["15 XP", "10 XP", "5 XP"]);
   await expect(history.getByRole("row")).toHaveCount(3);
 });
+
+async function downloadStudyBackup(page: Page) {
+  const download = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Exportar backup", exact: true })
+    .click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^repoacademy-backup-.*\.json$/);
+  const path = await file.path();
+  if (!path) throw new Error("O navegador não disponibilizou o backup.");
+  return readFile(path, "utf8");
+}
+
+test("exporta envelope RABF vazio e histórico local sem cache nem preferências do dispositivo", async ({
+  page,
+}) => {
+  await page.goto("/configuracoes");
+  await page.getByLabel("Tema visual").selectOption("dark");
+  await page.getByRole("link", { name: "Backup dos estudos" }).click();
+  const empty = JSON.parse(await downloadStudyBackup(page));
+  expect(empty).toMatchObject({
+    format: "repoacademy-backup",
+    formatVersion: "1.0.0",
+    data: { portablePreferences: {}, libraryEntries: [] },
+  });
+
+  await installCards(page);
+  await page.goto(lessonRoute());
+  await page.getByRole("button", { name: "Concluir aula" }).click();
+  await expect(
+    page.getByText("Aula concluída. +10 XP", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Abrir cartões da aula" }).click();
+  await page.getByRole("button", { name: "Estudar cartões novos" }).click();
+  await page.getByRole("button", { name: "Revelar verso" }).click();
+  await page.getByRole("button", { name: "Fácil", exact: true }).click();
+  await expect(page.getByText(/Avaliação salva/)).toBeVisible();
+
+  await page.goto("/configuracoes/backup");
+  const { data } = JSON.parse(await downloadStudyBackup(page));
+  expect(Object.keys(data)).toEqual(Object.keys(empty.data));
+  expect(data.contentReferences).toHaveLength(1);
+  expect(data.contentReferences[0]).not.toHaveProperty("snapshotKey");
+  expect(data.libraryEntries[0]).not.toHaveProperty("recordVersion");
+  expect(data.lessonProgress[0]).toMatchObject({ status: "completed" });
+  expect(data.flashcardStates).toHaveLength(1);
+  expect(data.reviewLogs).toHaveLength(1);
+  expect(data.schedulerConfigurations).toHaveLength(1);
+  expect(data.xpEvents).toEqual([expect.objectContaining({ amount: 10 })]);
+  expect(data.xpEvents[0]).not.toHaveProperty("rewardKey");
+});
+
+async function selectStudyBackup(page: Page, content: string | Buffer) {
+  await page.getByLabel("Selecionar arquivo de backup").setInputFiles({
+    name: "repoacademy-teste.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(content),
+  });
+}
+
+test("restaura progresso, quiz, agenda FSRS e XP em outro perfil sem acessar a rede", async ({
+  page,
+  browser,
+}) => {
+  const { replacements } = await stubRepository(page);
+  await addCards(replacements);
+  const lesson = JSON.parse(
+    String(replacements.get("lessons/rede-local.json")),
+  );
+  replacements.set(
+    "lessons/rede-local.json",
+    JSON.stringify({
+      ...lesson,
+      activities: [{ id: "exercicio", path: quizFile }],
+    }),
+  );
+  replacements.set(quizFile, JSON.stringify(sampleQuiz()));
+  await page.clock.setFixedTime(Date.parse("2026-12-11T12:00:00Z"));
+  await checkLibraryImport(page);
+  await startQuizInBrowser(page);
+  await page.getByRole("radio", { name: "LAN", exact: true }).check();
+  await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  await expect(page.getByText("Resposta correta.")).toBeVisible();
+  await page.getByRole("button", { name: "Próxima questão" }).click();
+  await page.getByRole("radio", { name: "Verdadeiro", exact: true }).check();
+  await expect(
+    page.getByRole("button", { name: "Confirmar resposta" }),
+  ).toBeEnabled();
+  await page.goto(lessonRoute());
+  await page.getByRole("button", { name: "Concluir aula" }).click();
+  await expect(page.getByText("Aula concluída. +10 XP")).toBeVisible();
+  await page.getByRole("link", { name: "Abrir cartões da aula" }).click();
+  await page.getByRole("button", { name: "Estudar cartões novos" }).click();
+  await page.getByRole("button", { name: "Revelar verso" }).click();
+  await page.getByRole("button", { name: "Fácil", exact: true }).click();
+  await expect(page.getByText(/Avaliação salva/)).toBeVisible();
+  await page.clock.setFixedTime((await cardRecords(page)).dueAt);
+  await page.goto("/revisoes/estudar");
+  await page.getByRole("button", { name: "Revelar verso" }).click();
+  await page.getByRole("button", { name: "Errei", exact: true }).click();
+  await expect(page.getByText(/\+5 XP/)).toBeVisible();
+  await page.goto("/configuracoes/backup");
+  const backup = await downloadStudyBackup(page);
+
+  const profile = await browser.newContext({
+    baseURL: new URL(page.url()).origin,
+  });
+  try {
+    const target = await profile.newPage();
+    const gitRequests: string[] = [];
+    await target.route(
+      /https:\/\/(api\.github\.com|raw\.githubusercontent\.com)\//,
+      (route) => {
+        gitRequests.push(route.request().url());
+        return route.abort();
+      },
+    );
+    await target.goto("/configuracoes");
+    await target.getByLabel("Tema visual").selectOption("light");
+    await target.goto("/configuracoes/backup");
+    await selectStudyBackup(target, backup);
+    await expect(
+      target.getByRole("heading", { name: "Prévia da restauração" }),
+    ).toBeVisible();
+    await expect(
+      target.getByRole("row", { name: "XP acumulado 0 15" }),
+    ).toBeVisible();
+    expect(
+      JSON.parse(await downloadStudyBackup(target)).data.libraryEntries,
+    ).toEqual([]);
+    await target
+      .getByRole("button", { name: "Confirmar substituição" })
+      .click();
+    await expect(
+      target.getByText("Backup restaurado.", { exact: false }),
+    ).toBeVisible();
+    expect(JSON.parse(await downloadStudyBackup(target)).data).toEqual(
+      JSON.parse(backup).data,
+    );
+    await target.goto("/dashboard");
+    await expect(target.getByText("100% de acertos")).toBeVisible();
+    await expect(
+      target
+        .getByRole("region", { name: "Experiência" })
+        .getByText("15 XP", { exact: true })
+        .first(),
+    ).toBeVisible();
+    await expect(target.locator("html")).toHaveAttribute("data-theme", "light");
+    expect(gitRequests).toEqual([]);
+  } finally {
+    await profile.close();
+  }
+});
+
+test("rejeita backup inválido e restauração obsoleta e reverte falha de escrita", async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (
+        this.name === "systemMetadata" &&
+        value?.key === "dataGenerationId" &&
+        sessionStorage.getItem("failRestore")
+      )
+        throw new DOMException("Falha de teste", "QuotaExceededError");
+      return put.call(this, value, key);
+    };
+  });
+  await page.goto("/configuracoes/backup");
+  const empty = await downloadStudyBackup(page);
+  await installCards(page);
+  await page.goto("/configuracoes/backup");
+  await selectStudyBackup(
+    page,
+    empty.replace('"formatVersion":"1.0.0"', '"formatVersion":"2.0.0"'),
+  );
+  await expect(page.getByRole("alert")).toContainText("versão deste backup");
+  await selectStudyBackup(
+    page,
+    '{"format":"repoacademy-backup","format":"repoacademy-backup"}',
+  );
+  await expect(page.getByRole("alert")).toContainText("Chave JSON duplicada");
+  await selectStudyBackup(page, Buffer.from([0xff]));
+  await expect(page.getByRole("alert")).toContainText("UTF-8");
+  expect(
+    JSON.parse(await downloadStudyBackup(page)).data.libraryEntries,
+  ).toHaveLength(1);
+
+  await selectStudyBackup(page, empty);
+  await expect(
+    page.getByText("Este backup está vazio.", { exact: false }),
+  ).toBeVisible();
+  const other = await context.newPage();
+  await other.goto(lessonRoute());
+  await other.getByRole("button", { name: "Concluir aula" }).click();
+  await expect(other.getByText("Aula concluída. +10 XP")).toBeVisible();
+  await page.getByRole("button", { name: "Confirmar substituição" }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Os dados locais mudaram",
+  );
+  await expect(
+    page.getByRole("row", { name: "XP acumulado 10 0" }),
+  ).toBeVisible();
+  const current = JSON.parse(await downloadStudyBackup(page)).data;
+
+  await page.evaluate(() => sessionStorage.setItem("failRestore", "1"));
+  await page.getByRole("button", { name: "Confirmar substituição" }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "A transação foi revertida",
+  );
+  expect(JSON.parse(await downloadStudyBackup(page)).data).toEqual(current);
+  await page.evaluate(() => sessionStorage.removeItem("failRestore"));
+  await page.getByRole("button", { name: "Confirmar substituição" }).click();
+  await expect(
+    page.getByText("Backup restaurado.", { exact: false }),
+  ).toBeVisible();
+  expect(JSON.parse(await downloadStudyBackup(page)).data).toEqual(
+    JSON.parse(empty).data,
+  );
+});
+
+test("protege o cache em uso e separa a limpeza da exclusão do histórico", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await stubRepository(page);
+  await checkLibraryImport(page);
+  await page
+    .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+    .click();
+  await expect(
+    page.getByText("Conteúdo adicionado à biblioteca."),
+  ).toBeVisible();
+  await page.goto("/configuracoes");
+  await page.getByLabel("Tema visual").selectOption("dark");
+
+  const studying = await context.newPage();
+  await studying.goto(lessonRoute());
+  await studying.getByRole("button", { name: "Concluir aula" }).click();
+  await expect(studying.getByText("Aula concluída. +10 XP")).toBeVisible();
+  await page.goto("/configuracoes/backup");
+  const backup = await downloadStudyBackup(page);
+  const before = JSON.parse(backup).data;
+
+  await page.goto("/configuracoes/armazenamento");
+  const cleanup = page.getByRole("button", {
+    name: "Limpar cache",
+    exact: true,
+  });
+  await cleanup.click();
+  const cacheDialog = page.getByRole("alertdialog", { name: /Limpar o cache/ });
+  await expect(
+    cacheDialog.getByRole("button", { name: "Cancelar" }),
+  ).toBeFocused();
+  await cacheDialog.getByRole("button", { name: "Confirmar limpeza" }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Feche as telas de estudo",
+  );
+  await studying.close();
+  await cleanup.click();
+  await cacheDialog.getByRole("button", { name: "Confirmar limpeza" }).click();
+  await expect(page.getByText("Cache limpo.", { exact: false })).toBeVisible();
+  await page.goto("/configuracoes/backup");
+  expect(JSON.parse(await downloadStudyBackup(page)).data).toEqual(before);
+  await page.goto(lessonRoute());
+  await expect(page.getByRole("alert")).toContainText(
+    "Os arquivos desta revisão não estão disponíveis",
+  );
+  await page
+    .getByRole("button", { name: "Recuperar arquivos da revisão" })
+    .click();
+  await expect(
+    page.getByText("Aula concluída.", { exact: true }),
+  ).toBeVisible();
+
+  const oldLibrary = await context.newPage();
+  await oldLibrary.goto("/biblioteca");
+  await oldLibrary
+    .getByRole("button", { name: "Remover da biblioteca" })
+    .click();
+  await page.goto("/configuracoes/backup");
+  await selectStudyBackup(page, backup);
+  await page.getByRole("button", { name: "Confirmar substituição" }).click();
+  await expect(page.getByText(/Backup restaurado/)).toBeVisible();
+  await oldLibrary.getByRole("button", { name: "Confirmar remoção" }).click();
+  await expect(oldLibrary.getByRole("alert")).toContainText(
+    "A biblioteca mudou",
+  );
+  await oldLibrary.close();
+
+  const cacheRecords = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((resolve, reject) => {
+          const request = indexedDB.open("repoacademy");
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const db = request.result;
+            const tx = db.transaction("resourceCache");
+            const count = tx.objectStore("resourceCache").count();
+            tx.oncomplete = () => {
+              db.close();
+              resolve(count.result);
+            };
+            tx.onabort = () => {
+              db.close();
+              reject(tx.error);
+            };
+          };
+        }),
+    );
+  const retained = await cacheRecords();
+  expect(retained).toBeGreaterThan(0);
+  await page.goto("/configuracoes/dados");
+  const remove = page.getByRole("button", {
+    name: "Excluir dados de estudo",
+    exact: true,
+  });
+  const deleteDialog = page.getByRole("alertdialog", {
+    name: /Excluir todos os dados/,
+  });
+  await remove.click();
+  await expect(
+    deleteDialog.getByRole("button", { name: "Cancelar" }),
+  ).toBeFocused();
+  await deleteDialog.getByRole("button", { name: "Cancelar" }).click();
+  await expect(remove).toBeFocused();
+  expect((await learningRecords(page)).rewards).toHaveLength(1);
+  await remove.click();
+  await deleteDialog
+    .getByRole("button", { name: "Confirmar exclusão" })
+    .click();
+  await expect(
+    page.getByText("Dados de estudo excluídos deste navegador."),
+  ).toBeVisible();
+  expect(await cacheRecords()).toBe(retained);
+  expect((await learningRecords(page)).rewards).toEqual([]);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.goto("/configuracoes/backup");
+  expect(
+    JSON.parse(await downloadStudyBackup(page)).data.libraryEntries,
+  ).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  );
+});

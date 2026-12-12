@@ -25,3 +25,7 @@ declare module "@repoacademy/spec/dist/activity-validator.cjs" {
 declare module "@repoacademy/spec/dist/flashcards-validator.cjs" {
   export default function flashcards(value: unknown): boolean;
 }
+
+declare module "@repoacademy/spec/dist/backup-validator.cjs" {
+  export default function backup(value: unknown): boolean;
+}

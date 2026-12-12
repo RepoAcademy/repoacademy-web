@@ -32,6 +32,7 @@ export interface LibraryEntry {
 }
 
 export interface LibraryItem {
+  generation: string;
   reference: LibraryReference;
   entry: LibraryEntry;
 }
@@ -55,6 +56,6 @@ export interface LibraryRepository {
   generation(): Promise<string>;
   classify(inspection: SnapshotInspection): Promise<ImportStatus>;
   save(prepared: PreparedImport): Promise<"added" | "restored" | "existing">;
-  remove(entry: LibraryEntry): Promise<void>;
+  remove(entry: LibraryEntry, generation: string): Promise<void>;
   observe(next: (items: LibraryItem[]) => void, error: () => void): () => void;
 }
