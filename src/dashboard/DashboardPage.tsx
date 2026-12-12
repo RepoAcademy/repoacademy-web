@@ -76,7 +76,10 @@ function Continuation({ dashboard }: { dashboard: Dashboard }) {
     hasHistory,
   } = dashboard;
   return (
-    <section className={styles.panel} aria-labelledby="dashboard-continue">
+    <section
+      className={`${styles.panel} ${styles.featured}`}
+      aria-labelledby="dashboard-continue"
+    >
       <h2 id="dashboard-continue">Continue seus estudos</h2>
       {latestUnavailable && (
         <p>

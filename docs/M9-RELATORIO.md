@@ -68,6 +68,14 @@ O cenário automatizado no Chrome 157.0.8103.78 com janela, em um notebook Samsu
 
 No mesmo Chrome, com janela de 360 px CSS, o ensaio importou o guia 0.2.0 pelo catálogo público e percorreu as quatro aulas usando as três recomendações do painel. Ao fim, a trilha mostrou **4 de 4 aulas obrigatórias concluídas**, e o painel registrou **40 XP** e a opção de rever a quarta aula. O navegador fez 17 requisições ao GitHub durante a descoberta e a importação, sem novas requisições após a importação. `npm run check` e os 41 testes da suíte E2E em Chromium passaram com o refinamento.
 
+## Identidade visual Aurora Liquid Glass — 12/12/2026
+
+A aplicação local passou a usar a referência [Aurora aprovada no M0.9.9](ui-ux/README.md) nos temas claro e escuro. A página inicial apresenta as entradas para o painel e o catálogo e o ciclo de aprendizagem. A navegação usa o símbolo aprovado de livro aberto e nós conectados com o nome RepoAcademy em texto. A aba usa o mesmo símbolo em SVG, com PNG de 32 px como alternativa. Os dois formatos são servidos pelo aplicativo.
+
+Gradientes azul e violeta, translucidez e contornos foram aplicados à estrutura compartilhada e aos painéis de gestão. O azul indica ações e o violeta destaca XP. Aulas, exercícios, flashcards e formulários usam superfícies opacas. O cabeçalho e os painéis usam superfícies sólidas quando o filtro não está disponível ou o sistema indica transparência reduzida. O HTML do protótipo permanece versionado em `docs/ui-ux/` como referência de projeto.
+
+Na branch da identidade, baseada em `f46dbf1`, passaram `npm run check` e os 42 testes E2E em Chromium. Os testes de marca, favicon e troca de tema passaram no Firefox e no WebKit do Playwright. No Chrome 157 em Linux, o axe-core não apontou violações nas regras avaliadas em 110 combinações de 11 rotas, cinco larguras CSS de 320 a 1440 px e dois temas. Nessas combinações, o símbolo carregou e não houve rolagem horizontal da página. A emulação de transparência reduzida confirmou a retirada do gradiente e do filtro do cabeçalho. A avaliação com voluntários, leitores de tela, Safari e dispositivos móveis físicos segue pendente. A publicação do beta continua adiada.
+
 ## Notas do beta preparadas para publicação
 
 O primeiro beta permite importar cursos públicos, concluir aulas, retomar questionários, revisar flashcards, acompanhar progresso e XP e transportar seu histórico por backup. A aplicação funciona sem conta própria. O histórico depende deste navegador, perfil e endereço. Antes de trocar de aparelho ou limpar os dados do site, exporte um backup RABF e guarde o arquivo em local seguro.
