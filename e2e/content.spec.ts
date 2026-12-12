@@ -1677,8 +1677,7 @@ test("rejeita atividade cujo gabarito não refere uma alternativa", async ({
 
 const cardLesson = `/biblioteca/github/123/rede-de-exemplo/${sha}/cursos/fundamentos/aulas/rede-local`;
 
-async function installCards(page: Page) {
-  const { replacements } = await stubRepository(page);
+async function addCards(replacements: Map<string, string | number>) {
   const lesson = await record("lessons/rede-local.json");
   replacements.set(
     "lessons/rede-local.json",
@@ -1697,6 +1696,11 @@ async function installCards(page: Page) {
       ],
     }),
   );
+}
+
+async function installCards(page: Page) {
+  const { replacements } = await stubRepository(page);
+  await addCards(replacements);
   await checkLibraryImport(page);
   await page
     .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
@@ -1787,6 +1791,17 @@ test("abre a revisão no vencimento, preserva a suspensão e recompensa uma úni
   page,
   context,
 }) => {
+  await page.addInitScript(() => {
+    const add = IDBObjectStore.prototype.add;
+    IDBObjectStore.prototype.add = function (value, key) {
+      if (
+        this.name === "xpEvents" &&
+        sessionStorage.getItem("failReviewReward")
+      )
+        throw new DOMException("Falha de teste", "QuotaExceededError");
+      return add.call(this, value, key);
+    };
+  });
   const now = Date.parse("2026-12-11T12:00:00Z");
   const day = 86_400_000;
   await page.clock.setFixedTime(now);
@@ -1834,6 +1849,16 @@ test("abre a revisão no vencimento, preserva a suspensão e recompensa uma úni
   await page.goto("/revisoes");
   await expect(page.getByText("1 cartão vencido · 0 futuros")).toBeVisible();
   await page.getByRole("link", { name: "Começar revisão" }).click();
+  await page.getByRole("button", { name: "Revelar verso" }).click();
+  await page.evaluate(() => sessionStorage.setItem("failReviewReward", "1"));
+  await page.getByRole("button", { name: "Errei", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "A avaliação não foi salva",
+  );
+  expect(await cardRecords(page)).toEqual(before);
+  await page.evaluate(() => sessionStorage.removeItem("failReviewReward"));
+  await page.reload();
+
   const other = await context.newPage();
   await other.clock.setFixedTime(before.dueAt);
   await other.goto(page.url());
@@ -2133,4 +2158,64 @@ test("distingue progresso não aplicável de estrutura indisponível no painel",
   await expect(
     page.getByText("Progresso não aplicável.", { exact: false }),
   ).toHaveCount(0);
+});
+
+test("recompensa uma única revisão regular entre dois snapshots da mesma origem", async ({
+  page,
+  context,
+}) => {
+  const now = Date.parse("2026-12-11T12:00:00Z");
+  await page.clock.setFixedTime(now);
+  const { replacements, revision } = await stubRepository(page);
+  await addCards(replacements);
+  const learnCard = async (snapshot: string) => {
+    await checkLibraryImport(page);
+    await page
+      .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+      .click();
+    await expect(
+      page.getByText("Conteúdo adicionado à biblioteca."),
+    ).toBeVisible();
+    await page.goto(lessonRoute(snapshot));
+    await page.getByRole("link", { name: "Abrir cartões da aula" }).click();
+    await page.getByRole("button", { name: "Estudar cartões novos" }).click();
+    await page.getByRole("button", { name: "Revelar verso" }).click();
+    await page.getByRole("button", { name: "Fácil", exact: true }).click();
+    await expect(page.getByText(/Avaliação salva/)).toBeVisible();
+    await page.getByRole("link", { name: "Revisões desta aula" }).click();
+    return page.url();
+  };
+  const first = await learnCard(sha);
+  const manifest = await record("repoacademy.json");
+  revision.sha = "b".repeat(40);
+  replacements.set(
+    "repoacademy.json",
+    JSON.stringify({ ...manifest, contentVersion: "1.1.0" }),
+  );
+  const second = await learnCard(revision.sha);
+  const before = await cardRecords(page);
+  expect(before).toMatchObject({ states: 2, logs: 2, xp: 0 });
+
+  const other = await context.newPage();
+  await Promise.all(
+    [page, other].map((tab) => tab.clock.setFixedTime(before.dueAt)),
+  );
+  await Promise.all([page.goto(first), other.goto(second)]);
+  const tabs = [page, other];
+  for (const tab of tabs) {
+    await tab.getByRole("link", { name: "Começar revisão" }).click();
+    await tab.getByRole("button", { name: "Revelar verso" }).click();
+  }
+  await Promise.all(
+    tabs.map((tab) =>
+      tab.getByRole("button", { name: "Bom", exact: true }).click(),
+    ),
+  );
+  for (const tab of tabs)
+    await expect(tab.getByText(/Avaliação salva/)).toBeVisible();
+  expect(await cardRecords(page)).toMatchObject({ states: 2, logs: 4, xp: 1 });
+  const rewardNotes = await Promise.all(
+    tabs.map((tab) => tab.getByText(/\+5 XP/).count()),
+  );
+  expect(rewardNotes.reduce((total, count) => total + count, 0)).toBe(1);
 });

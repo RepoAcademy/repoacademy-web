@@ -1,6 +1,11 @@
 import { liveQuery } from "dexie";
 import { ContentError } from "../content/contracts";
 import {
+  belongsToRewardedFlow,
+  reviewReward,
+  reviewRewardKey,
+} from "../gamification/xp-policy";
+import {
   bumpDataRevision,
   db,
   generationKey,
@@ -8,11 +13,7 @@ import {
 } from "../library/library-database";
 import { localStudy } from "../library/study-cache";
 import { cardKey } from "./review-contracts";
-import type {
-  FlashcardKey,
-  FlashcardState,
-  ReviewReward,
-} from "./review-contracts";
+import type { FlashcardKey, FlashcardState } from "./review-contracts";
 import { loadScheduler, schedulerConfiguration } from "./scheduler";
 import type { ReviewRating } from "./scheduler";
 
@@ -60,7 +61,6 @@ export function prepareCard(context: FlashcardKey) {
         throw changed("O cartão não está disponível nesta revisão.");
       return {
         context,
-        reference,
         card,
         collectionPath: result.path,
         previous,
@@ -81,15 +81,8 @@ export async function saveReview(
   mode: "new" | "due",
 ) {
   const schedule = await loadScheduler();
-  const {
-    context,
-    card,
-    collectionPath,
-    generation,
-    entryVersion,
-    previous,
-    reference,
-  } = prepared;
+  const { context, card, collectionPath, generation, entryVersion, previous } =
+    prepared;
   const key = cardKey(context);
   const stateKey = JSON.stringify(key);
   const configId = schedulerConfiguration.schedulerConfigId;
@@ -101,6 +94,9 @@ export async function saveReview(
       db.flashcardStates,
       db.reviewLogs,
       db.schedulerConfigurations,
+      db.contentReferences,
+      db.manifestCache,
+      db.resourceCache,
       db.xpEvents,
     ],
     async () => {
@@ -128,11 +124,7 @@ export async function saveReview(
           throw changed();
         const rewardKey =
           existing.reviewCycleId &&
-          JSON.stringify([
-            "scheduled-review-completed",
-            stateKey,
-            existing.reviewCycleId,
-          ]);
+          reviewRewardKey(stateKey, existing.reviewCycleId);
         const reward = rewardKey ? await db.xpEvents.get(rewardKey) : undefined;
         const xp =
           reward?.source.type === "flashcard-review" &&
@@ -175,6 +167,30 @@ export async function saveReview(
           "A configuração de agendamento deste dispositivo é incompatível.",
         );
       }
+
+      const currentReference = await db.contentReferences.get(
+        context.snapshotKey,
+      );
+      if (!currentReference) throw changed();
+      const content = await localStudy(
+        currentReference,
+        {
+          kind: "flashcards",
+          courseId: context.courseId,
+          lessonId: context.lessonId,
+        },
+        { resources: new Map() },
+      );
+      if (
+        content.kind !== "flashcards" ||
+        content.path !== collectionPath ||
+        !content.cards.some(
+          (definition) =>
+            definition.id === context.flashcardId &&
+            definition.revision === card.revision,
+        )
+      )
+        throw changed("O cartão não está disponível nesta revisão.");
 
       const calculated = schedule(
         stateKey,
@@ -219,44 +235,16 @@ export async function saveReview(
         reviewCycleId: consumed,
       });
       let xp = 0;
-      if (mode === "due" && consumed) {
-        const flashcardKey = JSON.stringify([
-          reference.provider,
-          reference.repositoryId,
-          reference.contentId,
-          context.courseId,
-          context.flashcardId,
+      const reward =
+        mode === "due"
+          ? reviewReward(currentReference, current, stateKey, reviewId, now)
+          : undefined;
+      if (reward) {
+        const [assigned, existingReward] = await Promise.all([
+          db.xpEvents.where("flashcardKey").equals(reward.flashcardKey).first(),
+          db.xpEvents.get(reward.rewardKey),
         ]);
-        const rewardKey = JSON.stringify([
-          "scheduled-review-completed",
-          stateKey,
-          consumed,
-        ]);
-        const assigned = await db.xpEvents
-          .where("flashcardKey")
-          .equals(flashcardKey)
-          .first();
-        if (
-          (!assigned ||
-            (assigned.source.type === "flashcard-review" &&
-              assigned.source.flashcardStateKey === stateKey)) &&
-          !(await db.xpEvents.get(rewardKey))
-        ) {
-          const reward: ReviewReward = {
-            rewardKey,
-            eventType: "scheduled-review-completed",
-            amount: 5,
-            occurredAt: now,
-            policyVersion: "1.0.0",
-            flashcardKey,
-            source: {
-              type: "flashcard-review",
-              flashcardKey,
-              flashcardStateKey: stateKey,
-              reviewId,
-              reviewCycleId: consumed,
-            },
-          };
+        if (belongsToRewardedFlow(reward, assigned) && !existingReward) {
           await db.xpEvents.add(reward);
           xp = reward.amount;
         }
