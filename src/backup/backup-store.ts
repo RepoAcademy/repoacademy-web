@@ -1,13 +1,22 @@
 import { version as applicationVersion } from "../../package.json";
-import { db } from "../library/library-database";
+import { ContentError } from "../content/contracts";
+import { parseContentJson } from "../content/parse-json";
+import {
+  bumpDataRevision,
+  dataRevisionKey,
+  db,
+  generationKey,
+} from "../library/library-database";
+import { activityKey } from "../library/quiz-contracts";
 import {
   BackupError,
   backupFormat,
+  backupSummary,
   formatVersion,
   maximumBackupBytes,
 } from "./backup-contract";
 import type { Backup, BackupData } from "./backup-contract";
-import { validateBackup } from "./validate-backup";
+import { referenceKeys, validateBackup } from "./validate-backup";
 
 export const portableTables = [
   db.contentReferences,
@@ -101,5 +110,149 @@ export async function createBackup(exportedAt = Date.now()) {
     blob,
     exportedAt,
     filename: `repoacademy-backup-${new Date(exportedAt).toISOString().replaceAll(":", "-")}.json`,
+  };
+}
+
+export function readDataInventory() {
+  return db.transaction(
+    "r",
+    [...portableTables, db.systemMetadata],
+    async () => {
+      const [version, active, completed, attempts, cards, reviews, xp] =
+        await Promise.all([
+          readDataVersion(),
+          db.libraryEntries.where("status").equals("active").count(),
+          db.lessonProgress
+            .filter(({ status }) => status === "completed")
+            .count(),
+          db.questionAttempts.count(),
+          db.flashcardStates.count(),
+          db.reviewLogs.count(),
+          readTotalExperience(),
+        ]);
+      return {
+        version,
+        summary: { active, completed, attempts, cards, reviews, xp },
+      };
+    },
+  );
+}
+
+export async function readDataVersion() {
+  const [generation, revision] = await db.systemMetadata.bulkGet([
+    generationKey,
+    dataRevisionKey,
+  ]);
+  return { generation: generation?.value, revision: revision?.value };
+}
+
+export type DataVersion = Awaited<ReturnType<typeof readDataVersion>>;
+
+export async function requireDataVersion(expected: DataVersion) {
+  const actual = await readDataVersion();
+  if (
+    expected.generation !== actual.generation ||
+    expected.revision !== actual.revision
+  )
+    throw new BackupError(
+      "RABF-CONFLICT",
+      "Os dados locais mudaram. Confira a prévia atualizada antes de confirmar.",
+    );
+}
+
+async function readTotalExperience() {
+  let total = 0;
+  await db.xpEvents.each(({ amount }) => {
+    total += amount;
+  });
+  return total;
+}
+
+export async function resetPortableData() {
+  await Promise.all(portableTables.map((table) => table.clear()));
+  await db.systemMetadata.put({
+    key: generationKey,
+    value: crypto.randomUUID(),
+  });
+  await bumpDataRevision();
+}
+
+export async function replaceWithBackup(plan: RestorePlan) {
+  const { data } = plan.backup;
+  const references = data.contentReferences.map((row) => ({
+    ...row,
+    ...referenceKeys(row),
+  }));
+  const versioned = <T extends object>(row: T) => ({
+    ...row,
+    recordVersion: 1,
+  });
+  const sessions = data.quizSessions.map((row) => ({
+    ...versioned(row),
+    activityKey: activityKey(row),
+    ...(row.status === "in-progress"
+      ? { activeActivityKey: activityKey(row) }
+      : {}),
+  }));
+  return db.transaction(
+    "rw",
+    [...portableTables, db.systemMetadata],
+    async () => {
+      await requireDataVersion(plan.version);
+      await resetPortableData();
+      await Promise.all([
+        db.contentReferences.bulkAdd(references),
+        db.libraryEntries.bulkAdd(data.libraryEntries.map(versioned)),
+        db.lessonProgress.bulkAdd(data.lessonProgress.map(versioned)),
+        db.studyPositions.bulkAdd(data.studyPositions.map(versioned)),
+        db.quizSessions.bulkAdd(sessions),
+        db.questionAttempts.bulkAdd(data.questionAttempts),
+        db.flashcardStates.bulkAdd(data.flashcardStates),
+        db.reviewLogs.bulkAdd(data.reviewLogs),
+        db.schedulerConfigurations.bulkAdd(data.schedulerConfigurations),
+        db.xpEvents.bulkAdd(plan.rewards),
+      ]);
+    },
+  );
+}
+
+export type RestorePlan = Awaited<ReturnType<typeof prepareRestore>>;
+
+export async function prepareRestore(file: File) {
+  if (file.size > maximumBackupBytes)
+    throw new BackupError(
+      "RABF-LIM-001",
+      "O arquivo excede o limite de 50 MiB.",
+    );
+  const bytes = await file.arrayBuffer().catch(() => {
+    throw new BackupError(
+      "RABF-IO-001",
+      "Não foi possível ler o arquivo selecionado.",
+    );
+  });
+  let json;
+  try {
+    json = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
+      bytes,
+    );
+  } catch {
+    throw new BackupError(
+      "RABF-SYN-001",
+      "O arquivo precisa estar codificado em UTF-8.",
+    );
+  }
+  let value;
+  try {
+    value = parseContentJson(json, file.name);
+  } catch (error) {
+    if (!(error instanceof ContentError)) throw error;
+    throw new BackupError(error.code.replace("RACS-", "RABF-"), error.message);
+  }
+  const validated = validateBackup(value);
+  return {
+    ...validated,
+    ...(await readDataInventory()),
+    incoming: backupSummary(validated.backup.data),
+    filename: file.name,
   };
 }

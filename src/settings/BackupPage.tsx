@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { BackupError } from "../backup/backup-contract";
 import { createBackup } from "../backup/backup-store";
 import styles from "../library/study.module.css";
+import { RestoreBackup } from "./RestoreBackup";
 
 export function BackupDownload() {
   const busy = useRef(false);
@@ -76,6 +77,7 @@ export default function BackupPage() {
         <h2 id="backup-export">Exportar dados</h2>
         <BackupDownload />
       </section>
+      <RestoreBackup />
     </section>
   );
 }
