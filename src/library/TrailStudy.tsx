@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import type { StudyPosition, LessonProgress } from "./learning-contracts";
 import { observeTrailLearning } from "./learning-store";
 import type { StudyResult } from "./read-study";
+import { lessonStatus, requiredProgress } from "./progress";
 import { coursePath, lessonPath } from "./study-routes";
 import styles from "./study.module.css";
 
@@ -37,18 +38,31 @@ export function TrailStudy({
       module.lessons.map((lesson) => ({ ...lesson, courseId: course.id })),
     ),
   );
-  const completed = new Map(
-    learning?.progress
-      .filter(({ status }) => status === "completed")
-      .map((progress) => [
-        key(progress.courseId, progress.lessonId),
-        progress.lessonRevision,
-      ]),
+  const records = new Map<string, Map<string, LessonProgress>>();
+  for (const progress of learning?.progress ?? []) {
+    const lessons = records.get(progress.courseId) ?? new Map();
+    lessons.set(progress.lessonId, progress);
+    records.set(progress.courseId, lessons);
+  }
+  const { completed, total } = courses.reduce(
+    (sum, course) => {
+      const lessons = course.modules.flatMap((module) => module.lessons);
+      const progress = requiredProgress(
+        lessons,
+        records.get(course.id) ?? new Map(),
+      );
+      return {
+        completed: sum.completed + progress.completed,
+        total: sum.total + progress.total,
+      };
+    },
+    { completed: 0, total: 0 },
   );
-  const required = entries.filter(({ required }) => required);
-  const pending = required.filter(
+  const pending = entries.find(
     (lesson) =>
-      completed.get(key(lesson.courseId, lesson.id)) !== lesson.revision,
+      lesson.required &&
+      lessonStatus(lesson, records.get(lesson.courseId)?.get(lesson.id)) !==
+        "completed",
   );
   const positions = new Map(
     learning?.positions.flatMap((position) =>
@@ -73,8 +87,7 @@ export function TrailStudy({
     },
     undefined,
   );
-  const recommendation =
-    pending[0] ?? (!required.length ? entries[0] : undefined);
+  const recommendation = pending ?? (!total ? entries[0] : undefined);
 
   return (
     <>
@@ -105,8 +118,8 @@ export function TrailStudy({
       {learning && (
         <>
           <p>
-            {required.length
-              ? `${required.length - pending.length} de ${required.length} aulas obrigatórias concluídas`
+            {total
+              ? `${completed} de ${total} aulas obrigatórias concluídas`
               : "Esta trilha não tem aulas obrigatórias."}
           </p>
           {resume && (

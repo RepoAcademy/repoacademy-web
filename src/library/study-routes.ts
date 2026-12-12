@@ -9,7 +9,7 @@ type Identity = {
 };
 
 export type StudySelection =
-  | { kind: "content" }
+  | { kind: "content"; includeOutlines?: boolean }
   | { kind: "trail"; trailId: string }
   | { kind: "activity"; courseId: string; lessonId: string; activityId: string }
   | { kind: "flashcards"; courseId: string; lessonId: string }

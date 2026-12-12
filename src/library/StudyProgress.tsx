@@ -12,6 +12,7 @@ import type {
   StudyPosition,
 } from "./learning-contracts";
 import type { StudyResult } from "./read-study";
+import { lessonStatus, requiredProgress } from "./progress";
 import { lessonPath } from "./study-routes";
 import styles from "./study.module.css";
 
@@ -39,21 +40,16 @@ export function CourseLessons({
     return () => subscription.unsubscribe();
   }, [reference.snapshotKey, course.id]);
   const lessons = modules.flatMap(({ lessons }) => lessons);
-  const required = lessons.filter((lesson) => lesson.required);
   const statuses = new Map(
-    lessons.map((lesson) => {
-      const progress = data?.progress.get(lesson.id);
-      return [
-        lesson.id,
-        progress?.lessonRevision === lesson.revision
-          ? progress?.status
-          : undefined,
-      ];
-    }),
+    lessons.map((lesson) => [
+      lesson.id,
+      lessonStatus(lesson, data?.progress.get(lesson.id)),
+    ]),
   );
-  const done = required.filter(
-    (lesson) => statuses.get(lesson.id) === "completed",
-  ).length;
+  const { completed: done, total } = requiredProgress(
+    lessons,
+    data?.progress ?? new Map(),
+  );
   const resume = lessons.find(
     (lesson) => lesson.id === data?.position?.lessonId,
   );
@@ -65,8 +61,8 @@ export function CourseLessons({
       {data && (
         <>
           <p>
-            {required.length
-              ? `${done} de ${required.length} aulas obrigatórias concluídas`
+            {total
+              ? `${done} de ${total} aulas obrigatórias concluídas`
               : "Este curso não tem aulas obrigatórias."}
           </p>
           {resume && (
@@ -93,6 +89,12 @@ export function CourseLessons({
                 {module.lessons.length === 1 ? "aula" : "aulas"}
               </span>
             </summary>
+            {data && (
+              <ModuleProgress
+                lessons={module.lessons}
+                progress={data.progress}
+              />
+            )}
             <ol className={styles.lessons}>
               {module.lessons.map((lesson) => {
                 const status = statuses.get(lesson.id);
@@ -117,6 +119,23 @@ export function CourseLessons({
         ))}
       </section>
     </>
+  );
+}
+
+function ModuleProgress({
+  lessons,
+  progress,
+}: {
+  lessons: Parameters<typeof requiredProgress>[0];
+  progress: ReadonlyMap<string, LessonProgress>;
+}) {
+  const { completed, total } = requiredProgress(lessons, progress);
+  return (
+    <p className={styles.meta}>
+      {total
+        ? `${completed} de ${total} obrigatórias concluídas`
+        : "Sem aulas obrigatórias."}
+    </p>
   );
 }
 

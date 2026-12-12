@@ -1877,3 +1877,260 @@ test("abre a revisão no vencimento, preserva a suspensão e recompensa uma úni
   expect(result.logs).toBe(3);
   expect(result.xp).toBe(1);
 });
+
+test("reconcilia os indicadores do painel e retoma aula e questionário após recarregar", async ({
+  page,
+  context,
+}) => {
+  const now = Date.parse("2026-12-11T12:00:00Z");
+  await page.clock.setFixedTime(now);
+  const { replacements } = await stubRepository(page);
+  await addOptionalLesson(replacements);
+  const modulePath = "modules/primeiros-passos.json";
+  const module = JSON.parse(String(replacements.get(modulePath)));
+  module.lessons.push({ id: "topologia", path: "lessons/topologia.json" });
+  replacements.set(modulePath, JSON.stringify(module));
+  replacements.set(
+    "lessons/topologia.json",
+    JSON.stringify({
+      id: "topologia",
+      revision: 1,
+      title: "Topologia",
+      required: true,
+      content: "lessons/topologia.md",
+    }),
+  );
+  replacements.set("lessons/topologia.md", "# Topologia");
+  const lesson = await record("lessons/rede-local.json");
+  const cardsFile = "cards/rede.json";
+  replacements.set(
+    "lessons/rede-local.json",
+    JSON.stringify({
+      ...lesson,
+      activities: [{ id: "exercicio", path: quizFile }],
+      flashcards: cardsFile,
+    }),
+  );
+  replacements.set(quizFile, JSON.stringify(sampleQuiz()));
+  replacements.set(
+    cardsFile,
+    JSON.stringify({
+      flashcards: [
+        {
+          id: "lan",
+          revision: 1,
+          front: "O que significa LAN?",
+          back: "Rede de área local.",
+        },
+        {
+          id: "wan",
+          revision: 1,
+          front: "O que significa WAN?",
+          back: "Rede de longa distância.",
+        },
+      ],
+    }),
+  );
+  await checkLibraryImport(page);
+  await page
+    .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+    .click();
+  await expect(
+    page.getByText("Conteúdo adicionado à biblioteca."),
+  ).toBeVisible();
+
+  await page.goto(lessonRoute(sha, "enderecos"));
+  await page.getByRole("button", { name: "Concluir aula" }).click();
+  await expect(page.getByText("Aula concluída. +10 XP")).toBeVisible();
+  await page.goto(quizLesson);
+  await page.getByRole("button", { name: "Concluir aula" }).click();
+  await expect(page.getByText("Aula concluída. +10 XP")).toBeVisible();
+  await page.getByRole("link", { name: "Revisão de redes" }).click();
+  await page.getByRole("button", { name: "Iniciar questionário" }).click();
+  await page.getByRole("radio", { name: "LAN", exact: true }).check();
+  await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  await expect(page.getByText("Resposta correta.")).toBeVisible();
+  await page.getByRole("button", { name: "Abandonar questionário" }).click();
+  await page.getByRole("button", { name: "Confirmar abandono" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Sessão abandonada" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Refazer questionário" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Questão 1 de 2" }),
+  ).toBeVisible();
+  const sessionUrl = page.url();
+  await page.getByRole("radio", { name: "WAN", exact: true }).check();
+  await page.getByRole("button", { name: "Confirmar resposta" }).click();
+  await expect(page.getByText("Resposta incorreta.")).toBeVisible();
+  await page.getByRole("button", { name: "Próxima questão" }).click();
+  await page.getByRole("radio", { name: "Verdadeiro", exact: true }).check();
+  await expect(
+    page.getByRole("button", { name: "Confirmar resposta" }),
+  ).toBeEnabled();
+
+  await page.goto(quizLesson);
+  await page.getByRole("link", { name: "Abrir cartões da aula" }).click();
+  await page.getByRole("button", { name: "Estudar cartões novos" }).click();
+  await page.getByRole("button", { name: "Revelar verso" }).click();
+  await page.getByRole("button", { name: "Bom", exact: true }).click();
+  await page.getByRole("button", { name: "Próximo cartão" }).click();
+  await page.getByRole("button", { name: "Estudar cartões novos" }).click();
+  await page.getByRole("button", { name: "Revelar verso" }).click();
+  await page.getByRole("button", { name: "Fácil", exact: true }).click();
+  await expect(page.getByText(/Avaliação salva/)).toBeVisible();
+
+  await page.clock.setFixedTime(now + 600_000);
+  await page.goto("/dashboard");
+  const expectIndicators = async () => {
+    await expect(
+      page.getByText("1 de 2 aulas obrigatórias concluídas"),
+    ).toBeVisible();
+    await expect(
+      page.getByText("2 aulas concluídas registradas"),
+    ).toBeVisible();
+    await expect(page.getByText("50% de acertos")).toBeVisible();
+    await expect(
+      page.getByText("1 de 2 respostas válidas confirmadas"),
+    ).toBeVisible();
+    await expect(page.getByText(/1 de 2 respostas confirmadas/)).toBeVisible();
+    const review = page.getByRole("region", { name: "Revisões" });
+    await expect(review.getByRole("definition")).toHaveText(["1", "1"]);
+    await expect(
+      review.getByRole("link", { name: "Começar revisão" }),
+    ).toHaveAttribute("href", "/revisoes/estudar");
+  };
+  await expectIndicators();
+  await page.reload();
+  await expectIndicators();
+  await expect(
+    page.getByRole("link", { name: "Rever aula concluída" }),
+  ).toHaveAttribute("href", quizLesson);
+  await page.getByRole("link", { name: "Retomar Revisão de redes" }).click();
+  await expect(page).toHaveURL(sessionUrl);
+  await expect(
+    page.getByRole("heading", { name: "Questão 2 de 2" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("radio", { name: "Verdadeiro", exact: true }),
+  ).toBeChecked();
+
+  await page.goto("/dashboard");
+  const library = await context.newPage();
+  await stubRepository(library).then(({ replacements: same }) => {
+    for (const [path, body] of replacements) same.set(path, body);
+  });
+  await library.goto("/biblioteca");
+  await library.getByRole("button", { name: "Remover da biblioteca" }).click();
+  await library.getByRole("button", { name: "Confirmar remoção" }).click();
+  await expect(
+    page.getByText("Você não tem conteúdos ativos.", { exact: false }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Desempenho não disponível.", { exact: false }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Revisões" }).getByRole("definition"),
+  ).toHaveText(["0", "0"]);
+  await expect(
+    page.getByRole("link", { name: "Retomar Revisão de redes" }),
+  ).toHaveCount(0);
+  await checkLibraryImport(library);
+  await library
+    .getByRole("button", { name: "Readicionar à biblioteca" })
+    .click();
+  await expectIndicators();
+});
+
+test("orienta o primeiro acesso ao painel em uma tela estreita", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Começar a estudar" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(
+    page.getByRole("heading", { name: "Meu aprendizado" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Explorar cursos" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Importar conteúdo" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Desempenho não disponível.", { exact: false }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Revisões" }).getByRole("definition"),
+  ).toHaveText(["0", "0"]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  );
+});
+
+test("sinaliza a falha de armazenamento no painel sem exibir números", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(IDBFactory.prototype, "open", {
+      value: () => {
+        throw new DOMException("Armazenamento indisponível.", "SecurityError");
+      },
+    });
+  });
+  await page.goto("/dashboard");
+  await expect(page.getByRole("alert")).toContainText(
+    "Não foi possível ler seus dados",
+  );
+  await expect(page.getByRole("region", { name: "Revisões" })).toHaveCount(0);
+});
+
+test("distingue progresso não aplicável de estrutura indisponível no painel", async ({
+  page,
+}) => {
+  const { replacements } = await stubRepository(page);
+  const lesson = await record("lessons/rede-local.json");
+  replacements.set(
+    "lessons/rede-local.json",
+    JSON.stringify({ ...lesson, required: false }),
+  );
+  await checkLibraryImport(page);
+  await page
+    .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+    .click();
+  await expect(
+    page.getByText("Conteúdo adicionado à biblioteca."),
+  ).toBeVisible();
+  await page.goto("/dashboard");
+  await expect(
+    page.getByText("Progresso não aplicável. Sem aulas obrigatórias."),
+  ).toBeVisible();
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open("repoacademy");
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const db = request.result;
+          const transaction = db.transaction("manifestCache", "readwrite");
+          transaction.objectStore("manifestCache").clear();
+          transaction.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          transaction.onabort = () => {
+            db.close();
+            reject(transaction.error);
+          };
+        };
+      }),
+  );
+  await page.reload();
+  await expect(
+    page.getByText("Progresso indisponível nesta cópia."),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Progresso não aplicável.", { exact: false }),
+  ).toHaveCount(0);
+});

@@ -26,7 +26,7 @@ type TrailItem = {
   prerequisites: string[];
   courseIds: string[];
 };
-type CourseOutline = CourseItem & { modules: ModuleItem[] };
+export type CourseOutline = CourseItem & { modules: ModuleItem[] };
 type StudyVideo = LessonVideo & { caption?: TheoryMarkdown };
 export type StudyResult =
   | {
@@ -38,6 +38,7 @@ export type StudyResult =
       reference: LibraryReference;
       courses: CourseItem[];
       trails: TrailItem[];
+      outlines?: (CourseOutline | null)[];
     }
   | {
       kind: "trail";
@@ -156,7 +157,7 @@ export async function readStudy(
       courseIds,
     };
   }
-  if (selection.kind === "content") {
+  if (selection.kind === "content" && !selection.includeOutlines) {
     const [courses, trails] = await Promise.all([
       Promise.all(
         courseRefs.map(async (item) => {
@@ -226,6 +227,24 @@ export async function readStudy(
         ),
       })),
     );
+  }
+
+  if (selection.kind === "content") {
+    const outlines = await Promise.all(
+      courseRefs.map(async (item) => {
+        try {
+          const structure = await courseStructure(item);
+          return {
+            ...structure.course,
+            modules: await outline(structure.modules),
+          };
+        } catch (error) {
+          if (error instanceof ContentError) return null;
+          throw error;
+        }
+      }),
+    );
+    return { kind: "content", reference, courses: [], trails: [], outlines };
   }
 
   if (selection.kind === "trail") {

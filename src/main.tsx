@@ -6,6 +6,7 @@ import { applyTheme, readTheme, themeKey } from "./settings/device-theme";
 import { snapshotRoute } from "./library/study-routes";
 
 const ImportPage = lazy(() => import("./library/ImportPage"));
+const DashboardPage = lazy(() => import("./dashboard/DashboardPage"));
 const CatalogPage = lazy(() => import("./catalog/CatalogPage"));
 const LibraryPage = lazy(() => import("./library/LibraryPage"));
 const QuizPage = lazy(() => import("./library/QuizPage"));
@@ -26,6 +27,7 @@ function App() {
             RepoAcademy
           </Link>
           <nav aria-label="Navegação principal">
+            <NavLink to="/dashboard">Meu aprendizado</NavLink>
             <NavLink to="/explorar" end>
               Explorar
             </NavLink>
@@ -45,6 +47,9 @@ function App() {
                 <>
                   <h1>RepoAcademy</h1>
                   <p>Aprendizagem guiada a partir de repositórios abertos.</p>
+                  <p>
+                    <Link to="/dashboard">Começar a estudar</Link>
+                  </p>
                   <Link to="/sobre">Sobre o projeto</Link>
                 </>
               }
@@ -55,6 +60,7 @@ function App() {
               path="/explorar/:provider/:repositoryId/:contentId"
               element={<CatalogPage />}
             />
+            <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/revisoes" element={<ReviewPage />} />
             <Route path="/revisoes/estudar" element={<ReviewPage study />} />
             <Route path="/configuracoes" element={<SettingsPage />} />
