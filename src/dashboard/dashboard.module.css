@@ -107,3 +107,32 @@
 .courses {
   padding-inline-start: 1.25rem;
 }
+
+.experience {
+  inline-size: 100%;
+  margin-block-start: 1rem;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.experience caption {
+  margin-block-end: 0.5rem;
+  text-align: start;
+  font-weight: 600;
+}
+
+.experience th,
+.experience td {
+  padding: 0.5rem 0.25rem;
+  border-block-start: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.experience meter {
+  display: block;
+  inline-size: min(100%, 12rem);
+  block-size: 0.5rem;
+  accent-color: var(--primary);
+}

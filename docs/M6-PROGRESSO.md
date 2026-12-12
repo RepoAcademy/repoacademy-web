@@ -25,4 +25,4 @@ Em cinco leituras locais no Chromium com 10.000 tentativas sintéticas, a consul
 
 ## Próximo marco
 
-M7 trata a validação da elegibilidade e atomicidade dos eventos de XP e a apresentação do total acumulado. A validação de M6 no preview hospedado segue pendente.
+M7 trata a validação da elegibilidade e atomicidade dos eventos de XP e a apresentação do total acumulado. M6 foi integrado pelo [PR #9](https://github.com/RepoAcademy/repoacademy-web/pull/9) em `725d90f`, com [CI pós-merge aprovado](https://github.com/RepoAcademy/repoacademy-web/actions/runs/48902631127). O [preview de `main`](https://repoacademy-rh3nbo553-samuel-0vs-projects.vercel.app/dashboard) ficou disponível. O acesso anônimo a `/dashboard` retornou HTTP 302 para autenticação. Os testes funcionais registrados acima foram executados localmente.

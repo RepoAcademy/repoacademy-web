@@ -1,6 +1,7 @@
 import { liveQuery } from "dexie";
 import { ContentError } from "../content/contracts";
-import type { LessonAdmission, LessonReward } from "./learning-contracts";
+import { lessonReward } from "../gamification/xp-policy";
+import type { LessonAdmission } from "./learning-contracts";
 import { bumpDataRevision, db, generationKey } from "./library-database";
 import { localStudy } from "./study-cache";
 
@@ -132,33 +133,9 @@ export function completeLesson(admission: LessonAdmission) {
       completedAt: occurredAt,
       recordVersion: (previous?.recordVersion ?? 0) + 1,
     });
-    const eventType = "lesson-first-completed";
-    const rewardKey = JSON.stringify([
-      eventType,
-      reference.provider,
-      reference.repositoryId,
-      reference.contentId,
-      courseId,
-      lessonId,
-    ]);
-    const award = (await db.xpEvents.get(rewardKey)) ? 0 : 10;
-    if (award) {
-      const event: LessonReward = {
-        rewardKey,
-        eventType,
-        amount: award,
-        occurredAt,
-        policyVersion: "1.0.0",
-        source: {
-          type: "lesson-completion",
-          snapshotKey,
-          courseId,
-          lessonId,
-          lessonRevision,
-        },
-      };
-      await db.xpEvents.add(event);
-    }
+    const event = lessonReward(reference, admission, occurredAt);
+    const award = (await db.xpEvents.get(event.rewardKey)) ? 0 : event.amount;
+    if (award) await db.xpEvents.add(event);
     await bumpDataRevision();
     return award;
   });
