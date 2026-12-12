@@ -2633,3 +2633,100 @@ test("protege o cache em uso e separa a limpeza da exclusão do histórico", asy
     360,
   );
 });
+
+test("oferece a próxima aula obrigatória e preserva a opção de rever a aula", async ({
+  page,
+}) => {
+  const { replacements } = await stubRepository(page);
+  await addOptionalLesson(replacements);
+  const modulePath = "modules/primeiros-passos.json";
+  const outline = JSON.parse(String(replacements.get(modulePath)));
+  outline.lessons.push({ id: "topologia", path: "lessons/topologia.json" });
+  replacements.set(modulePath, JSON.stringify(outline));
+  replacements.set(
+    "lessons/topologia.json",
+    JSON.stringify({
+      id: "topologia",
+      revision: 1,
+      title: "Topologia",
+      required: true,
+      content: "lessons/topologia.md",
+    }),
+  );
+  replacements.set("lessons/topologia.md", "# Topologia da rede");
+  await checkLibraryImport(page);
+  await page
+    .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+    .click();
+  await expect(
+    page.getByText("Conteúdo adicionado à biblioteca."),
+  ).toBeVisible();
+
+  await page.goto(lessonRoute());
+  await page.getByRole("button", { name: "Concluir aula" }).click();
+  await expect(page.getByText("Aula concluída. +10 XP")).toBeVisible();
+  const before = await learningRecords(page);
+
+  await page.goto("/dashboard");
+  await expect(
+    page.getByRole("link", { name: "Rever aula concluída", exact: true }),
+  ).toHaveAttribute("href", lessonRoute());
+  const next = page.getByRole("link", {
+    name: "Aula recomendada · Topologia",
+    exact: true,
+  });
+  await expect(next).toHaveAttribute("href", lessonRoute(sha, "topologia"));
+  expect(await learningRecords(page)).toEqual(before);
+
+  await page.evaluate(
+    (snapshot) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open("repoacademy");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const transaction = db.transaction("resourceCache", "readwrite");
+          transaction
+            .objectStore("resourceCache")
+            .delete([
+              JSON.stringify(["github", "123", "rede-de-exemplo", snapshot]),
+              "lessons/topologia.md",
+            ]);
+          transaction.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          transaction.onabort = () => {
+            db.close();
+            reject(transaction.error);
+          };
+        };
+      }),
+    sha,
+  );
+  await page.reload();
+  await page
+    .getByRole("link", {
+      name: "Recuperar aula recomendada · Topologia",
+      exact: true,
+    })
+    .click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Os arquivos desta revisão não estão disponíveis",
+  );
+  await page
+    .getByRole("button", { name: "Recuperar arquivos da revisão" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Topologia", exact: true, level: 1 }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Concluir aula" }).click();
+  await expect(page.getByText("Aula concluída. +10 XP")).toBeVisible();
+  await page.goto("/dashboard");
+  await expect(
+    page.getByText("2 de 2 aulas obrigatórias concluídas"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /aula recomendada/i }),
+  ).toHaveCount(0);
+});

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- O painel Meu aprendizado oferece a próxima aula obrigatória pendente do curso, com opção de rever a última aula concluída e de recuperar os arquivos da recomendação quando necessário.
 - O idealizador aprovou **Primeiros passos no RepoAcademy** como curso de referência do MVP em 10/12/2026. Escopo, especificação, roadmap e documentos correlatos registram a decisão e seu histórico.
 - O primeiro recorte do guia foi publicado em `RepoAcademy/course-repoacademy-guide` e importado no Chrome a partir do GitHub sem credenciais.
 - Preparados o template de autoria teórica e Leitura de mapas, segundo curso independente. O mesmo build os importou com respostas simuladas e importou o guia oficial diretamente do GitHub.

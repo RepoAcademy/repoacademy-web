@@ -28,8 +28,8 @@ No candidato local, o Chrome abriu o catálogo público em 360 px, confirmou o S
 | Critério | Evidência ou pendência |
 |---|---|
 | Integração e testes | O [PR #12](https://github.com/RepoAcademy/repoacademy-web/pull/12) integrou o candidato em `b8fe48d`, com [CI pós-merge aprovado](https://github.com/RepoAcademy/repoacademy-web/actions/runs/48928208485). Os 40 testes no Chrome passaram na branch do candidato. `npm run check` passou no SHA integrado usado no ensaio da trilha. |
-| Compatibilidade (AMVP017/HVA09) | Chrome 157 instalado e motores Firefox 159 e WebKit 27.2 do Playwright verificados no Linux. O recorte de nove cenários passou em cada um dos dois motores do Playwright. Faltam as duas versões estáveis por produto, Safari real, dispositivos móveis físicos e leitores de tela previstos na matriz. |
-| Avaliação com estudantes | Protocolo de cinco jornadas pronto. As sessões com 3 a 5 voluntários e o tratamento dos achados seguem pendentes. |
+| Compatibilidade (AMVP017/HVA09) | Chrome 157 instalado e motores Firefox 159 e WebKit 27.2 do Playwright verificados no Linux. O recorte de nove cenários passou em cada um dos dois motores do Playwright. O refinamento da retomada também foi exercitado no Chrome com janela em um notebook físico. Faltam as duas versões estáveis por produto, Safari real, dispositivos móveis físicos e leitores de tela previstos na matriz. |
+| Avaliação com estudantes | Protocolo de cinco jornadas pronto. A etapa está em espera até que haja 3 a 5 voluntários para as sessões. |
 | Curso oficial (AMVP005/018) | O guia 0.2.0 foi aprovado em curadoria e percorreu as quatro aulas pela recomendação pública do catálogo. Os schemas normativos complementares seguem pendentes. |
 | Segurança e privacidade | Proteção de `main` e canal privado verificados, aviso integrado e auditoria npm sem alertas. Faltam a validação do candidato hospedado e do player com tráfego real, a avaliação das obrigações de privacidade e provedores, e as evidências operacionais de mantenedores e incidentes. |
 | Origem e recuperação | A origem pública estável, o destino de promoção e a referência de recuperação precisam ser confirmados. Preservar a origem escolhida para manter acesso aos dados locais durante atualizações. |
@@ -59,6 +59,14 @@ A cada conclusão, a trilha passou a recomendar a próxima aula, na sequência:
 4. Gerencie versões na biblioteca.
 
 Ao reabrir a trilha em outra aba do mesmo perfil, a aplicação mostrou **4 de 4 aulas obrigatórias concluídas**. A retomada apontou para a quarta aula e o painel apresentou **40 XP**. A recomendação pública do catálogo agora aponta para o guia 0.2.0. A promoção do beta continua pendente.
+
+## Refinamento da retomada — 12/12/2026
+
+O [PR #13](https://github.com/RepoAcademy/repoacademy-web/pull/13) integrou o registro da validação do guia em `c521627`, com [CI pós-merge aprovado](https://github.com/RepoAcademy/repoacademy-web/actions/runs/48930355048). A partir desse merge, o fluxo **Continue seus estudos** do painel passou a oferecer a próxima aula obrigatória pendente do mesmo curso quando a aula mais recente está concluída. O estudante pode rever a aula concluída. Se a próxima aula estiver sem os arquivos locais, o painel oferece recuperação pela revisão salva. Ao concluir todas as obrigatórias, resta a opção de rever.
+
+O cenário automatizado no Chrome 157.0.8103.78 com janela, em um notebook Samsung 550XED com Ubuntu 24.04.4, confirmou o salto de uma aula opcional, a leitura do painel sem gravar progresso, a recuperação do Markdown ausente e a retirada da recomendação ao completar as obrigatórias. As sessões com estudantes, os ensaios em dispositivos móveis físicos e o Safari seguem pendentes.
+
+No mesmo Chrome, com janela de 360 px CSS, o ensaio importou o guia 0.2.0 pelo catálogo público e percorreu as quatro aulas usando as três recomendações do painel. Ao fim, a trilha mostrou **4 de 4 aulas obrigatórias concluídas**, e o painel registrou **40 XP** e a opção de rever a quarta aula. O navegador fez 17 requisições ao GitHub durante a descoberta e a importação, sem novas requisições após a importação. `npm run check` e os 41 testes da suíte E2E em Chromium passaram com o refinamento.
 
 ## Notas do beta preparadas para publicação
 
