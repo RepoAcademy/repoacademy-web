@@ -8,7 +8,7 @@ O RepoAcademy integra trilhas, atividades interativas, flashcards, repetição e
 
 ## Estado do projeto
 
-Planejamento documental de M0 concluído com 14 de 14 documentos aprovados. M1 a M7 foram integrados à `main`. M8 — Portabilidade dos dados foi validado localmente.
+Planejamento documental de M0 concluído com 14 de 14 documentos aprovados. M1 a M8 foram integrados à `main`. O [relatório de M9](docs/M9-RELATORIO.md) reúne as evidências e as pendências do primeiro candidato beta.
 
 - [Documentação de engenharia](docs/README.md)
 - [Termo de Abertura](docs/00-PROJECT-CHARTER.md)
@@ -33,4 +33,4 @@ Para verificar acesso direto e recarregamento de `/sobre`, instale o navegador c
 
 ## Licenciamento
 
-Política aprovada: MIT para software, schemas e ferramentas próprias; CC BY 4.0 para documentação pública da RACS e conteúdos educacionais autorais, conforme RA-DOC-007. A aplicação formal dos textos de licença por escopo e a verificação dos direitos ainda estão pendentes. A publicação do repositório não implica autorização automática para reutilização ou redistribuição.
+O [código da aplicação, scripts e testes](LICENSE) segue a licença MIT. O build inclui os avisos das dependências distribuídas. Os conteúdos educacionais autorais e a documentação pública da RACS seguem a política CC BY 4.0 conforme os avisos de cada repositório.

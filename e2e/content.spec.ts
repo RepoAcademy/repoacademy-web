@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import application from "../package.json" with { type: "json" };
 
 const address = "https://github.com/RepoAcademy/fixture";
 const repoApi = "https://api.github.com/repos/RepoAcademy/fixture";
@@ -15,7 +16,8 @@ const fixtures = join(
   "conformance/valid/curso-minimo",
 );
 const cors = { "access-control-allow-origin": "*" };
-const probe = "http://127.0.0.1:43174/e2e/fixtures/content.html";
+const fixturePort = Number(process.env.PLAYWRIGHT_PORT ?? 43173) + 1;
+const probe = `http://127.0.0.1:${fixturePort}/e2e/fixtures/content.html`;
 const files = [
   "repoacademy.json",
   "courses/fundamentos/course.json",
@@ -553,16 +555,14 @@ test("salva a posição, conclui em duas abas e concede XP uma vez entre versõe
   const opened = await learningRecords(page);
   expect(opened.progress.map((item) => item.status)).toEqual(["in-progress"]);
   expect(opened.rewards).toEqual([]);
-  await Promise.all([
-    conclude(page).click(),
-    conclude(other)
-      .click({ timeout: 1500 })
-      .catch(async () => {
-        await expect(
-          other.getByText("Aula concluída.", { exact: false }),
-        ).toBeVisible();
-      }),
-  ]);
+  const controls = await Promise.all(
+    [page, other].map((tab) => conclude(tab).elementHandle()),
+  );
+  await Promise.all(
+    controls.map((control) =>
+      control.evaluate((button: HTMLButtonElement) => button.click()),
+    ),
+  );
   for (const tab of [page, other])
     await expect(
       tab.getByText("Aula concluída.", { exact: false }),
@@ -1011,7 +1011,9 @@ test("aceita Markdown de 512 KiB e rejeita um byte além do limite", async ({
 test("quota do navegador reverte a importação e preserva a revisão já salva", async ({
   page,
   context,
+  browserName,
 }) => {
+  test.skip(browserName !== "chromium", "A cota nativa é controlada via CDP.");
   await page.addInitScript(() => {
     // Exercise the storage engine's limit independently of the application's estimate.
     navigator.storage.estimate = async () => ({});
@@ -2304,6 +2306,7 @@ test("exporta envelope RABF vazio e histórico local sem cache nem preferências
   expect(empty).toMatchObject({
     format: "repoacademy-backup",
     formatVersion: "1.0.0",
+    applicationVersion: application.version,
     data: { portablePreferences: {}, libraryEntries: [] },
   });
 

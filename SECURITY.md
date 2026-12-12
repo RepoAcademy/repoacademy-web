@@ -10,9 +10,7 @@ A política de suporte às versões será atualizada conforme a publicação das
 
 Solicitamos que vulnerabilidades de segurança não sejam divulgadas inicialmente em issues públicas, comentários ou pull requests.
 
-O canal principal planejado para comunicação privada é o recurso Private Vulnerability Reporting do GitHub, na aba Security do repositório oficial.
-
-A disponibilidade do canal será confirmada antes do lançamento público.
+Use o [formulário privado de vulnerabilidades do GitHub](https://github.com/RepoAcademy/repoacademy-web/security/advisories/new). É preciso estar autenticado no GitHub para enviar o relato.
 
 Ao reportar uma vulnerabilidade, inclua, quando possível:
 

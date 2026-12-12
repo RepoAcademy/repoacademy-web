@@ -27,6 +27,10 @@ const common = (name) => ({
 });
 const id = common("Identifier");
 const version = common("SemanticVersion");
+const applicationVersion = pattern(
+  "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$(?![\\s\\S])",
+  128,
+);
 const timestamp = integer(0, 8_640_000_000_000_000);
 const positive = integer(1);
 const flag = { type: "boolean" };
@@ -82,7 +86,7 @@ export const rabfSchema = {
     format: value("repoacademy-backup"),
     formatVersion: value("1.0.0"),
     exportedAt: timestamp,
-    applicationVersion: version,
+    applicationVersion,
     data: object({
       contentReferences: array(
         object({
