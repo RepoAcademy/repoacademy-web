@@ -10,8 +10,8 @@
 | Build | Node 24.20.0, npm 11.19.0, `npm ci` e `npm run build`; versão visível na página inicial e em Sobre |
 | SHA-256 do lockfile | `dc50ff19e32b6dd61ad3e0cf2a97059c964503b04dddb289bf945e4b73c10e65` |
 | Contratos | RACS 1.0.0 em `27f13e496673020090399bfc5f12c0a6fd8f1d5b` e RABF 1.0.0 |
-| Catálogo | `2bbd735ca117e6d3a30ac9eddc4f3b778a2e8cae` |
-| Curso oficial | Primeiros passos no RepoAcademy, `ee4ca800a5f5a6d429bb82858814621a2ea3a6d0` |
+| Catálogo | `19694f88503e690147f4324e09e457e88d79e71a` na revalidação da trilha pública |
+| Curso oficial | Primeiros passos no RepoAcademy 0.2.0, `890a682cc05c6d9eb2171f73cedef0d4516fb21e` |
 | Segundo conteúdo | Leitura de mapas, `7fedda543bb969a750e9a1f14f69dbeb32258cfe` |
 | Template teórico | `c90817c64b966cfc049eaf4124b1facacc57c305` |
 
@@ -30,7 +30,7 @@ No candidato local, o Chrome abriu o catálogo público em 360 px, confirmou o S
 | Integração e testes | O [PR #12](https://github.com/RepoAcademy/repoacademy-web/pull/12) integrou o candidato em `b8fe48d`, com [CI pós-merge aprovado](https://github.com/RepoAcademy/repoacademy-web/actions/runs/48928208485). Os 40 testes no Chrome passaram na branch do candidato. `npm run check` passou no SHA integrado usado no ensaio da trilha. |
 | Compatibilidade (AMVP017/HVA09) | Chrome 157 instalado e motores Firefox 159 e WebKit 27.2 do Playwright verificados no Linux. O recorte de nove cenários passou em cada um dos dois motores do Playwright. Faltam as duas versões estáveis por produto, Safari real, dispositivos móveis físicos e leitores de tela previstos na matriz. |
 | Avaliação com estudantes | Protocolo de cinco jornadas pronto. As sessões com 3 a 5 voluntários e o tratamento dos achados seguem pendentes. |
-| Curso oficial (AMVP005/018) | O guia 0.2.0 passou no percurso completo pela revisão candidata do catálogo. Faltam o aceite de curadoria, a conferência na branch pública do catálogo e os schemas normativos complementares. |
+| Curso oficial (AMVP005/018) | O guia 0.2.0 foi aprovado em curadoria e percorreu as quatro aulas pela recomendação pública do catálogo. Os schemas normativos complementares seguem pendentes. |
 | Segurança e privacidade | Proteção de `main` e canal privado verificados, aviso integrado e auditoria npm sem alertas. Faltam a validação do candidato hospedado e do player com tráfego real, a avaliação das obrigações de privacidade e provedores, e as evidências operacionais de mantenedores e incidentes. |
 | Origem e recuperação | A origem pública estável, o destino de promoção e a referência de recuperação precisam ser confirmados. Preservar a origem escolhida para manter acesso aos dados locais durante atualizações. |
 | AMVP020 | Reservado para verificação após promoção autorizada. |
@@ -41,15 +41,15 @@ Com as pendências fechadas, registrar responsável, SHA integrado, identificaç
 
 A versão educacional 0.2.0 adiciona a trilha **Primeiros passos no RepoAcademy** ao curso existente. O diff preserva os arquivos e as revisões das quatro aulas, os dois módulos e a ordem original. O manifesto, a trilha e a hierarquia passaram nos validadores RACS 1.0.0. O verificador do catálogo confirmou os metadados com o manifesto publicado pelo SHA candidato.
 
-O CI do catálogo passou na segunda tentativa. A primeira recebeu HTTP 403 do GitHub na consulta anônima da origem. [Validação do catálogo](https://github.com/RepoAcademy/repoacademy-catalog/actions/runs/48928882258)
+O ensaio preliminar usou o catálogo candidato `54b4ba8`, selecionado ao resolver a referência Git do catálogo. O idealizador aprovou a curadoria em 12/12/2026. O guia foi integrado primeiro e o merge preservou o SHA verificado. O catálogo registrou o aceite e foi integrado em seguida. O [CI pós-merge do catálogo](https://github.com/RepoAcademy/repoacademy-catalog/actions/runs/48929368156) passou.
 
 | Artefato | Revisão exercitada |
 |---|---|
 | Aplicativo | `b8fe48df1eeb5fb85afe62ef6ce36a13e226056e` na `main` |
 | Guia 0.2.0 | `890a682cc05c6d9eb2171f73cedef0d4516fb21e` · [PR do guia](https://github.com/RepoAcademy/course-repoacademy-guide/pull/1) |
-| Catálogo 1.0.0 | `54b4ba8e85b4d09817317c3c2e15c4bad6150792` · [PR de curadoria](https://github.com/RepoAcademy/repoacademy-catalog/pull/1) |
+| Catálogo público 1.0.0 | `19694f88503e690147f4324e09e457e88d79e71a` · [PR de curadoria](https://github.com/RepoAcademy/repoacademy-catalog/pull/1) |
 
-Em perfil limpo do Chrome 157.0.8103.78, a 360 px CSS, o percurso começou em Explorar e usou **Verificar curso recomendado**. O ensaio selecionou o SHA candidato na resolução da referência Git do catálogo. O arquivo real do catálogo e todos os arquivos do guia foram baixados do GitHub pelos SHAs acima. Foram observadas 17 requisições a GitHub, com ausência de cookies, autorização e referenciador. Depois de importar, o navegador acessou a trilha e o painel a partir dos dados locais.
+Em perfil limpo do Chrome 157.0.8103.78, a 360 px CSS, o percurso começou em Explorar e usou **Verificar curso recomendado**. O aplicativo resolveu a branch pública do catálogo sem interceptação de rede. O arquivo do catálogo e os arquivos do guia foram baixados do GitHub pelos SHAs acima. Foram observadas 17 requisições a GitHub, com ausência de cookies, autorização e referenciador. Depois de importar, o navegador acessou a trilha e o painel a partir dos dados locais.
 
 A cada conclusão, a trilha passou a recomendar a próxima aula, na sequência:
 
@@ -58,7 +58,7 @@ A cada conclusão, a trilha passou a recomendar a próxima aula, na sequência:
 3. Abra um curso e percorra as aulas.
 4. Gerencie versões na biblioteca.
 
-Ao reabrir a trilha em outra aba do mesmo perfil, a aplicação mostrou **4 de 4 aulas obrigatórias concluídas**. A retomada apontou para a quarta aula e o painel apresentou **40 XP**. O catálogo público continua com o SHA anterior até o aceite da nova revisão. A conferência final deve ser repetida sem substituir a referência Git quando os dois PRs estiverem integrados.
+Ao reabrir a trilha em outra aba do mesmo perfil, a aplicação mostrou **4 de 4 aulas obrigatórias concluídas**. A retomada apontou para a quarta aula e o painel apresentou **40 XP**. A recomendação pública do catálogo agora aponta para o guia 0.2.0. A promoção do beta continua pendente.
 
 ## Notas do beta preparadas para publicação
 

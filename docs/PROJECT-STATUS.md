@@ -2,7 +2,7 @@
 
 Atualização: 12/12/2026
 
-- Fase: M9 — Candidato integrado à `main`. Trilha do guia 0.2.0 validada no catálogo candidato e aguardando curadoria. A decisão QG004 e a promoção pública seguem pendentes.
+- Fase: M9 — Candidato integrado à `main`. Trilha do guia 0.2.0 integrada e validada pelo catálogo público. A decisão QG004 e a promoção pública seguem pendentes.
 - M0.1: TAP aprovado pelo idealizador (27/11/2026).
 - M0.2: Visão do Produto aprovada pelo idealizador (27/11/2026).
 - M0.3: Engenharia de Requisitos (RA-DOC-003 v1.0.0) aprovada pelo idealizador (05/12/2026). Versão vigente v1.1.1.
