@@ -1,3 +1,5 @@
+import { liveQuery } from "dexie";
+import { cacheLock } from "./cache-in-use";
 import { ContentError } from "../content/contracts";
 import type {
   InspectedResource,
@@ -218,4 +220,44 @@ export async function writeCache(batch: CacheBatch, budget: Budget) {
       value: Math.max(0, next - freed),
     }),
   ]);
+}
+
+export function observeCacheSize() {
+  return liveQuery(async () => {
+    const bytes = await db.systemMetadata.get(cacheSizeKey);
+    return typeof bytes?.value === "number" ? bytes.value : 0;
+  });
+}
+
+export async function clearDownloadedCache() {
+  if (!navigator.locks) {
+    throw new ContentError(
+      "CACHE-LOCK",
+      "Este navegador não permite verificar se o cache está em uso em outra aba.",
+    );
+  }
+  return navigator.locks.request(
+    cacheLock,
+    { ifAvailable: true },
+    async (lock) => {
+      if (!lock) {
+        throw new ContentError(
+          "CACHE-IN-USE",
+          "Feche as telas de estudo ou revisão em outras abas antes de limpar o cache.",
+        );
+      }
+      await db.transaction(
+        "rw",
+        [...cacheTables, db.catalogCache],
+        async () => {
+          await Promise.all([
+            db.manifestCache.clear(),
+            db.resourceCache.clear(),
+            db.catalogCache.clear(),
+            db.systemMetadata.put({ key: cacheSizeKey, value: 0 }),
+          ]);
+        },
+      );
+    },
+  );
 }

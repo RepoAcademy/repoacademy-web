@@ -2503,3 +2503,130 @@ test("rejeita backup inválido e restauração obsoleta e reverte falha de escri
     JSON.parse(empty).data,
   );
 });
+
+test("protege o cache em uso e separa a limpeza da exclusão do histórico", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await stubRepository(page);
+  await checkLibraryImport(page);
+  await page
+    .getByRole("button", { name: "Adicionar à biblioteca", exact: true })
+    .click();
+  await expect(
+    page.getByText("Conteúdo adicionado à biblioteca."),
+  ).toBeVisible();
+  await page.goto("/configuracoes");
+  await page.getByLabel("Tema visual").selectOption("dark");
+
+  const studying = await context.newPage();
+  await studying.goto(lessonRoute());
+  await studying.getByRole("button", { name: "Concluir aula" }).click();
+  await expect(studying.getByText("Aula concluída. +10 XP")).toBeVisible();
+  await page.goto("/configuracoes/backup");
+  const backup = await downloadStudyBackup(page);
+  const before = JSON.parse(backup).data;
+
+  await page.goto("/configuracoes/armazenamento");
+  const cleanup = page.getByRole("button", {
+    name: "Limpar cache",
+    exact: true,
+  });
+  await cleanup.click();
+  const cacheDialog = page.getByRole("alertdialog", { name: /Limpar o cache/ });
+  await expect(
+    cacheDialog.getByRole("button", { name: "Cancelar" }),
+  ).toBeFocused();
+  await cacheDialog.getByRole("button", { name: "Confirmar limpeza" }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Feche as telas de estudo",
+  );
+  await studying.close();
+  await cleanup.click();
+  await cacheDialog.getByRole("button", { name: "Confirmar limpeza" }).click();
+  await expect(page.getByText("Cache limpo.", { exact: false })).toBeVisible();
+  await page.goto("/configuracoes/backup");
+  expect(JSON.parse(await downloadStudyBackup(page)).data).toEqual(before);
+  await page.goto(lessonRoute());
+  await expect(page.getByRole("alert")).toContainText(
+    "Os arquivos desta revisão não estão disponíveis",
+  );
+  await page
+    .getByRole("button", { name: "Recuperar arquivos da revisão" })
+    .click();
+  await expect(
+    page.getByText("Aula concluída.", { exact: true }),
+  ).toBeVisible();
+
+  const oldLibrary = await context.newPage();
+  await oldLibrary.goto("/biblioteca");
+  await oldLibrary
+    .getByRole("button", { name: "Remover da biblioteca" })
+    .click();
+  await page.goto("/configuracoes/backup");
+  await selectStudyBackup(page, backup);
+  await page.getByRole("button", { name: "Confirmar substituição" }).click();
+  await expect(page.getByText(/Backup restaurado/)).toBeVisible();
+  await oldLibrary.getByRole("button", { name: "Confirmar remoção" }).click();
+  await expect(oldLibrary.getByRole("alert")).toContainText(
+    "A biblioteca mudou",
+  );
+  await oldLibrary.close();
+
+  const cacheRecords = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((resolve, reject) => {
+          const request = indexedDB.open("repoacademy");
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const db = request.result;
+            const tx = db.transaction("resourceCache");
+            const count = tx.objectStore("resourceCache").count();
+            tx.oncomplete = () => {
+              db.close();
+              resolve(count.result);
+            };
+            tx.onabort = () => {
+              db.close();
+              reject(tx.error);
+            };
+          };
+        }),
+    );
+  const retained = await cacheRecords();
+  expect(retained).toBeGreaterThan(0);
+  await page.goto("/configuracoes/dados");
+  const remove = page.getByRole("button", {
+    name: "Excluir dados de estudo",
+    exact: true,
+  });
+  const deleteDialog = page.getByRole("alertdialog", {
+    name: /Excluir todos os dados/,
+  });
+  await remove.click();
+  await expect(
+    deleteDialog.getByRole("button", { name: "Cancelar" }),
+  ).toBeFocused();
+  await deleteDialog.getByRole("button", { name: "Cancelar" }).click();
+  await expect(remove).toBeFocused();
+  expect((await learningRecords(page)).rewards).toHaveLength(1);
+  await remove.click();
+  await deleteDialog
+    .getByRole("button", { name: "Confirmar exclusão" })
+    .click();
+  await expect(
+    page.getByText("Dados de estudo excluídos deste navegador."),
+  ).toBeVisible();
+  expect(await cacheRecords()).toBe(retained);
+  expect((await learningRecords(page)).rewards).toEqual([]);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.goto("/configuracoes/backup");
+  expect(
+    JSON.parse(await downloadStudyBackup(page)).data.libraryEntries,
+  ).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  );
+});

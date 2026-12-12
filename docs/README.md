@@ -34,3 +34,5 @@ O [relatório de M5 — Flashcards e repetição espaçada](M5-FLASHCARDS.md) re
 O [relatório de M6 — Progresso e estatísticas básicas](M6-PROGRESSO.md) registra as regras dos indicadores, o painel e a verificação contra um histórico conhecido.
 
 O [relatório de M7 — Gamificação básica](M7-GAMIFICACAO.md) registra a política de XP, as verificações de atomicidade e a experiência no painel.
+
+O [relatório de M8 — Portabilidade dos dados](M8-PORTABILIDADE.md) registra a exportação RABF, a restauração em outro perfil e a gestão do armazenamento.

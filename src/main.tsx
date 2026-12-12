@@ -1,8 +1,10 @@
 import { lazy, StrictMode, Suspense } from "react";
+import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router";
 import styles from "./app.module.css";
 import { applyTheme, readTheme, themeKey } from "./settings/device-theme";
+import { useStudyCacheLock } from "./library/cache-in-use";
 import { snapshotRoute } from "./library/study-routes";
 
 const ImportPage = lazy(() => import("./library/ImportPage"));
@@ -14,7 +16,14 @@ const ReviewPage = lazy(() => import("./review/ReviewPage"));
 const StudyPage = lazy(() => import("./library/StudyPage"));
 
 const BackupPage = lazy(() => import("./settings/BackupPage"));
+const StoragePage = lazy(() => import("./settings/StoragePage"));
+const StudyDataPage = lazy(() => import("./settings/StudyDataPage"));
 const SettingsPage = lazy(() => import("./settings/SettingsPage"));
+
+function StudyCacheInUse({ children }: { children: ReactNode }) {
+  const ready = useStudyCacheLock();
+  return ready ? children : <p role="status">Preparando arquivos de estudo…</p>;
+}
 
 function App() {
   return (
@@ -63,35 +72,85 @@ function App() {
             />
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/revisoes" element={<ReviewPage />} />
-            <Route path="/revisoes/estudar" element={<ReviewPage study />} />
+            <Route
+              path="/revisoes/estudar"
+              element={
+                <StudyCacheInUse>
+                  <ReviewPage study />
+                </StudyCacheInUse>
+              }
+            />
             <Route path="/configuracoes/backup" element={<BackupPage />} />
+            <Route
+              path="/configuracoes/armazenamento"
+              element={<StoragePage />}
+            />
+            <Route path="/configuracoes/dados" element={<StudyDataPage />} />
             <Route path="/configuracoes" element={<SettingsPage />} />
             <Route path="/biblioteca" element={<LibraryPage />} />
-            <Route path={snapshotRoute} element={<StudyPage />} />
+            <Route
+              path={snapshotRoute}
+              element={
+                <StudyCacheInUse>
+                  <StudyPage />
+                </StudyCacheInUse>
+              }
+            />
             <Route
               path={`${snapshotRoute}/trilhas/:trailId`}
-              element={<StudyPage />}
+              element={
+                <StudyCacheInUse>
+                  <StudyPage />
+                </StudyCacheInUse>
+              }
             />
             <Route
               path={`${snapshotRoute}/cursos/:courseId`}
-              element={<StudyPage />}
+              element={
+                <StudyCacheInUse>
+                  <StudyPage />
+                </StudyCacheInUse>
+              }
             />
             <Route
               path={`${snapshotRoute}/cursos/:courseId/aulas/:lessonId`}
-              element={<StudyPage />}
+              element={
+                <StudyCacheInUse>
+                  <StudyPage />
+                </StudyCacheInUse>
+              }
             />
             <Route
               path={`${snapshotRoute}/cursos/:courseId/aulas/:lessonId/atividades/:activityId`}
-              element={<StudyPage />}
+              element={
+                <StudyCacheInUse>
+                  <StudyPage />
+                </StudyCacheInUse>
+              }
             />
             <Route
               path={`${snapshotRoute}/cursos/:courseId/aulas/:lessonId/flashcards`}
-              element={<StudyPage flashcards />}
+              element={
+                <StudyCacheInUse>
+                  <StudyPage flashcards />
+                </StudyCacheInUse>
+              }
             />
-            <Route path="/questionarios/:sessionId" element={<QuizPage />} />
+            <Route
+              path="/questionarios/:sessionId"
+              element={
+                <StudyCacheInUse>
+                  <QuizPage />
+                </StudyCacheInUse>
+              }
+            />
             <Route
               path="/questionarios/:sessionId/resultado"
-              element={<QuizPage resultPage />}
+              element={
+                <StudyCacheInUse>
+                  <QuizPage resultPage />
+                </StudyCacheInUse>
+              }
             />
             <Route
               path="/sobre"

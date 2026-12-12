@@ -256,3 +256,25 @@ export async function prepareRestore(file: File) {
     filename: file.name,
   };
 }
+
+export function deleteStudyData(expected: DataVersion) {
+  return db.transaction(
+    "rw",
+    [...portableTables, db.systemMetadata],
+    async () => {
+      await requireDataVersion(expected);
+      await resetPortableData();
+    },
+  );
+}
+
+const lastExportKey = "lastBackupExportAt";
+
+export async function readLastBackupExport() {
+  const record = await db.systemMetadata.get(lastExportKey);
+  return typeof record?.value === "number" ? record.value : undefined;
+}
+
+export function noteBackupExport(exportedAt: number) {
+  return db.systemMetadata.put({ key: lastExportKey, value: exportedAt });
+}

@@ -1,7 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { BackupError } from "../backup/backup-contract";
-import { createBackup } from "../backup/backup-store";
+import {
+  createBackup,
+  noteBackupExport,
+  readLastBackupExport,
+} from "../backup/backup-store";
 import styles from "../library/study.module.css";
 import { RestoreBackup } from "./RestoreBackup";
 
@@ -10,6 +14,12 @@ export function BackupDownload() {
   const [working, setWorking] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [lastExport, setLastExport] = useState<number>();
+  useEffect(() => {
+    void readLastBackupExport()
+      .then(setLastExport)
+      .catch(() => undefined);
+  }, []);
 
   async function download() {
     if (busy.current) return;
@@ -18,7 +28,7 @@ export function BackupDownload() {
     setStatus("");
     setError("");
     try {
-      const { blob, filename } = await createBackup();
+      const { blob, filename, exportedAt } = await createBackup();
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -33,6 +43,8 @@ export function BackupDownload() {
       setStatus(
         `Arquivo disponibilizado para download. ${filename} · ${size} KiB.`,
       );
+      setLastExport(exportedAt);
+      void noteBackupExport(exportedAt).catch(() => undefined);
     } catch (failure) {
       setError(
         failure instanceof BackupError
@@ -61,6 +73,12 @@ export function BackupDownload() {
       </button>
       {working && <p role="status">Preparando backup…</p>}
       {status && <p role="status">{status}</p>}
+      {lastExport !== undefined && (
+        <p>
+          Última exportação disponibilizada em{" "}
+          {new Date(lastExport).toLocaleString("pt-BR")}.
+        </p>
+      )}
       {error && <p role="alert">{error}</p>}
     </>
   );

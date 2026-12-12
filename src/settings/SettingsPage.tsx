@@ -44,8 +44,20 @@ export default function SettingsPage() {
         </p>
       )}
       <p>
-        <Link to="/configuracoes/backup">Backup dos estudos</Link>
+        O histórico fica neste navegador e neste endereço. A aplicação não
+        sincroniza seus dados entre dispositivos.
       </p>
+      <ul>
+        <li>
+          <Link to="/configuracoes/backup">Backup dos estudos</Link>
+        </li>
+        <li>
+          <Link to="/configuracoes/armazenamento">Armazenamento e cache</Link>
+        </li>
+        <li>
+          <Link to="/configuracoes/dados">Dados de estudo</Link>
+        </li>
+      </ul>
     </section>
   );
 }

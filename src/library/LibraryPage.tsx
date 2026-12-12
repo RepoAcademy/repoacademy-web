@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ContentError } from "../content/contracts";
-import type { LibraryEntry, LibraryItem } from "./contracts";
+import type { LibraryItem } from "./contracts";
 import { library } from "./indexed-library";
 import { snapshotPath } from "./study-routes";
 import styles from "./library.module.css";
@@ -9,22 +9,23 @@ import styles from "./library.module.css";
 export default function LibraryPage() {
   const [items, setItems] = useState<LibraryItem[] | null>(null);
   const [readFailed, setReadFailed] = useState(false);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<LibraryItem | null>(null);
   const [writing, setWriting] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => library.observe(setItems, () => setReadFailed(true)), []);
 
-  async function remove(entry: LibraryEntry) {
+  async function remove(item: LibraryItem) {
     setWriting(true);
     setError("");
     setStatus("");
     try {
-      await library.remove(entry);
+      await library.remove(item.entry, item.generation);
       setSelected(null);
       setStatus("Conteúdo removido da biblioteca.");
     } catch (error) {
+      setSelected(null);
       setError(
         error instanceof ContentError
           ? error.message
@@ -66,18 +67,20 @@ export default function LibraryPage() {
         {active?.length === 0 && <p>Sua biblioteca está vazia.</p>}
         {active && active.length > 0 && (
           <ul className={styles.catalog} aria-label="Conteúdos ativos">
-            {active.map(({ reference, entry }) => (
-              <li key={entry.snapshotKey} className={styles.item}>
+            {active.map((item) => (
+              <li key={item.entry.snapshotKey} className={styles.item}>
                 <h2>
-                  <Link to={snapshotPath(reference)}>{reference.title}</Link>
+                  <Link to={snapshotPath(item.reference)}>
+                    {item.reference.title}
+                  </Link>
                 </h2>
-                <p>{reference.description}</p>
+                <p>{item.reference.description}</p>
                 <p className={styles.meta}>
-                  {reference.owner}/{reference.repository} · Versão{" "}
-                  {reference.contentVersion} ·{" "}
-                  <code>{reference.commitSha.slice(0, 12)}</code>
+                  {item.reference.owner}/{item.reference.repository} · Versão{" "}
+                  {item.reference.contentVersion} ·{" "}
+                  <code>{item.reference.commitSha.slice(0, 12)}</code>
                 </p>
-                {selected === entry.snapshotKey ? (
+                {selected?.entry.snapshotKey === item.entry.snapshotKey ? (
                   <div>
                     <p>Remover esta versão da biblioteca?</p>
                     <div className={styles.actions}>
@@ -85,7 +88,7 @@ export default function LibraryPage() {
                         type="button"
                         className={styles.secondary}
                         disabled={writing}
-                        onClick={() => void remove(entry)}
+                        onClick={() => void remove(selected)}
                       >
                         Confirmar remoção
                       </button>
@@ -104,7 +107,7 @@ export default function LibraryPage() {
                     type="button"
                     className={styles.secondary}
                     disabled={writing}
-                    onClick={() => setSelected(entry.snapshotKey)}
+                    onClick={() => setSelected(item)}
                   >
                     Remover da biblioteca
                   </button>
