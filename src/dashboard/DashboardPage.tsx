@@ -4,6 +4,7 @@ import { coursePath, quizPath, snapshotPath } from "../library/study-routes";
 import { reviewPath } from "../review/review-routes";
 import { summarizeReviewSchedule } from "./dashboard-metrics";
 import { observeDashboard } from "./dashboard-store";
+import ExperiencePanel from "./ExperiencePanel";
 import styles from "./dashboard.module.css";
 
 type Dashboard = NonNullable<
@@ -255,6 +256,7 @@ export default function DashboardPage() {
               </p>
             )}
           </section>
+          <ExperiencePanel />
         </>
       )}
     </div>

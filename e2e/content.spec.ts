@@ -2219,3 +2219,65 @@ test("recompensa uma única revisão regular entre dois snapshots da mesma orige
   );
   expect(rewardNotes.reduce((total, count) => total + count, 0)).toBe(1);
 });
+
+test("acompanha a experiência entre abas e preserva o saldo após remover o conteúdo", async ({
+  page,
+  context,
+}) => {
+  const now = Date.parse("2026-12-11T12:00:00Z");
+  const panel = await context.newPage();
+  await panel.setViewportSize({ width: 360, height: 780 });
+  await panel.goto("/dashboard");
+  const experience = panel.getByRole("region", {
+    name: "Experiência",
+    exact: true,
+  });
+  const amounts = experience.getByRole("definition");
+  await expect(amounts).toHaveText(["0 XP", "0 XP", "0 XP"]);
+  await expect(experience.getByText(/Conclua uma aula/)).toBeVisible();
+  await expect(experience.getByRole("table")).toHaveCount(0);
+
+  await page.clock.setFixedTime(now);
+  await installCards(page);
+  await page.goto(lessonRoute());
+  await page.getByRole("button", { name: "Concluir aula" }).click();
+  await expect(
+    page.getByText("Aula concluída. +10 XP", { exact: true }),
+  ).toBeVisible();
+  await expect(amounts).toHaveText(["10 XP", "10 XP", "0 XP"]);
+
+  await page.getByRole("link", { name: "Abrir cartões da aula" }).click();
+  await page.getByRole("button", { name: "Estudar cartões novos" }).click();
+  await page.getByRole("button", { name: "Revelar verso" }).click();
+  await page.getByRole("button", { name: "Fácil", exact: true }).click();
+  await expect(page.getByText(/Avaliação salva/)).toBeVisible();
+  const first = await cardRecords(page);
+  expect(first.xp).toBe(1);
+  await expect(amounts).toHaveText(["10 XP", "10 XP", "0 XP"]);
+
+  await page.clock.setFixedTime(first.dueAt);
+  await page.goto("/revisoes/estudar");
+  await page.getByRole("button", { name: "Revelar verso" }).click();
+  await page.getByRole("button", { name: "Bom", exact: true }).click();
+  await expect(page.getByText(/\+5 XP/)).toBeVisible();
+  await expect(amounts).toHaveText(["15 XP", "10 XP", "5 XP"]);
+  const history = experience.getByRole("table", { name: /Evolução de XP/ });
+  await expect(history.getByRole("cell")).toHaveText([
+    "+10 XP",
+    "10 XP",
+    "+5 XP",
+    "15 XP",
+  ]);
+  expect(await panel.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    360,
+  );
+
+  await page.goto("/biblioteca");
+  await page.getByRole("button", { name: "Remover da biblioteca" }).click();
+  await page.getByRole("button", { name: "Confirmar remoção" }).click();
+  await expect(panel.getByText(/Você não tem conteúdos ativos/)).toBeVisible();
+  await expect(amounts).toHaveText(["15 XP", "10 XP", "5 XP"]);
+  await panel.reload();
+  await expect(amounts).toHaveText(["15 XP", "10 XP", "5 XP"]);
+  await expect(history.getByRole("row")).toHaveCount(3);
+});

@@ -8,7 +8,7 @@ O RepoAcademy integra trilhas, atividades interativas, flashcards, repetição e
 
 ## Estado do projeto
 
-Planejamento documental de M0 concluído com 14 de 14 documentos aprovados. M1 a M5 foram integrados à `main`. M6 — Progresso e estatísticas básicas foi validado localmente.
+Planejamento documental de M0 concluído com 14 de 14 documentos aprovados. M1 a M6 foram integrados à `main`. M7 — Gamificação básica foi validado localmente.
 
 - [Documentação de engenharia](docs/README.md)
 - [Termo de Abertura](docs/00-PROJECT-CHARTER.md)
