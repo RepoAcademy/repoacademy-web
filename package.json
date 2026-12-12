@@ -14,6 +14,7 @@
     "dev": "vite",
     "prebuild": "npm run build:racs",
     "build": "vite build",
+    "postbuild": "node scripts/build-notices.mjs",
     "build:content-test": "npm run build:racs && vite build --config e2e/vite.content.config.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

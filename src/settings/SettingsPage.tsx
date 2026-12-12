@@ -57,6 +57,9 @@ export default function SettingsPage() {
         <li>
           <Link to="/configuracoes/dados">Dados de estudo</Link>
         </li>
+        <li>
+          <Link to="/privacidade">Privacidade</Link>
+        </li>
       </ul>
     </section>
   );

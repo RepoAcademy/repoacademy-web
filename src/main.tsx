@@ -15,6 +15,7 @@ const QuizPage = lazy(() => import("./library/QuizPage"));
 const ReviewPage = lazy(() => import("./review/ReviewPage"));
 const StudyPage = lazy(() => import("./library/StudyPage"));
 
+const PrivacyPage = lazy(() => import("./settings/PrivacyPage"));
 const BackupPage = lazy(() => import("./settings/BackupPage"));
 const StoragePage = lazy(() => import("./settings/StoragePage"));
 const StudyDataPage = lazy(() => import("./settings/StudyDataPage"));
@@ -152,6 +153,7 @@ function App() {
                 </StudyCacheInUse>
               }
             />
+            <Route path="/privacidade" element={<PrivacyPage />} />
             <Route
               path="/sobre"
               element={
@@ -161,6 +163,16 @@ function App() {
                     Uma plataforma de estudo com conteúdo aberto e acesso sem
                     cadastro.
                   </p>
+                  <ul>
+                    <li>
+                      <Link to="/privacidade">Privacidade</Link>
+                    </li>
+                    <li>
+                      <a href="/assets/THIRD-PARTY-NOTICES.txt">
+                        Licenças e avisos de terceiros
+                      </a>
+                    </li>
+                  </ul>
                   <Link to="/">Voltar ao início</Link>
                 </>
               }

@@ -33,4 +33,4 @@ Para verificar acesso direto e recarregamento de `/sobre`, instale o navegador c
 
 ## Licenciamento
 
-Política aprovada: MIT para software, schemas e ferramentas próprias; CC BY 4.0 para documentação pública da RACS e conteúdos educacionais autorais, conforme RA-DOC-007. A aplicação formal dos textos de licença por escopo e a verificação dos direitos ainda estão pendentes. A publicação do repositório não implica autorização automática para reutilização ou redistribuição.
+O [código da aplicação, scripts e testes](LICENSE) segue a licença MIT. O build inclui os avisos das dependências distribuídas. Os conteúdos educacionais autorais e a documentação pública da RACS seguem a política CC BY 4.0 conforme os avisos de cada repositório.
