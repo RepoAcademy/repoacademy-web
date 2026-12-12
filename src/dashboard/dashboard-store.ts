@@ -140,6 +140,7 @@ function readDashboard() {
       positions.sort((a, b) => b.updatedAt - a.updatedAt);
       const positioned = positions[0];
       let continuation;
+      let nextLesson;
       for (const position of positions) {
         const reference = referenceByKey.get(position.snapshotKey);
         if (!reference) continue;
@@ -152,19 +153,46 @@ function readDashboard() {
         const item = available.lesson;
         const saved = progressBySnapshot
           .get(position.snapshotKey)
-          ?.get(position.courseId)
-          ?.get(position.lessonId);
+          ?.get(position.courseId);
+        const base = snapshotPath(reference);
+        const completed =
+          lessonStatus(item, saved?.get(position.lessonId)) === "completed";
         continuation = {
-          to: lessonPath(
-            snapshotPath(reference),
-            position.courseId,
-            position.lessonId,
-          ),
+          to: lessonPath(base, position.courseId, position.lessonId),
           title: item.title,
-          completed: lessonStatus(item, saved) === "completed",
+          completed,
           isMostRecent: position === positioned,
           contentTitle: reference.title,
         };
+        if (completed && position === positioned) {
+          const course = contents
+            .find(
+              ({ reference }) => reference.snapshotKey === position.snapshotKey,
+            )
+            ?.courses.find(({ id }) => id === position.courseId);
+          const lessons = course?.lessons ?? [];
+          const current = lessons.findIndex(({ id }) => id === item.id);
+          if (current >= 0) {
+            const pending = (lesson: (typeof lessons)[number]) =>
+              lesson.required &&
+              lessonStatus(lesson, saved?.get(lesson.id)) !== "completed";
+            const lesson =
+              lessons.slice(current + 1).find(pending) ??
+              lessons.slice(0, current).find(pending);
+            if (lesson) {
+              const available = await readAvailableLesson(
+                reference,
+                position.courseId,
+                lesson.id,
+              );
+              nextLesson = {
+                to: lessonPath(base, position.courseId, lesson.id),
+                title: lesson.title,
+                available: Boolean(available),
+              };
+            }
+          }
+        }
         break;
       }
       const latestUnavailable = Boolean(
@@ -222,6 +250,7 @@ function readDashboard() {
       return {
         contents,
         continuation,
+        nextLesson,
         latestUnavailable,
         recommendation,
         quizzes,

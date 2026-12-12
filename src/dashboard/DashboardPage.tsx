@@ -68,8 +68,13 @@ function ReviewSummary({ queue }: { queue: Dashboard["queue"] }) {
 }
 
 function Continuation({ dashboard }: { dashboard: Dashboard }) {
-  const { continuation, latestUnavailable, recommendation, hasHistory } =
-    dashboard;
+  const {
+    continuation,
+    nextLesson,
+    latestUnavailable,
+    recommendation,
+    hasHistory,
+  } = dashboard;
   return (
     <section className={styles.panel} aria-labelledby="dashboard-continue">
       <h2 id="dashboard-continue">Continue seus estudos</h2>
@@ -83,13 +88,31 @@ function Continuation({ dashboard }: { dashboard: Dashboard }) {
         <>
           <p className={styles.itemTitle}>{continuation.title}</p>
           <p className={styles.meta}>{continuation.contentTitle}</p>
-          <Link className={styles.action} to={continuation.to}>
-            {continuation.completed
-              ? "Rever aula concluída"
-              : continuation.isMostRecent
-                ? "Continuar aula"
-                : "Abrir aula anterior disponível"}
-          </Link>
+          <ul className={styles.actions}>
+            {nextLesson && (
+              <li>
+                <Link className={styles.action} to={nextLesson.to}>
+                  {nextLesson.available
+                    ? "Aula recomendada"
+                    : "Recuperar aula recomendada"}
+                  {" · "}
+                  {nextLesson.title}
+                </Link>
+              </li>
+            )}
+            <li>
+              <Link
+                className={nextLesson ? undefined : styles.action}
+                to={continuation.to}
+              >
+                {continuation.completed
+                  ? "Rever aula concluída"
+                  : continuation.isMostRecent
+                    ? "Continuar aula"
+                    : "Abrir aula anterior disponível"}
+              </Link>
+            </li>
+          </ul>
         </>
       ) : recommendation ? (
         <Link className={styles.action} to={recommendation.to}>
