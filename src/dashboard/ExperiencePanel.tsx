@@ -86,7 +86,10 @@ export default function ExperiencePanel() {
   }, []);
 
   return (
-    <section className={styles.panel} aria-labelledby="dashboard-experience">
+    <section
+      className={`${styles.panel} ${styles.xpPanel}`}
+      aria-labelledby="dashboard-experience"
+    >
       <h2 id="dashboard-experience">Experiência</h2>
       {readFailed ? (
         <p role="alert">Não foi possível consultar o XP salvo.</p>

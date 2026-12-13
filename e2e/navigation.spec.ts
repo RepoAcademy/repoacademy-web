@@ -67,3 +67,33 @@ test("identifica a versão beta e oferece acesso ao aviso e às licenças", asyn
     "https://github.com/RepoAcademy/repoacademy-web/security/advisories/new",
   );
 });
+
+test("carrega a marca Aurora e os favicons nos dois temas", async ({
+  page,
+}) => {
+  await page.goto("/configuracoes");
+  const brand = page.getByRole("link", { name: "RepoAcademy", exact: true });
+  const symbol = brand.locator("img");
+  const theme = page.getByLabel("Tema visual");
+
+  for (const mode of ["light", "dark"]) {
+    await theme.selectOption(mode);
+    await expect(page.locator("html")).toHaveCSS("color-scheme", mode);
+    await expect(symbol).toHaveJSProperty("complete", true);
+    await expect
+      .poll(() =>
+        symbol.evaluate((image: HTMLImageElement) => image.naturalWidth),
+      )
+      .toBeGreaterThan(0);
+    await expect(brand).toHaveAttribute("href", "/");
+  }
+
+  for (const type of ["image/svg+xml", "image/png"]) {
+    const icon = page.locator(`link[rel="icon"][type="${type}"]`);
+    const href = await icon.getAttribute("href");
+    expect(href).toBeTruthy();
+    const response = await page.request.get(href!);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()["content-type"]).toContain(type);
+  }
+});

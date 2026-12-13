@@ -45,6 +45,7 @@ function App() {
       <header className={styles.header}>
         <div className={styles.shell}>
           <Link to="/" className={styles.brand}>
+            <img src="/assets/repoacademy.svg" alt="" width="40" height="40" />
             RepoAcademy
           </Link>
           <nav aria-label="Navegação principal">
@@ -65,15 +66,39 @@ function App() {
             <Route
               path="/"
               element={
-                <>
-                  <h1>RepoAcademy</h1>
-                  <VersionLabel />
-                  <p>Aprendizagem guiada a partir de repositórios abertos.</p>
-                  <p>
-                    <Link to="/dashboard">Começar a estudar</Link>
-                  </p>
-                  <Link to="/sobre">Sobre o projeto</Link>
-                </>
+                <div className={styles.home}>
+                  <section className={styles.hero} aria-labelledby="home-title">
+                    <h1 id="home-title">RepoAcademy</h1>
+                    <p className={styles.heroLead}>
+                      Aprenda com repositórios abertos. Pratique e revise no seu
+                      ritmo, sem cadastro.
+                    </p>
+                    <div className={styles.heroActions}>
+                      <Link className={styles.primaryAction} to="/dashboard">
+                        Começar a estudar
+                      </Link>
+                      <Link className={styles.secondaryAction} to="/explorar">
+                        Explorar conteúdos
+                      </Link>
+                    </div>
+                    <div className={styles.projectDetails}>
+                      <VersionLabel />
+                      <Link to="/sobre">Sobre o projeto</Link>
+                    </div>
+                  </section>
+                  <section
+                    className={styles.cycle}
+                    aria-labelledby="home-cycle"
+                  >
+                    <h2 id="home-cycle">Ciclo de aprendizagem</h2>
+                    <ol>
+                      <li>Aprenda com aulas guiadas</li>
+                      <li>Pratique com exercícios</li>
+                      <li>Recorde com flashcards</li>
+                      <li>Revise no momento certo</li>
+                    </ol>
+                  </section>
+                </div>
               }
             />
             <Route path="/explorar/importar" element={<ImportPage />} />

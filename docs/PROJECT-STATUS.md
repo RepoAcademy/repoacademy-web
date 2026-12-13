@@ -3,7 +3,8 @@
 Atualização: 12/12/2026
 
 - Fase: M9 — Candidato integrado à `main`. Trilha do guia 0.2.0 integrada e validada pelo catálogo público. A decisão QG004 e a promoção pública seguem pendentes.
-- M9 — Refinamento local da retomada no painel verificado no Chrome em notebook físico. As sessões com voluntários, os testes em dispositivos móveis físicos e o Safari seguem pendentes. [Relatório de M9](M9-RELATORIO.md#refinamento-da-retomada--12122026)
+- M9 — Refinamento da retomada no painel integrado pelo PR #14 e verificado no Chrome em notebook físico. As sessões com voluntários, os testes em dispositivos móveis físicos e o Safari seguem pendentes. [Relatório de M9](M9-RELATORIO.md#refinamento-da-retomada--12122026)
+- M9 — Identidade Aurora Liquid Glass aplicada localmente nos temas claro e escuro, com logotipo e favicon. [Relatório de M9](M9-RELATORIO.md#identidade-visual-aurora-liquid-glass--12122026)
 - M0.1: TAP aprovado pelo idealizador (27/11/2026).
 - M0.2: Visão do Produto aprovada pelo idealizador (27/11/2026).
 - M0.3: Engenharia de Requisitos (RA-DOC-003 v1.0.0) aprovada pelo idealizador (05/12/2026). Versão vigente v1.1.1.

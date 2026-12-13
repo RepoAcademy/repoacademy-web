@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import styles from "../library/study.module.css";
 import { applyTheme, readTheme, themeKey } from "./device-theme";
 import type { Theme } from "./device-theme";
 
@@ -26,7 +27,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <section>
+    <section className={styles.study}>
       <h1>Configurações</h1>
       <label htmlFor="device-theme">Tema visual</label>{" "}
       <select

@@ -22,9 +22,18 @@
 .panel {
   min-inline-size: 0;
   padding: clamp(1rem, 3vw, 1.5rem);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  background: var(--panel-background);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
+}
+
+.featured {
+  border-inline-start: 4px solid var(--primary);
+}
+
+.xpPanel .stats dd {
+  color: var(--xp);
 }
 
 .panel h2 {
@@ -62,7 +71,7 @@
   min-block-size: 2.75rem;
   margin-block-start: 0.5rem;
   padding: 0.5rem 0.75rem;
-  border-radius: 0.375rem;
+  border-radius: var(--action-radius);
   background: var(--primary);
   color: var(--on-primary);
   font-weight: 600;
@@ -134,5 +143,5 @@
   display: block;
   inline-size: min(100%, 12rem);
   block-size: 0.5rem;
-  accent-color: var(--primary);
+  accent-color: var(--xp);
 }
